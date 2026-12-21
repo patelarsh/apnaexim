@@ -46,6 +46,13 @@ flowchart LR
   - Playwright checks verify light + dark themes, keyboard navigation, focus rings, zero console errors, zero horizontal overflow across 375px / 768px / 1280px / 1440px.
   - CI pipeline green with zero Critical/High dependency vulnerabilities.
 
+### Phase 1.1: Foundation Completion (Current)
+- **Scope:** Email verification and password reset via Mailpit SMTP; organization invitations and user management CRUD; multi-organization switcher (`fn_list_user_tenants` `SECURITY DEFINER` lookup); custom role builder and permission matrix UI (privilege-escalation protected); branch CRUD enforcing `branches.max` entitlement; session/device management and login history UI; end-to-end support access consent workflow (admin request -> tenant approve/deny/revoke); live Super Admin portal pages (`organizations`, `subscriptions` + configurable plan pricing/limit editor, `audit-logs`, `health`); MFA-verified admin browser verification.
+- **Exit Criteria:**
+  - Real emails delivered to local Mailpit (`http://127.0.0.1:8025`) for verification, password reset, and invitations.
+  - Tenant isolation, privilege-escalation rejection, entitlement limit enforcement (`branches.max`), and session revocation pass in Pest.
+  - Playwright + `axe-core` pass across all app and MFA-verified admin pages with 0 violations and 0 overflow.
+
 ### Phase 2: Commercial MVP
 - **Scope:**
   - Core Master Data (countries, currencies, FX rates, ports, airports, ICDs, UOMs, HS/ITC-HS/HSN, packaging, containers, Incoterms 2020, payment terms, tax rates, doc types).
@@ -106,6 +113,10 @@ flowchart LR
   - Adversarial prompt-injection test suite confirms AI cannot trigger autonomous writes, approvals, or cross-tenant reads.
   - SSO domain verification prevents tenant hijacking.
   - Outgoing webhooks block SSRF to private IP ranges and pass HMAC signature/retry tests.
+
+### Phase 6: Public Marketing Website, Help Center, Final Security Audit & Production Readiness
+- **Scope:** Complete public marketing website (`apnaexim.com` pages from `MASTER_SPEC.md` §36 using genuine product screenshots), help center, legal policy drafts, isolated local spice export/import demo environment (`Database\Seeders\Demo\*`), end-to-end trade lifecycle verification, performance benchmarks, backup/restore drill, security vulnerability assessment, and final local readiness report prior to OCI deployment authorization.
+- **Exit Criteria:** All local acceptance checks pass; zero Critical/High open findings; external/regulatory/pen-test gates explicitly documented for owner approval.
 
 ---
 

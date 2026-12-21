@@ -23,7 +23,32 @@ final class HandleInertiaRequests extends Middleware
 
         $tenant = null;
         $branches = [];
+        $userTenants = [];
         $unreadNotifications = 0;
+
+        if ($user !== null) {
+            if (DB::connection()->getDriverName() === 'pgsql') {
+                $userTenants = DB::select(
+                    'SELECT tenant_id, slug, legal_name, trade_name, status FROM public.fn_list_user_tenants(?)',
+                    [(string) $user->id],
+                );
+            } else {
+                $userTenants = DB::table('memberships')
+                    ->join('tenants', 'tenants.id', '=', 'memberships.tenant_id')
+                    ->leftJoin('organizations', 'organizations.tenant_id', '=', 'tenants.id')
+                    ->where('memberships.user_id', $user->id)
+                    ->where('memberships.status', 'active')
+                    ->select([
+                        'tenants.id as tenant_id',
+                        'tenants.slug',
+                        'organizations.legal_name',
+                        'organizations.trade_name',
+                        'tenants.status',
+                    ])
+                    ->get()
+                    ->all();
+            }
+        }
 
         if ($context->isResolved()) {
             $tenant = DB::table('tenants')
@@ -76,6 +101,7 @@ final class HandleInertiaRequests extends Middleware
                 'active_branch_id' => $context->branchId(),
             ] : null,
             'branches' => $branches,
+            'user_tenants' => $userTenants,
             'notifications' => [
                 'unread_count' => $unreadNotifications,
             ],

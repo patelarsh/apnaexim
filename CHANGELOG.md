@@ -6,6 +6,14 @@ All notable changes to ApnaExim will be documented in this file. Format follows 
 
 ## [Unreleased]
 
+### Added & Verified (Phase 1.1 Foundation Completion & Local-First Strategy) - 2026-12-21
+- Recorded local-first development strategy (`ADR-011`) across `AGENTS.md`, `docs/ARCHITECTURE_DECISIONS.md`, `ROADMAP.md` (added Phase 1.1 and Phase 6), `PROJECT_STATUS.md`, and `README.md` (all localhost URLs, ports, and start/stop/restart commands).
+- Added migration `2026_12_21_000007_add_multi_tenant_switcher_and_session_helpers.php` (`user_sessions`, `fn_list_user_tenants`, `fn_find_invitation_by_token`).
+- Added `config/mail.php`, `TransactionalLinkMail`, and real Mailpit-verified email verification, password reset (revokes prior sessions), and organization invitations.
+- Added `PermissionChecker`, `BranchController` (enforcing `branches.max`), `TeamController` (invites + member suspend/reactivate), `RoleController` (custom roles + privilege-escalation block), `WorkspaceController` (server-verified tenant switch), `SecurityController` (session list/revocation + login history), and `SupportAccessController` (tenant approve/revoke + live admin organizations/subscriptions/plan editor/audit logs).
+- Fixed `axe-core` `target-size` on `Settings/Roles.tsx` (`min-h-[32px]` padded checkboxes) and silenced `/favicon.ico` 404 via Nginx `204`.
+- **Verified Results:** Pint (72 files PASS), PHPStan Level 6 (`32/32`, 0 errors), Pest (`29 passed, 184 assertions`), `typecheck` (0 errors), ESLint (0 errors), `vite build` (`3.53s`), Mailpit API confirmed real verification email delivery, and Playwright + `axe-core` (`0` violations across 16 runs, `0` overflows across 19 checks, `0` page errors).
+
 ### Verified & Hardened (Phase 1 Runtime Verification) - 2026-12-21
 - Added `docs/PHASE_1_VERIFICATION_REPORT.md` and real UI verification screenshots under `docs/screenshots/`.
 - Fixed `docker-compose.yml` env loading (`.env` across `app`/`horizon`/`scheduler`), `pdf-worker` internal network wiring, and replaced discontinued `minio/minio:latest` with `cgr.dev/chainguard/minio:latest`.

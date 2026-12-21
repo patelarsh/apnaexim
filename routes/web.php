@@ -3,8 +3,14 @@
 declare(strict_types=1);
 
 use App\Http\Controllers\HealthController;
+use App\Modules\AccessControl\Controllers\RoleController;
+use App\Modules\AccessControl\Controllers\TeamController;
 use App\Modules\Identity\Controllers\AuthController;
+use App\Modules\Identity\Controllers\SecurityController;
+use App\Modules\Platform\Controllers\SupportAccessController;
+use App\Modules\Tenancy\Controllers\BranchController;
 use App\Modules\Tenancy\Controllers\OnboardingController;
+use App\Modules\Tenancy\Controllers\WorkspaceController;
 use App\Support\TenantContext;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
@@ -18,20 +24,39 @@ Route::get('/', function () {
         : redirect()->route('login');
 });
 
+// Public invitation acceptance (verified via SHA-256 token hash & SECURITY DEFINER lookup).
+Route::get('/invitations/{token}', [TeamController::class, 'showAcceptInvitation'])->name('invitations.accept.show');
+Route::post('/invitations/{token}', [TeamController::class, 'acceptInvitation'])->name('invitations.accept.store');
+
+// Signed email verification link.
+Route::get('/email/verify/{id}/{hash}', [AuthController::class, 'verifyEmail'])
+    ->middleware(['signed', 'throttle:6,1'])
+    ->name('verification.verify');
+
 Route::middleware('guest')->group(function (): void {
     Route::get('/login', fn () => Inertia::render('Auth/Login'))->name('login');
     Route::post('/login', [AuthController::class, 'login'])->name('login.store');
     Route::get('/register', fn () => Inertia::render('Auth/Register'))->name('register');
     Route::post('/register', [AuthController::class, 'register'])->name('register.store');
     Route::get('/forgot-password', fn () => Inertia::render('Auth/ForgotPassword'))->name('password.request');
+    Route::post('/forgot-password', [AuthController::class, 'sendPasswordResetLink'])->middleware('throttle:6,1')->name('password.email');
+    Route::get('/reset-password/{token}', [AuthController::class, 'showResetPassword'])->name('password.reset');
+    Route::post('/reset-password', [AuthController::class, 'resetPassword'])->name('password.update');
 });
 
 Route::middleware(['auth'])->group(function (): void {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+    Route::post('/email/verification-notification', [AuthController::class, 'resendVerification'])
+        ->middleware('throttle:6,1')
+        ->name('verification.send');
+
+    Route::post('/workspace/switch-tenant', [WorkspaceController::class, 'switchTenant'])->name('workspace.switch-tenant');
+
     Route::get('/mfa/setup', [AuthController::class, 'showMfaSetup'])->name('mfa.setup');
     Route::post('/mfa/setup', [AuthController::class, 'confirmMfaSetup'])->name('mfa.setup.confirm');
     Route::get('/mfa/challenge', [AuthController::class, 'showMfaChallenge'])->name('mfa.challenge');
     Route::post('/mfa/challenge', [AuthController::class, 'verifyMfaChallenge'])->name('mfa.challenge.verify');
+
     Route::get('/onboarding', [OnboardingController::class, 'show'])->name('onboarding.show');
     Route::post('/onboarding', [OnboardingController::class, 'store'])->name('onboarding.store');
 
@@ -42,7 +67,6 @@ Route::middleware(['auth'])->group(function (): void {
             'audit_events' => 0,
             'pending_approvals' => 0,
         ];
-
         $recentAudit = [];
 
         if ($context->isResolved()) {
@@ -71,32 +95,56 @@ Route::middleware(['auth'])->group(function (): void {
 
     Route::prefix('settings')->name('settings.')->group(function (): void {
         Route::get('/organization', fn () => Inertia::render('Settings/Organization'))->name('organization');
-        Route::get('/branches', fn () => Inertia::render('Settings/Branches'))->name('branches');
-        Route::get('/users', fn () => Inertia::render('Settings/Users'))->name('users');
-        Route::get('/roles', fn () => Inertia::render('Settings/Roles'))->name('roles');
+
+        Route::get('/branches', [BranchController::class, 'index'])->name('branches');
+        Route::post('/branches', [BranchController::class, 'store'])->name('branches.store');
+        Route::post('/branches/{id}/toggle', [BranchController::class, 'toggleActive'])->name('branches.toggle');
+
+        Route::get('/users', [TeamController::class, 'index'])->name('users');
+        Route::post('/users/invite', [TeamController::class, 'invite'])->name('users.invite');
+        Route::delete('/users/invitations/{id}', [TeamController::class, 'revokeInvitation'])->name('users.invitations.revoke');
+        Route::post('/users/members/{id}/toggle', [TeamController::class, 'toggleMemberStatus'])->name('users.members.toggle');
+
+        Route::get('/roles', [RoleController::class, 'index'])->name('roles');
+        Route::post('/roles', [RoleController::class, 'store'])->name('roles.store');
+        Route::delete('/roles/{id}', [RoleController::class, 'destroy'])->name('roles.destroy');
+
         Route::get('/billing', fn () => Inertia::render('Settings/Billing', [
             'gateway_configured' => false,
             'gateway_name' => 'Razorpay (India)',
             'plans' => DB::table('subscription_plans')->orderBy('sort_order')->get()->all(),
         ]))->name('billing');
-        Route::get('/security', fn () => Inertia::render('Settings/Security'))->name('security');
-        Route::get('/support-access', fn () => Inertia::render('Settings/SupportAccess'))->name('support-access');
-        Route::get('/audit-logs', fn () => Inertia::render('Settings/AuditLogs'))->name('audit-logs');
+
+        Route::get('/security', [SecurityController::class, 'index'])->name('security');
+        Route::delete('/security/sessions/{id}', [SecurityController::class, 'revokeSession'])->name('security.sessions.revoke');
+        Route::post('/security/sessions/revoke-others', [SecurityController::class, 'revokeOtherSessions'])->name('security.sessions.revoke-others');
+
+        Route::get('/support-access', [SupportAccessController::class, 'tenantIndex'])->name('support-access');
+        Route::post('/support-access/{id}/approve', [SupportAccessController::class, 'approve'])->name('support-access.approve');
+        Route::post('/support-access/{id}/revoke', [SupportAccessController::class, 'revoke'])->name('support-access.revoke');
+
+        Route::get('/audit-logs', function (TenantContext $context) {
+            $logs = $context->isResolved()
+                ? DB::table('audit_logs')
+                    ->where('tenant_id', $context->tenantId())
+                    ->select(['id', 'action', 'resource_type', 'resource_id', 'ip_address', 'occurred_at'])
+                    ->orderByDesc('occurred_at')
+                    ->limit(100)
+                    ->get()
+                    ->all()
+                : [];
+
+            return Inertia::render('Settings/AuditLogs', ['logs' => $logs]);
+        })->name('audit-logs');
     });
 });
 
 // Restricted Platform Administration (requires platform_staff + verified TOTP MFA).
 Route::middleware(['auth', 'platform.mfa'])->prefix('admin')->name('admin.')->group(function (): void {
-    Route::get('/', fn () => Inertia::render('Admin/Overview', [
-        'totals' => [
-            'tenants' => DB::table('tenants')->count(),
-            'active_subscriptions' => DB::table('subscriptions')->where('status', 'active')->count(),
-            'trial_tenants' => DB::table('tenants')->where('status', 'trial')->count(),
-            'pending_support_grants' => DB::table('support_access_grants')->where('status', 'requested')->count(),
-        ],
-    ]))->name('overview');
-    Route::get('/organizations', fn () => Inertia::render('Admin/Organizations'))->name('organizations');
-    Route::get('/subscriptions', fn () => Inertia::render('Admin/Subscriptions'))->name('subscriptions');
-    Route::get('/audit-logs', fn () => Inertia::render('Admin/AuditLogs'))->name('audit-logs');
+    Route::get('/', [SupportAccessController::class, 'adminOverview'])->name('overview');
+    Route::get('/organizations', [SupportAccessController::class, 'adminOrganizations'])->name('organizations');
+    Route::get('/subscriptions', [SupportAccessController::class, 'adminSubscriptions'])->name('subscriptions');
+    Route::patch('/subscriptions/plans/{id}', [SupportAccessController::class, 'updatePlan'])->name('subscriptions.plans.update');
+    Route::get('/audit-logs', [SupportAccessController::class, 'adminAuditLogs'])->name('audit-logs');
     Route::get('/health', [HealthController::class, 'ready'])->name('health');
 });

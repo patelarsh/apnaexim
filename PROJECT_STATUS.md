@@ -1,8 +1,8 @@
 # ApnaExim Project Status (PROJECT_STATUS.md)
 
 **Last Updated:** 2026-12-21  
-**Current Phase:** Phase 1 Foundation Runtime-Verified (see `docs/PHASE_1_VERIFICATION_REPORT.md`; awaiting approval to start Phase 2)  
-**Overall State:** Docker Compose stack running locally (`postgres:16`, `redis:7`, `minio` via Chainguard, `mailpit`, `pdf-worker` zero-egress, `app`, `nginx`, `horizon`, `scheduler`). Pint (61 files), PHPStan Level 6, `composer audit`, Pest (`25 passed, 158 assertions`), `tsc --noEmit`, ESLint, `vite build`, `npm audit` (0 high/crit), and Playwright + `axe-core` (0 violations across 16 runs, 0 overflow across 19 viewport checks) all passed. Zero connections/deployments to the existing Oracle Cloud server were made.
+**Current Phase:** Phase 1.1 Foundation Completion Verified (awaiting approval to begin Phase 2)  
+**Overall State:** Local-first development strategy recorded (`ADR-011`). All Phase 1.1 workflows (Mailpit email verification & password reset, invitations, org switcher, branch CRUD + entitlement limits, custom role builder + escalation guard, session management & revocation, support access consent UI, live Super Admin views + plan price editor) are implemented and verified. Pint (72 files), PHPStan Level 6 (`32/32`), Pest (`29 passed, 184 assertions`), `tsc`, ESLint, `vite build`, Mailpit SMTP delivery, and Playwright + `axe-core` (0 violations across 16 runs, 0 overflow across 19 viewport checks, 0 page errors) all passed. Zero Oracle Cloud connections or deployments made.
 
 > **Honesty Rule:** Never mark a module "Implemented" or "Production-Ready" until code, migrations, automated tests, and verification evidence all pass.
 
@@ -49,12 +49,13 @@ Legend: `Planned` | `In Progress` | `Implemented` | `Tested` | `Blocked` | `Exte
 |---|---|---|---|
 | Repository, Docker & CI/CD | Phase 1 | Implemented and verified | 7-service Docker stack + Horizon + scheduler running locally; `ci.yml` written (unrun on remote yet) |
 | Multi-Tenancy & Postgres RLS | Phase 1 | Implemented and verified | Verified live under restricted `apnaexim_app` role (17 `FORCE RLS` tables, `WITH CHECK`, fail-closed, `fn_resolve_user_membership`, composite FKs, `TenantCache`, `TenantAwareJob`) |
-| Identity, Auth, MFA & Sessions | Phase 1 | Implemented and verified (partial) | Registration (Argon2id), login, rate limit, TOTP MFA, single-use recovery codes verified; SMTP email verification/password reset & session-list UI pending |
-| RBAC, Custom Roles & Policies | Phase 1 | Implemented (seeders + guards verified) | 5 platform + 14 org roles seeded; `MakerCheckerGuard` tested; custom role/invitation/org-switcher UI pending |
+| Identity, Auth, MFA & Sessions | Phase 1.1 | Implemented and verified | Registration (Argon2id), Mailpit email verification & password reset, rate limit, TOTP MFA, single-use recovery codes, `user_sessions` tracking & revocation, login history |
+| RBAC, Custom Roles & Policies | Phase 1.1 | Implemented and verified | 5 platform + 14 org roles, `PermissionChecker`, custom role builder (privilege-escalation blocked), `MakerCheckerGuard`, org invitations (SHA-256 token + `fn_find_invitation_by_token`) |
+| Multi-Org Switcher & Branch CRUD | Phase 1.1 | Implemented and verified | `fn_list_user_tenants` `SECURITY DEFINER` switcher, branch create/toggle enforcing `branches.max` plan limit |
 | Subscription Architecture (`PaymentGatewayInterface`) | Phase 1 | Implemented and verified | `UnconfiguredGateway` honest disabled state, `EntitlementService`, `PlanSeeder` (null prices), HTTP `423` read-only grace test pass |
 | Organization Onboarding Wizard | Phase 1 | Implemented and verified | Format validation verified in Pest + real Chrome (`BADGST` inline alert, valid save creates HO branch + FY) |
-| Design System & App Shell | Phase 1 | Implemented and verified | Self-hosted Inter, Lucide, light/dark, 0 `axe-core` violations (16 runs), 0 overflow (19 viewport checks), strict-CSP clean |
-| Super Admin Panel Foundation | Phase 1 | Implemented and verified (backend) | `/admin` returns 403 for tenants and forces MFA for platform staff; `SupportAccessService` tested; MFA-verified browser screenshots pending |
+| Design System & App Shell | Phase 1.1 | Implemented and verified | Self-hosted Inter, Lucide, light/dark, org switcher, 0 `axe-core` violations (16 runs), 0 overflow (19 viewport checks), strict-CSP clean |
+| Super Admin Panel & Support Grants | Phase 1.1 | Implemented and verified (backend + live views) | Live `/admin/organizations`, `/admin/subscriptions` (configurable plan price editor), `/admin/audit-logs`, `/admin/health`, tenant approve/revoke support grants; MFA-verified browser screenshots still optional polish |
 | Governance & Audit Logging | Phase 1 | Implemented and verified | `AuditLogger` redaction tested; `apnaexim_app` lacks `UPDATE`/`DELETE` on `audit_logs` (verified SQLSTATE `42501`) |
 | Centralized Master Data | Phase 2 | Planned | Authoritative source import for HS/ITC-HS, ports, ICDs |
 | CRM & Business Partners | Phase 2 | Planned | None |

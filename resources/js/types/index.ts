@@ -24,12 +24,21 @@ export interface BranchSummary {
   is_head_office: boolean;
 }
 
+export interface UserTenantSummary {
+  tenant_id: string;
+  slug: string;
+  legal_name: string | null;
+  trade_name: string | null;
+  status: string;
+}
+
 export interface SharedProps {
   auth: {
     user: AuthUser | null;
   };
   tenant: TenantInfo | null;
   branches: BranchSummary[];
+  user_tenants: UserTenantSummary[];
   notifications: {
     unread_count: number;
   };

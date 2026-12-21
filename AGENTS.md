@@ -65,6 +65,7 @@ Verify package compatibility with the installed Laravel and PHP versions before 
 - Start with **operational trade finance** (AR/AP, balances, advances, partial payments, allocations, credit/debit notes, export realization/eBRC tracking, FX differences, expenses, order/shipment profitability, reconciliation). Prioritize Tally and Zoho Books integrations.
 - Keep records extensible (immutable entries, nullable `journal_entry_id`, domain events) so a balanced double-entry GL can be added later without rewriting core modules. Never market ApnaExim as a complete statutory accounting solution until implemented, tested, and professionally reviewed.
 - Do not provision paid cloud infrastructure or connect to, modify, or deploy onto the existing Oracle Cloud server without explicit authorization. Use Docker + PostgreSQL + Redis + MinIO locally; target the 12 GB OCI server (verify ARM64 vs x86-64 first) for production.
+- **Local-First Complete Development Rule (ADR-011):** Develop, complete, and verify the entire ApnaExim platform (Phases 1.1 through 6) on localhost via Docker Compose before requesting production deployment approval. Never expose local services publicly, never include demo credentials or synthetic records in production seeders, and never simulate successful external payments or government submissions.
 - Keep payment gateways behind `PaymentGatewayInterface` (Razorpay primary for India; Stripe deferred). Never hardcode subscription pricing or limits, and never store raw card details.
 
 ### Security & Privacy Baseline

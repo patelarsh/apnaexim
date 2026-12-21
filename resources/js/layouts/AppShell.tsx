@@ -264,9 +264,28 @@ export function AppShell({ title, breadcrumbs = [], children }: AppShellProps) {
             </button>
 
             <nav aria-label="Breadcrumb" className="hidden sm:flex items-center gap-1.5 text-[13px] min-w-0 truncate">
-              <span className="text-[var(--color-text-muted)] truncate">
-                {props.tenant?.name ?? 'Workspace'}
-              </span>
+              {props.user_tenants && props.user_tenants.length > 1 ? (
+                <select
+                  aria-label="Active organization"
+                  value={props.tenant?.id ?? ''}
+                  onChange={(e) => {
+                    if (e.target.value) {
+                      router.post('/workspace/switch-tenant', { tenant_id: e.target.value });
+                    }
+                  }}
+                  className="max-w-[180px] rounded-[4px] border border-[var(--color-border-control)] bg-[var(--color-surface)] px-2 py-1 text-[12px] font-medium text-[var(--color-text)]"
+                >
+                  {props.user_tenants.map((t) => (
+                    <option key={t.tenant_id} value={t.tenant_id}>
+                      {t.trade_name || t.legal_name || t.slug}
+                    </option>
+                  ))}
+                </select>
+              ) : (
+                <span className="text-[var(--color-text-muted)] truncate">
+                  {props.tenant?.name ?? 'Workspace'}
+                </span>
+              )}
               {breadcrumbs.map((crumb) => (
                 <span key={crumb.label} className="flex items-center gap-1.5 truncate">
                   <span className="text-[var(--color-text-muted)]" aria-hidden="true">

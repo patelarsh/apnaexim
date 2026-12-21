@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Identity\Controllers;
 
 use App\Models\User;
+use App\Modules\Identity\Mail\TransactionalLinkMail;
 use App\Modules\Identity\Services\TotpService;
 use App\Support\AuditLogger;
 use App\Support\TenantContext;
@@ -14,7 +15,9 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\ValidationException;
@@ -137,8 +140,112 @@ final readonly class AuthController
 
         Auth::login($user);
         $request->session()->regenerate();
+        $this->recordActiveSession($request, (string) $user->id);
+        $this->sendVerificationEmail($user);
 
-        return redirect()->route('onboarding.show');
+        return redirect()->route('onboarding.show')->with('success', 'Workspace created. A verification link has been sent to your email.');
+    }
+
+    public function verifyEmail(Request $request, string $id, string $hash): RedirectResponse
+    {
+        $user = User::findOrFail($id);
+        if (! hash_equals(sha1($user->email), $hash)) {
+            abort(403, 'Invalid verification link.');
+        }
+
+        if ($user->email_verified_at === null) {
+            $user->forceFill(['email_verified_at' => now('UTC')])->save();
+            $this->audit->record(
+                action: 'auth.email_verified',
+                resourceType: 'user',
+                resourceId: (string) $user->id,
+                actorUserId: (string) $user->id,
+            );
+        }
+
+        return redirect()->route('dashboard')->with('success', 'Email address verified.');
+    }
+
+    public function resendVerification(Request $request): RedirectResponse
+    {
+        /** @var User $user */
+        $user = $request->user();
+        if ($user->email_verified_at !== null) {
+            return redirect()->route('dashboard')->with('success', 'Your email address is already verified.');
+        }
+
+        $this->sendVerificationEmail($user);
+
+        return back()->with('success', 'Verification email sent.');
+    }
+
+    public function sendPasswordResetLink(Request $request): RedirectResponse
+    {
+        $validated = $request->validate(['email' => ['required', 'email']]);
+        $email = strtolower(trim($validated['email']));
+        $user = User::where('email', $email)->first();
+
+        if ($user !== null) {
+            $plainToken = Str::random(64);
+            DB::table('password_reset_tokens')->updateOrInsert(
+                ['email' => $email],
+                ['token' => Hash::make($plainToken), 'created_at' => now('UTC')],
+            );
+
+            $resetUrl = route('password.reset', ['token' => $plainToken, 'email' => $email]);
+            Mail::to($email)->send(new TransactionalLinkMail(
+                mailSubject: 'Reset your ApnaExim password',
+                heading: 'Password reset request',
+                bodyText: 'Use the link below to choose a new password for your ApnaExim account. This link expires in 60 minutes.',
+                actionLabel: 'Reset password',
+                actionUrl: $resetUrl,
+            ));
+        }
+
+        // Always return generic confirmation to avoid email enumeration.
+        return back()->with('success', 'If an account matches that email, a password reset link has been sent.');
+    }
+
+    public function showResetPassword(Request $request, string $token): Response
+    {
+        return Inertia::render('Auth/ResetPassword', [
+            'token' => $token,
+            'email' => (string) $request->query('email', ''),
+        ]);
+    }
+
+    public function resetPassword(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'token' => ['required', 'string'],
+            'email' => ['required', 'email'],
+            'password' => ['required', 'confirmed', Password::min(12)->letters()->mixedCase()->numbers()->symbols()],
+        ]);
+
+        $email = strtolower(trim($validated['email']));
+        $record = DB::table('password_reset_tokens')->where('email', $email)->first();
+
+        if ($record === null || ! Hash::check($validated['token'], (string) $record->token) || now('UTC')->subMinutes(60)->greaterThan($record->created_at)) {
+            throw ValidationException::withMessages([
+                'email' => ['This password reset link is invalid or has expired.'],
+            ]);
+        }
+
+        $user = User::where('email', $email)->firstOrFail();
+        $user->forceFill(['password' => $validated['password']])->save();
+
+        DB::table('password_reset_tokens')->where('email', $email)->delete();
+        // Revoke existing active sessions after password reset.
+        DB::table('user_sessions')->where('user_id', $user->id)->whereNull('revoked_at')->update(['revoked_at' => now('UTC')]);
+
+        $this->audit->record(
+            action: 'auth.password_reset',
+            resourceType: 'user',
+            resourceId: (string) $user->id,
+            actorUserId: (string) $user->id,
+        );
+
+        return redirect()->route('login')->with('success', 'Password updated. Sign in with your new password.');
     }
 
     public function login(Request $request): RedirectResponse
@@ -180,6 +287,7 @@ final readonly class AuthController
         ])->save();
 
         $this->logLoginEvent((string) $user->id, $emailNormalized, 'success', $request);
+        $this->recordActiveSession($request, (string) $user->id);
 
         if ($user->totp_confirmed_at !== null) {
             return redirect()->route('mfa.challenge');
@@ -315,6 +423,43 @@ final readonly class AuthController
         $request->session()->put('mfa_verified_at', now('UTC')->toIso8601String());
 
         return redirect()->intended($user->is_platform_staff ? route('admin.overview') : route('dashboard'));
+    }
+
+    private function recordActiveSession(Request $request, string $userId): void
+    {
+        $sessionHash = hash('sha256', $request->session()->getId());
+        $now = now('UTC');
+
+        DB::table('user_sessions')->updateOrInsert(
+            ['session_id_hash' => $sessionHash],
+            [
+                'id' => (string) Str::uuid7(),
+                'user_id' => $userId,
+                'ip_address' => $request->ip(),
+                'user_agent' => Str::limit((string) $request->userAgent(), 255, ''),
+                'last_seen_at' => $now,
+                'revoked_at' => null,
+                'created_at' => $now,
+                'updated_at' => $now,
+            ],
+        );
+    }
+
+    private function sendVerificationEmail(User $user): void
+    {
+        $verifyUrl = URL::temporarySignedRoute(
+            'verification.verify',
+            now('UTC')->addMinutes(60),
+            ['id' => (string) $user->id, 'hash' => sha1($user->email)],
+        );
+
+        Mail::to($user->email)->send(new TransactionalLinkMail(
+            mailSubject: 'Verify your ApnaExim email address',
+            heading: 'Verify your email address',
+            bodyText: 'Confirm your email address to complete your ApnaExim account setup. This link expires in 60 minutes.',
+            actionLabel: 'Verify email',
+            actionUrl: $verifyUrl,
+        ));
     }
 
     private function logLoginEvent(?string $userId, string $email, string $outcome, Request $request): void

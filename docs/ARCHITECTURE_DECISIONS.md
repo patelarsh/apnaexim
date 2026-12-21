@@ -78,6 +78,14 @@
 - **Status:** Approved (2026-12-21)
 - **Decision:** Optional AI features (Phase 5) operate strictly as human-in-the-loop productivity drafts with tenant opt-out, PII minimization, and untrusted-input delimiting. Unconfigured or unauthorized government/third-party integrations remain visibly disabled with setup instructions and never fabricate success responses.
 
+### ADR-011: Local-First Complete Development Before Production Deployment
+- **Status:** Approved (2026-12-21)
+- **Decision:** Develop, complete, and thoroughly test the **entire** ApnaExim platform (public marketing website, authenticated SaaS, admin portal, help center, local demo environment, and verification suites across Phases 1.1 through 6) on **localhost** via Docker Compose before any production deployment to the existing 12 GB Oracle Cloud server.
+  - Local services: Laravel + PHP-FPM, React/TS/Inertia, Nginx, PostgreSQL, Redis, Laravel Horizon, MinIO (private S3-compat), Mailpit (SMTP test inbox), isolated Chromium PDF worker, and scheduler.
+  - Synthetic demonstration data (realistic spice export/import scenarios and role-based demo users) lives strictly in isolated local-only seeders (`Database\Seeders\Demo\*`), never inside production seeders.
+  - Production deployment to OCI, DNS, live payments, and paid cloud services remain **strictly blocked** until the complete local application is reviewed and explicitly authorized.
+- **Reason:** Eliminates premature cloud risk, ensures end-to-end quality across every module before launch, and keeps the architecture ready for single-server 12 GB OCI deployment.
+
 ---
 
 ## 2. Requirements Traceability Matrix (`docs/MASTER_SPEC.md` Sections 1 to 41)

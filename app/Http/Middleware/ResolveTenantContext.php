@@ -26,6 +26,20 @@ final readonly class ResolveTenantContext
             return $next($request);
         }
 
+        // Enforce server-side session revocation immediately.
+        $sessionHash = hash('sha256', $request->session()->getId());
+        $revoked = DB::table('user_sessions')
+            ->where('session_id_hash', $sessionHash)
+            ->whereNotNull('revoked_at')
+            ->exists();
+        if ($revoked) {
+            auth()->logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+
+            return redirect()->route('login')->with('error', 'Your session has been revoked.');
+        }
+
         $activeTenantId = $request->session()->get('active_tenant_id');
 
         if (DB::connection()->getDriverName() === 'pgsql') {
