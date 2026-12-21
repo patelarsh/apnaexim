@@ -6,6 +6,7 @@ use App\Http\Controllers\HealthController;
 use App\Modules\AccessControl\Controllers\RoleController;
 use App\Modules\AccessControl\Controllers\TeamController;
 use App\Modules\Catalog\Controllers\ProductController;
+use App\Modules\Costing\Controllers\CostingController;
 use App\Modules\Crm\Controllers\PartnerController;
 use App\Modules\Identity\Controllers\AuthController;
 use App\Modules\Identity\Controllers\SecurityController;
@@ -87,6 +88,13 @@ Route::middleware(['auth'])->group(function (): void {
         Route::get('/{id}', [ProductController::class, 'show'])->name('show');
         Route::post('/{id}/packagings', [ProductController::class, 'addPackaging'])->name('packagings.store');
     });
+
+    Route::prefix('costing')->name('costing.')->group(function (): void {
+        Route::get('/', [CostingController::class, 'index'])->name('index');
+        Route::post('/', [CostingController::class, 'store'])->name('store');
+    });
+
+    Route::get('/calculators/container', [CostingController::class, 'containerCalculator'])->name('calculators.container');
 
     Route::get('/dashboard', function (TenantContext $context) {
         $stats = [

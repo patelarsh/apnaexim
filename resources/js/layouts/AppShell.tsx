@@ -1,7 +1,9 @@
 import { Link, router, usePage } from '@inertiajs/react';
 import {
   Bell,
+  Box,
   Building2,
+  Calculator,
   CreditCard,
   Database,
   GitBranch,
@@ -43,6 +45,8 @@ const NAV_GROUPS: NavGroup[] = [
       { label: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
       { label: 'Partners (CRM)', href: '/partners', icon: Users },
       { label: 'Products', href: '/products', icon: Package },
+      { label: 'Export Costing', href: '/costing', icon: Calculator },
+      { label: 'Container Calc', href: '/calculators/container', icon: Box },
       { label: 'Master Data', href: '/masters', icon: Database },
       { label: 'Onboarding', href: '/onboarding', icon: Building2 },
     ],
