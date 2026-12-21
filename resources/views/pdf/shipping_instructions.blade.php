@@ -24,7 +24,7 @@
     @endforeach
   </tbody>
 </table>
-<div class="section-box">
+<div class="info-block">
   <strong>Forwarder Instruction Note:</strong> Please prepare Bill of Lading / Air Waybill draft strictly per the consignee, notify party, marks, and cargo weights above for exporter approval prior to issuance.
 </div>
 @endsection

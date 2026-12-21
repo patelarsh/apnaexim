@@ -82,6 +82,7 @@ const MORE_TOOLS_NAV: NavItem[] = [
 
 const SETTINGS_NAV: NavItem[] = [
   { label: 'Organization', href: '/settings/organization', icon: Building2 },
+  { label: 'Document Branding', href: '/settings/document-branding', icon: FileText },
   { label: 'Branches', href: '/settings/branches', icon: GitBranch },
   { label: 'Users', href: '/settings/users', icon: Users },
   { label: 'Roles & Permissions', href: '/settings/roles', icon: ShieldCheck },

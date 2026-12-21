@@ -14,6 +14,7 @@ use App\Modules\Compliance\Controllers\ComplianceController;
 use App\Modules\Costing\Controllers\CostingController;
 use App\Modules\Crm\Controllers\PartnerController;
 use App\Modules\Documents\Controllers\DirectDocumentController;
+use App\Modules\Documents\Controllers\DocumentBrandingController;
 use App\Modules\Documents\Controllers\DocumentController;
 use App\Modules\Finance\Controllers\BankingAndLcController;
 use App\Modules\Finance\Controllers\FinanceController;
@@ -329,6 +330,10 @@ Route::middleware(['auth'])->group(function (): void {
 
     Route::prefix('settings')->name('settings.')->group(function (): void {
         Route::get('/organization', fn () => Inertia::render('Settings/Organization'))->name('organization');
+        Route::get('/document-branding', [DocumentBrandingController::class, 'edit'])->name('document-branding');
+        Route::post('/document-branding', [DocumentBrandingController::class, 'update'])->name('document-branding.update');
+        Route::post('/document-branding/reset', [DocumentBrandingController::class, 'reset'])->name('document-branding.reset');
+        Route::get('/document-branding/preview', [DocumentBrandingController::class, 'preview'])->name('document-branding.preview');
 
         Route::get('/branches', [BranchController::class, 'index'])->name('branches');
         Route::post('/branches', [BranchController::class, 'store'])->name('branches.store');

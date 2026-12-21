@@ -1,5 +1,8 @@
 @extends('pdf.trade_document', ['showTotals' => true, 'showBank' => true])
 @section('body')
+<div class="info-block" style="margin-top:0; margin-bottom:8px;">
+  <strong>Proforma Notice:</strong> Preliminary commercial offer for buyer confirmation, import permit, or Letter of Credit opening. Not a finalized accounting invoice.
+</div>
 <table class="items">
   <thead>
     <tr>

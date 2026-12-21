@@ -26,8 +26,8 @@
     @endforeach
   </tbody>
 </table>
-<div class="section-box">
-  <strong>Totals:</strong> {{ $doc['total_packages'] }} packages &nbsp;|&nbsp;
+<div class="info-block">
+  <strong>Package &amp; Weight Summary:</strong> {{ $doc['total_packages'] }} packages &nbsp;|&nbsp;
   Net Weight: {{ number_format((float) $doc['total_net_weight_kg'], 2) }} kg &nbsp;|&nbsp;
   Gross Weight: {{ number_format((float) $doc['total_gross_weight_kg'], 2) }} kg
   @if((float) $doc['total_cbm'] > 0) &nbsp;|&nbsp; Estimated Volume: {{ number_format((float) $doc['total_cbm'], 4) }} CBM @endif

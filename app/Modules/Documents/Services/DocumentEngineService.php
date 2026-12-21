@@ -46,7 +46,7 @@ final class DocumentEngineService
         'vgm_worksheet' => ['name' => 'VGM Worksheet', 'category' => 'shipping', 'issuer' => 'draft_application', 'heading' => 'VGM PREPARATION WORKSHEET', 'subtitle' => 'SOLAS Verified Gross Mass internal worksheet. Not a carrier-issued VGM certificate.'],
         'cargo_manifest' => ['name' => 'Internal Cargo Manifest', 'category' => 'shipping', 'issuer' => 'draft_application', 'heading' => 'INTERNAL CARGO MANIFEST', 'subtitle' => 'Internal consolidation and container cargo summary for operations & forwarder coordination.'],
         /* Phase 4.22 Financial & Compliance Document Templates */
-        'payment_receipt' => ['name' => 'Payment Receipt', 'category' => 'finance', 'issuer' => 'exporter_issued', 'heading' => 'PAYMENT RECEIPT', 'subtitle' => 'Operational acknowledgement of customer receipt recorded in ApnaExim.'],
+        'payment_receipt' => ['name' => 'Payment Receipt', 'category' => 'finance', 'issuer' => 'exporter_issued', 'heading' => 'PAYMENT RECEIPT', 'subtitle' => 'Operational acknowledgement of customer payment receipt.'],
         'customer_statement' => ['name' => 'Customer Statement', 'category' => 'finance', 'issuer' => 'exporter_issued', 'heading' => 'CUSTOMER ACCOUNT STATEMENT', 'subtitle' => 'Open commercial invoices, allocations, and outstanding receivable schedule.'],
         'supplier_statement' => ['name' => 'Supplier Statement', 'category' => 'finance', 'issuer' => 'exporter_issued', 'heading' => 'SUPPLIER ACCOUNT STATEMENT', 'subtitle' => 'Supplier invoices, payments, and outstanding payable schedule.'],
         'payment_advice' => ['name' => 'Payment Advice', 'category' => 'finance', 'issuer' => 'exporter_issued', 'heading' => 'PAYMENT ADVICE', 'subtitle' => 'Supplier remittance advice detailing settled invoices and deductions.'],
@@ -65,6 +65,7 @@ final class DocumentEngineService
     public function __construct(
         private readonly PdfRendererClient $pdfClient,
         private readonly AuditLogger $audit,
+        private readonly DocumentBrandingService $branding,
     ) {}
 
     /**
@@ -175,9 +176,38 @@ final class DocumentEngineService
         $currency = (string) ($recArr['currency_code'] ?? 'USD');
         $totalAmount = (string) ($recArr['total_amount'] ?? '0.0000');
 
+        $brand = $this->branding->getForTenant($tenantId);
+        $exporter = $decode($recArr['exporter_snapshot'] ?? null);
+        if ($exporter === null || ($exporter['legal_name'] ?? '') === 'Exporter Organization') {
+            $exporter = array_filter([
+                'legal_name' => $brand['legal_name'] !== '' ? $brand['legal_name'] : ($exporter['legal_name'] ?? 'Issuing Organization'),
+                'trade_name' => $brand['trade_name'],
+                'registered_address' => $brand['registered_address'],
+                'gstin' => $brand['gstin'],
+                'iec' => $brand['iec'],
+                'pan' => $brand['pan'],
+                'ad_code' => $brand['ad_code'],
+                'lut_number' => $brand['lut_number'],
+                'rcmc_number' => $brand['rcmc_number'],
+                'contact_email' => $brand['contact_email'],
+                'contact_phone' => $brand['contact_phone'],
+                'website' => $brand['website'],
+            ], static fn ($v): bool => is_string($v) && $v !== '');
+        }
+
+        $bank = $decode($recArr['bank_snapshot'] ?? null) ?? $brand['default_bank'];
+        $signatory = $decode($recArr['signatory_snapshot'] ?? null);
+        if ($signatory === null && ! empty($brand['signatory_name'])) {
+            $signatory = [
+                'full_name' => $brand['signatory_name'],
+                'designation' => $brand['signatory_designation'] ?? null,
+            ];
+        }
+
         return [
             'template_code' => $templateCode,
             'template_meta' => $meta,
+            'branding' => $brand,
             'document_number' => (string) ($recArr[$map['num']] ?? 'DOC'),
             'document_date' => (string) ($recArr[$map['date']] ?? now('UTC')->toDateString()),
             'source_type' => $sourceType,
@@ -214,13 +244,142 @@ final class DocumentEngineService
             'reason' => $recArr['reason'] ?? null,
             'notes' => $recArr['customer_notes'] ?? ($recArr['notes'] ?? null),
             'terms_and_conditions' => $recArr['terms_and_conditions'] ?? null,
-            'exporter' => $decode($recArr['exporter_snapshot'] ?? null) ?? ['legal_name' => 'Exporter Organization'],
+            'exporter' => $exporter,
             'buyer' => $decode($recArr['buyer_snapshot'] ?? null),
             'consignee' => $decode($recArr['consignee_snapshot'] ?? null),
             'notify_party' => $decode($recArr['notify_party_snapshot'] ?? null),
-            'bank' => $decode($recArr['bank_snapshot'] ?? null),
-            'signatory' => $decode($recArr['signatory_snapshot'] ?? null),
+            'bank' => $bank,
+            'signatory' => $signatory,
             'items' => $items,
+            'generated_at' => now('UTC')->toIso8601String(),
+        ];
+    }
+
+    /**
+     * Builds a synthetic sample snapshot for branding preview and visual approval.
+     *
+     * @param  array<string, mixed>  $brand
+     * @return array<string, mixed>
+     */
+    public function buildSampleSnapshot(string $templateCode, array $brand): array
+    {
+        $meta = self::TEMPLATES[$templateCode] ?? self::TEMPLATES['commercial_invoice'];
+        $exporter = array_filter([
+            'legal_name' => ($brand['legal_name'] ?? '') !== '' ? $brand['legal_name'] : 'Origintra Exim Private Limited',
+            'trade_name' => $brand['trade_name'] ?? 'Origintra Exim',
+            'registered_address' => $brand['registered_address'] ?? 'Plot 42, Spice Park Industrial Estate, Unjha, Gujarat 384170, India',
+            'gstin' => $brand['gstin'] ?? '24AABCO1234F1Z5',
+            'iec' => $brand['iec'] ?? '0819004512',
+            'pan' => $brand['pan'] ?? 'AABCO1234F',
+            'ad_code' => $brand['ad_code'] ?? '0240018',
+            'lut_number' => $brand['lut_number'] ?? 'AD240326001122K',
+            'contact_email' => $brand['contact_email'] ?? 'exports@origintra.example.test',
+            'contact_phone' => $brand['contact_phone'] ?? '+91 2767 254100',
+            'website' => $brand['website'] ?? 'https://origintra.example.test',
+        ], static fn ($v): bool => is_string($v) && $v !== '');
+
+        return [
+            'template_code' => $templateCode,
+            'template_meta' => $meta,
+            'branding' => $brand,
+            'document_number' => match ($templateCode) {
+                'proforma_invoice' => 'PI-2026-0042',
+                'quotation' => 'QT-2026-0108',
+                'packing_list' => 'PL-2026-0084',
+                'shipping_instructions' => 'SI-2026-0031',
+                'purchase_order' => 'PO-2026-0059',
+                default => 'CI-2026-0084',
+            },
+            'document_date' => '2026-12-21',
+            'valid_until' => '2027-01-20',
+            'source_type' => $templateCode,
+            'source_id' => '00000000-0000-7000-8000-000000000001',
+            'is_finalized' => ! in_array($templateCode, ['quotation', 'proforma_invoice', 'shipping_instructions'], true),
+            'currency_code' => 'USD',
+            'subtotal' => '41750.0000',
+            'discount_amount' => '250.0000',
+            'additional_charges' => '1200.0000',
+            'tax_amount' => '0.0000',
+            'total_amount' => '42700.0000',
+            'amount_in_words' => CommercialMath::amountInWords('42700.0000', 'USD'),
+            'total_net_weight_kg' => '15000.0000',
+            'total_gross_weight_kg' => '15360.0000',
+            'total_packages' => 600,
+            'total_cbm' => '24.8000',
+            'buyer_po_reference' => 'ABST-PO-8891',
+            'shipment_reference' => 'EXP-2026-084',
+            'vessel_flight' => 'MSC ANNA / V.412W',
+            'bl_awb_number' => $templateCode === 'shipping_instructions' ? null : 'MSCUIN9928412',
+            'container_numbers' => 'MSCU4829104 (1x20ft FCL)',
+            'seal_number' => 'IN-MUND-774920',
+            'shipping_marks' => 'AL BARAKAH / DXB / CROP 2026 / LOT 01-600',
+            'incoterm' => 'CIF',
+            'named_place' => 'Jebel Ali Port, UAE',
+            'shipment_mode' => 'sea',
+            'payment_terms' => '30% Advance T/T, 70% against scanned BL copy',
+            'port_of_loading' => 'INMUN — Mundra Port, India',
+            'port_of_discharge' => 'AEJEA — Jebel Ali, UAE',
+            'final_destination' => 'Dubai, United Arab Emirates',
+            'country_of_origin' => 'India',
+            'country_of_destination' => 'United Arab Emirates',
+            'lut_reference' => 'LUT ARN AD240326001122K (Zero-Rated Export)',
+            'notes' => 'Moisture below 8.5%, Purity 99.0% min machine clean. Fumigated with Methyl Bromide prior to stuffing.',
+            'terms_and_conditions' => '1. Goods remain property of Seller until full realization. 2. Any quality claim must be notified within 7 days of discharge with independent surveyor report.',
+            'exporter' => $exporter,
+            'buyer' => [
+                'company_name' => 'Al Barakah Spice Trading LLC',
+                'address' => 'Warehouse 14, Al Ras Spice Souq Logistics Hub, Deira, Dubai, UAE',
+                'tax_id' => 'TRN 100482910400003',
+                'contact_email' => 'procurement@albarakah.example.test',
+                'contact_phone' => '+971 4 226 8890',
+            ],
+            'consignee' => [
+                'company_name' => 'Al Barakah Spice Trading LLC',
+                'address' => 'Gate 4, Jebel Ali Free Zone (JAFZA), Dubai, UAE',
+            ],
+            'notify_party' => [
+                'company_name' => 'Gulf Horizon Customs Clearance Co.',
+                'address' => 'Office 308, Al Mina Road, Dubai, UAE',
+            ],
+            'bank' => $brand['default_bank'] ?? [
+                'bank_name' => 'State Bank of India (Commercial Branch)',
+                'account_name' => 'Origintra Exim Private Limited',
+                'account_number' => '389104827100',
+                'ifsc_swift' => 'SBININBB301 / SBIN0004120',
+                'branch' => 'Unjha Trade Finance Branch, Gujarat',
+            ],
+            'signatory' => [
+                'full_name' => $brand['signatory_name'] ?? 'Rajeshkumar Patel',
+                'designation' => $brand['signatory_designation'] ?? 'Director — International Trade',
+            ],
+            'items' => [
+                [
+                    'description' => 'Cumin Seeds (Jeera) — Singapore 99% Machine Clean, Crop 2026, Max Moisture 8.5%',
+                    'hs_code' => '09093129',
+                    'packaging_type' => '25 kg New Multi-Wall PP Bags',
+                    'package_range' => 'Bags 1–400',
+                    'package_count' => 400,
+                    'quantity' => '10000.0000',
+                    'uom_code' => 'KG',
+                    'unit_price' => '3.1500',
+                    'line_total' => '31500.0000',
+                    'net_weight_kg' => '10000.0000',
+                    'gross_weight_kg' => '10240.0000',
+                ],
+                [
+                    'description' => 'Turmeric Finger — Salem Grade, Curcumin 3.0%+, Double Polished',
+                    'hs_code' => '09103020',
+                    'packaging_type' => '25 kg Jute-Laminated Bags',
+                    'package_range' => 'Bags 401–600',
+                    'package_count' => 200,
+                    'quantity' => '5000.0000',
+                    'uom_code' => 'KG',
+                    'unit_price' => '2.0500',
+                    'line_total' => '10250.0000',
+                    'net_weight_kg' => '5000.0000',
+                    'gross_weight_kg' => '5120.0000',
+                ],
+            ],
             'generated_at' => now('UTC')->toIso8601String(),
         ];
     }
@@ -230,14 +389,20 @@ final class DocumentEngineService
      *
      * @param  array<string, mixed>  $snapshot
      */
-    public function renderHtml(string $templateCode, array $snapshot): string
+    public function renderHtml(string $templateCode, array $snapshot, ?string $familyOverride = null): string
     {
         $specificView = "pdf.{$templateCode}";
         $viewName = View::exists($specificView) ? $specificView : 'pdf.trade_document';
+        $family = $familyOverride ?? ($snapshot['branding']['template_family'] ?? 'international_trade');
+        if (! in_array($family, DocumentBrandingService::TEMPLATE_FAMILIES, true)) {
+            $family = 'international_trade';
+        }
 
         return View::make($viewName, [
             'doc' => $snapshot,
             'templateCode' => $templateCode,
+            'family' => $family,
+            'brand' => $snapshot['branding'] ?? [],
             'meta' => self::TEMPLATES[$templateCode] ?? ['name' => 'Trade Document', 'heading' => 'TRADE DOCUMENT', 'subtitle' => '', 'issuer' => 'exporter_issued'],
         ])->render();
     }
@@ -264,12 +429,16 @@ final class DocumentEngineService
             ->where('template_code', $templateCode)
             ->count();
 
+        $family = (string) ($snapshot['branding']['template_family'] ?? 'international_trade');
+
         DB::table('document_records')->insert([
             'id' => $recordId,
             'tenant_id' => $tenantId,
             'document_number' => (string) $snapshot['document_number'],
             'template_code' => $templateCode,
-            'template_version' => 1,
+            'template_version' => 2,
+            'template_family' => $family,
+            'branding_snapshot' => json_encode($snapshot['branding'] ?? [], JSON_THROW_ON_ERROR),
             'source_type' => $sourceType,
             'source_id' => $sourceId,
             'title' => self::TEMPLATES[$templateCode]['name'].' - '.$snapshot['document_number'],

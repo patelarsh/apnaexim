@@ -14,9 +14,14 @@ export default function SettingsOrganization() {
         title="Manage legal entity details in onboarding"
         description="Use the onboarding wizard to update company legal name, address, GSTIN/IEC/PAN/AD code format fields, currency, and Incoterm defaults."
         action={
-          <Link href="/onboarding">
-            <Button size="sm">Edit organization profile</Button>
-          </Link>
+          <div className="flex flex-wrap items-center gap-2">
+            <Link href="/onboarding">
+              <Button size="sm">Edit organization profile</Button>
+            </Link>
+            <Link href="/settings/document-branding">
+              <Button size="sm" variant="secondary">Document branding &amp; PDFs</Button>
+            </Link>
+          </div>
         }
       />
     </AppShell>
