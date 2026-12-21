@@ -3,11 +3,13 @@
 declare(strict_types=1);
 
 use App\Http\Controllers\HealthController;
+use App\Modules\Billing\Controllers\BillingWebhookController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function (): void {
     Route::get('/health/live', [HealthController::class, 'live']);
     Route::get('/health/ready', [HealthController::class, 'ready']);
+    Route::post('/webhooks/razorpay', [BillingWebhookController::class, 'handleRazorpay'])->middleware('throttle:120,1');
 
     Route::middleware(['auth:sanctum', 'throttle:60,1'])->group(function (): void {
         Route::get('/me', function () {

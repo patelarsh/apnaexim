@@ -1,0 +1,223 @@
+{
+  "axe": [
+    {
+      "page": "/masters (light)",
+      "violations": []
+    },
+    {
+      "page": "/partners (light)",
+      "violations": []
+    },
+    {
+      "page": "/products (light)",
+      "violations": []
+    },
+    {
+      "page": "/costing (light)",
+      "violations": []
+    },
+    {
+      "page": "/calculators/container (light)",
+      "violations": []
+    },
+    {
+      "page": "/commercial?tab=quotations (light)",
+      "violations": []
+    },
+    {
+      "page": "/commercial?tab=export_orders (light)",
+      "violations": []
+    },
+    {
+      "page": "/commercial?tab=commercial_invoices (light)",
+      "violations": []
+    },
+    {
+      "page": "/documents (light)",
+      "violations": []
+    },
+    {
+      "page": "/settings/billing (light)",
+      "violations": []
+    },
+    {
+      "page": "/commercial/commercial_invoices/:id (light)",
+      "violations": []
+    },
+    {
+      "page": "/commercial?tab=quotations (dark)",
+      "violations": []
+    },
+    {
+      "page": "/admin (MFA admin)",
+      "violations": []
+    },
+    {
+      "page": "/admin/organizations (MFA admin)",
+      "violations": []
+    },
+    {
+      "page": "/admin/subscriptions (MFA admin)",
+      "violations": []
+    },
+    {
+      "page": "/admin/audit-logs (MFA admin)",
+      "violations": []
+    }
+  ],
+  "overflow": [
+    {
+      "page": "/masters",
+      "viewport": "375x812",
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "overflow": false
+    },
+    {
+      "page": "/partners",
+      "viewport": "375x812",
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "overflow": false
+    },
+    {
+      "page": "/products",
+      "viewport": "375x812",
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "overflow": false
+    },
+    {
+      "page": "/costing",
+      "viewport": "375x812",
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "overflow": false
+    },
+    {
+      "page": "/calculators/container",
+      "viewport": "375x812",
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "overflow": false
+    },
+    {
+      "page": "/commercial?tab=quotations",
+      "viewport": "375x812",
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "overflow": false
+    },
+    {
+      "page": "/commercial?tab=export_orders",
+      "viewport": "375x812",
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "overflow": false
+    },
+    {
+      "page": "/commercial?tab=commercial_invoices",
+      "viewport": "375x812",
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "overflow": false
+    },
+    {
+      "page": "/documents",
+      "viewport": "375x812",
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "overflow": false
+    },
+    {
+      "page": "/settings/billing",
+      "viewport": "375x812",
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "overflow": false
+    }
+  ],
+  "interactions": [
+    {
+      "action": "Demo spice owner login -> /dashboard",
+      "pass": true
+    },
+    {
+      "action": "Load /masters HTTP 200",
+      "pass": true
+    },
+    {
+      "action": "Load /partners HTTP 200",
+      "pass": true
+    },
+    {
+      "action": "Load /products HTTP 200",
+      "pass": true
+    },
+    {
+      "action": "Load /costing HTTP 200",
+      "pass": true
+    },
+    {
+      "action": "Load /calculators/container HTTP 200",
+      "pass": true
+    },
+    {
+      "action": "Load /commercial?tab=quotations HTTP 200",
+      "pass": true
+    },
+    {
+      "action": "Load /commercial?tab=export_orders HTTP 200",
+      "pass": true
+    },
+    {
+      "action": "Load /commercial?tab=commercial_invoices HTTP 200",
+      "pass": true
+    },
+    {
+      "action": "Load /documents HTTP 200",
+      "pass": true
+    },
+    {
+      "action": "Load /settings/billing HTTP 200",
+      "pass": true
+    },
+    {
+      "action": "UI click generates & downloads real PDF from MinIO",
+      "pass": true,
+      "status": 200,
+      "bytes": 130569
+    },
+    {
+      "action": "Invitation email delivered to Mailpit with valid link",
+      "pass": true
+    },
+    {
+      "action": "Invitee accepts Mailpit invitation -> /dashboard",
+      "pass": true
+    },
+    {
+      "action": "MFA Admin loads /admin HTTP 200",
+      "pass": true,
+      "actualPath": "/admin"
+    },
+    {
+      "action": "MFA Admin loads /admin/organizations HTTP 200",
+      "pass": true,
+      "actualPath": "/admin/organizations"
+    },
+    {
+      "action": "MFA Admin loads /admin/subscriptions HTTP 200",
+      "pass": true,
+      "actualPath": "/admin/subscriptions"
+    },
+    {
+      "action": "MFA Admin loads /admin/audit-logs HTTP 200",
+      "pass": true,
+      "actualPath": "/admin/audit-logs"
+    }
+  ],
+  "consoleErrors": [],
+  "pageErrors": [],
+  "failedRequests": []
+}

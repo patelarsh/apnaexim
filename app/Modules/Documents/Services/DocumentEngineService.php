@@ -1,0 +1,329 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Modules\Documents\Services;
+
+use App\Modules\Commercial\Support\CommercialMath;
+use App\Support\AuditLogger;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\View;
+use Illuminate\Support\Str;
+use InvalidArgumentException;
+use RuntimeException;
+
+final class DocumentEngineService
+{
+    /** @var array<string, array{name: string, category: string, issuer: string, heading: string, subtitle: string}> */
+    public const TEMPLATES = [
+        'quotation' => ['name' => 'Quotation', 'category' => 'commercial', 'issuer' => 'exporter_issued', 'heading' => 'EXPORT QUOTATION', 'subtitle' => 'Commercial offer subject to acceptance and validity'],
+        'proforma_invoice' => ['name' => 'Proforma Invoice', 'category' => 'commercial', 'issuer' => 'exporter_issued', 'heading' => 'PROFORMA INVOICE', 'subtitle' => 'Preliminary invoice for buyer confirmation / bank / LC opening'],
+        'commercial_invoice' => ['name' => 'Commercial Invoice', 'category' => 'commercial', 'issuer' => 'exporter_issued', 'heading' => 'COMMERCIAL INVOICE', 'subtitle' => 'Exporter-issued commercial invoice for customs and settlement'],
+        'export_invoice' => ['name' => 'Export Invoice', 'category' => 'commercial', 'issuer' => 'exporter_issued', 'heading' => 'EXPORT TAX INVOICE', 'subtitle' => 'Supply meant for export under LUT / IGST as applicable'],
+        'packing_list' => ['name' => 'Packing List', 'category' => 'commercial', 'issuer' => 'exporter_issued', 'heading' => 'PACKING LIST', 'subtitle' => 'Itemized package, net/gross weight, and shipping mark schedule'],
+        'combined_invoice_packing' => ['name' => 'Combined Invoice & Packing List', 'category' => 'commercial', 'issuer' => 'exporter_issued', 'heading' => 'COMMERCIAL INVOICE & PACKING LIST', 'subtitle' => 'Combined exporter-issued invoice and packing schedule'],
+        'sales_contract' => ['name' => 'Sales Contract', 'category' => 'commercial', 'issuer' => 'exporter_issued', 'heading' => 'INTERNATIONAL SALES CONTRACT', 'subtitle' => 'Binding commercial terms subject to authorized execution'],
+        'purchase_order' => ['name' => 'Purchase Order', 'category' => 'commercial', 'issuer' => 'exporter_issued', 'heading' => 'PURCHASE ORDER', 'subtitle' => 'Supplier order confirmation and delivery instructions'],
+        'shipping_instructions' => ['name' => 'Shipping Instructions', 'category' => 'shipping', 'issuer' => 'draft_application', 'heading' => 'SHIPPING INSTRUCTIONS (DRAFT)', 'subtitle' => 'Exporter instruction draft for freight forwarder / carrier BL preparation. Not a carrier-issued Bill of Lading.'],
+        'shipment_advice' => ['name' => 'Shipment Advice', 'category' => 'shipping', 'issuer' => 'exporter_issued', 'heading' => 'SHIPMENT ADVICE', 'subtitle' => 'Exporter notification of dispatch and shipment particulars'],
+        'bill_of_exchange' => ['name' => 'Bill of Exchange', 'category' => 'banking', 'issuer' => 'exporter_issued', 'heading' => 'BILL OF EXCHANGE', 'subtitle' => 'Negotiable draft prepared by drawer for banking submission'],
+        'bank_covering_letter' => ['name' => 'Bank Covering Letter', 'category' => 'banking', 'issuer' => 'draft_application', 'heading' => 'BANK DOCUMENT COVERING LETTER', 'subtitle' => 'Submission letter for authorized dealer bank collection / negotiation'],
+        'delivery_challan' => ['name' => 'Delivery Challan', 'category' => 'commercial', 'issuer' => 'exporter_issued', 'heading' => 'DELIVERY CHALLAN', 'subtitle' => 'Goods movement note for dispatch / factory-to-port transfer'],
+        'debit_note' => ['name' => 'Debit Note', 'category' => 'adjustment', 'issuer' => 'exporter_issued', 'heading' => 'DEBIT NOTE', 'subtitle' => 'Controlled adjustment increasing receivable balance'],
+        'credit_note' => ['name' => 'Credit Note', 'category' => 'adjustment', 'issuer' => 'exporter_issued', 'heading' => 'CREDIT NOTE', 'subtitle' => 'Controlled adjustment decreasing receivable balance'],
+    ];
+
+    public function __construct(
+        private readonly PdfRendererClient $pdfClient,
+        private readonly AuditLogger $audit,
+    ) {}
+
+    /**
+     * Builds structured snapshot from authoritative source record.
+     *
+     * @return array<string, mixed>
+     */
+    public function buildSnapshot(string $tenantId, string $sourceType, string $sourceId, string $templateCode): array
+    {
+        if (! array_key_exists($templateCode, self::TEMPLATES)) {
+            throw new InvalidArgumentException("Unsupported template code: {$templateCode}");
+        }
+
+        $meta = self::TEMPLATES[$templateCode];
+
+        $sourceTableMap = [
+            'quotation' => ['table' => 'quotations', 'items' => 'quotation_items', 'fk' => 'quotation_id', 'num' => 'quotation_number', 'date' => 'quotation_date'],
+            'proforma_invoice' => ['table' => 'proforma_invoices', 'items' => 'proforma_invoice_items', 'fk' => 'proforma_invoice_id', 'num' => 'pi_number', 'date' => 'pi_date'],
+            'sales_contract' => ['table' => 'sales_contracts', 'items' => 'sales_contract_items', 'fk' => 'sales_contract_id', 'num' => 'contract_number', 'date' => 'contract_date'],
+            'export_order' => ['table' => 'export_orders', 'items' => 'export_order_items', 'fk' => 'export_order_id', 'num' => 'order_number', 'date' => 'order_date'],
+            'commercial_invoice' => ['table' => 'commercial_invoices', 'items' => 'commercial_invoice_items', 'fk' => 'commercial_invoice_id', 'num' => 'invoice_number', 'date' => 'invoice_date'],
+            'packing_list' => ['table' => 'packing_lists', 'items' => 'packing_list_items', 'fk' => 'packing_list_id', 'num' => 'packing_list_number', 'date' => 'packing_date'],
+            'adjustment_note' => ['table' => 'adjustment_notes', 'items' => null, 'fk' => null, 'num' => 'note_number', 'date' => 'note_date'],
+        ];
+
+        if (! array_key_exists($sourceType, $sourceTableMap)) {
+            throw new InvalidArgumentException("Unsupported source type: {$sourceType}");
+        }
+
+        $map = $sourceTableMap[$sourceType];
+        $record = DB::table($map['table'])->where('tenant_id', $tenantId)->where('id', $sourceId)->first();
+        if ($record === null) {
+            throw new InvalidArgumentException('Source record not found in current workspace.');
+        }
+
+        $items = $map['items'] !== null
+            ? DB::table($map['items'])->where('tenant_id', $tenantId)->where($map['fk'], $sourceId)->orderBy('sort_order')->get()->map(static fn (object $r): array => (array) $r)->all()
+            : [];
+
+        $decode = static function (mixed $v): ?array {
+            if (is_array($v)) {
+                return $v;
+            }
+            if (is_string($v) && $v !== '') {
+                $decoded = json_decode($v, true);
+
+                return is_array($decoded) ? $decoded : null;
+            }
+
+            return null;
+        };
+
+        $recArr = (array) $record;
+        $currency = (string) ($recArr['currency_code'] ?? 'USD');
+        $totalAmount = (string) ($recArr['total_amount'] ?? '0.0000');
+
+        return [
+            'template_code' => $templateCode,
+            'template_meta' => $meta,
+            'document_number' => (string) ($recArr[$map['num']] ?? 'DOC'),
+            'document_date' => (string) ($recArr[$map['date']] ?? now('UTC')->toDateString()),
+            'source_type' => $sourceType,
+            'source_id' => $sourceId,
+            'is_finalized' => (bool) ($recArr['is_finalized'] ?? false),
+            'currency_code' => $currency,
+            'subtotal' => (string) ($recArr['subtotal'] ?? $recArr['amount'] ?? '0.0000'),
+            'discount_amount' => (string) ($recArr['discount_amount'] ?? '0.0000'),
+            'additional_charges' => (string) ($recArr['additional_charges'] ?? '0.0000'),
+            'tax_amount' => (string) ($recArr['tax_amount'] ?? '0.0000'),
+            'total_amount' => $totalAmount,
+            'amount_in_words' => isset($recArr['total_amount']) ? CommercialMath::amountInWords($totalAmount, $currency) : null,
+            'total_net_weight_kg' => (string) ($recArr['total_net_weight_kg'] ?? '0.0000'),
+            'total_gross_weight_kg' => (string) ($recArr['total_gross_weight_kg'] ?? '0.0000'),
+            'total_packages' => (int) ($recArr['total_packages'] ?? 0),
+            'total_cbm' => (string) ($recArr['total_cbm'] ?? '0.0000'),
+            'buyer_po_reference' => $recArr['buyer_po_reference'] ?? null,
+            'shipment_reference' => $recArr['shipment_reference'] ?? null,
+            'vessel_flight' => $recArr['vessel_flight'] ?? null,
+            'bl_awb_number' => $recArr['bl_awb_number'] ?? null,
+            'container_numbers' => $recArr['container_numbers'] ?? ($recArr['container_number'] ?? null),
+            'seal_number' => $recArr['seal_number'] ?? null,
+            'shipping_marks' => $recArr['shipping_marks'] ?? null,
+            'incoterm' => $recArr['incoterm'] ?? null,
+            'named_place' => $recArr['named_place'] ?? null,
+            'shipment_mode' => $recArr['shipment_mode'] ?? null,
+            'payment_terms' => $recArr['payment_terms'] ?? null,
+            'port_of_loading' => $recArr['port_of_loading'] ?? null,
+            'port_of_discharge' => $recArr['port_of_discharge'] ?? null,
+            'final_destination' => $recArr['final_destination'] ?? null,
+            'country_of_origin' => $recArr['country_of_origin'] ?? 'India',
+            'country_of_destination' => $recArr['country_of_destination'] ?? null,
+            'lut_reference' => $recArr['lut_reference'] ?? null,
+            'reason' => $recArr['reason'] ?? null,
+            'notes' => $recArr['customer_notes'] ?? ($recArr['notes'] ?? null),
+            'terms_and_conditions' => $recArr['terms_and_conditions'] ?? null,
+            'exporter' => $decode($recArr['exporter_snapshot'] ?? null) ?? ['legal_name' => 'Exporter Organization'],
+            'buyer' => $decode($recArr['buyer_snapshot'] ?? null),
+            'consignee' => $decode($recArr['consignee_snapshot'] ?? null),
+            'notify_party' => $decode($recArr['notify_party_snapshot'] ?? null),
+            'bank' => $decode($recArr['bank_snapshot'] ?? null),
+            'signatory' => $decode($recArr['signatory_snapshot'] ?? null),
+            'items' => $items,
+            'generated_at' => now('UTC')->toIso8601String(),
+        ];
+    }
+
+    /**
+     * Renders a document HTML view via Blade template.
+     *
+     * @param  array<string, mixed>  $snapshot
+     */
+    public function renderHtml(string $templateCode, array $snapshot): string
+    {
+        $specificView = "pdf.{$templateCode}";
+        $viewName = View::exists($specificView) ? $specificView : 'pdf.trade_document';
+
+        return View::make($viewName, [
+            'doc' => $snapshot,
+            'templateCode' => $templateCode,
+            'meta' => self::TEMPLATES[$templateCode] ?? ['name' => 'Trade Document', 'heading' => 'TRADE DOCUMENT', 'subtitle' => '', 'issuer' => 'exporter_issued'],
+        ])->render();
+    }
+
+    /**
+     * Creates a document record and renders PDF synchronously (or from queue worker) into private storage.
+     */
+    public function generateAndStore(
+        string $tenantId,
+        string $sourceType,
+        string $sourceId,
+        string $templateCode,
+        ?string $actorId = null,
+    ): string {
+        $snapshot = $this->buildSnapshot($tenantId, $sourceType, $sourceId, $templateCode);
+        $recordId = (string) Str::uuid7();
+        $disk = (string) config('documents.storage_disk', 's3_private');
+        $now = now('UTC');
+
+        $existingCount = DB::table('document_records')
+            ->where('tenant_id', $tenantId)
+            ->where('source_type', $sourceType)
+            ->where('source_id', $sourceId)
+            ->where('template_code', $templateCode)
+            ->count();
+
+        DB::table('document_records')->insert([
+            'id' => $recordId,
+            'tenant_id' => $tenantId,
+            'document_number' => (string) $snapshot['document_number'],
+            'template_code' => $templateCode,
+            'template_version' => 1,
+            'source_type' => $sourceType,
+            'source_id' => $sourceId,
+            'title' => self::TEMPLATES[$templateCode]['name'].' - '.$snapshot['document_number'],
+            'status' => 'rendering',
+            'is_immutable' => (bool) $snapshot['is_finalized'],
+            'revision' => $existingCount + 1,
+            'storage_disk' => $disk,
+            'data_snapshot' => json_encode($snapshot, JSON_THROW_ON_ERROR),
+            'created_by' => $actorId,
+            'created_at' => $now,
+            'updated_at' => $now,
+        ]);
+
+        try {
+            $html = $this->renderHtml($templateCode, $snapshot);
+            $docNumSafe = e((string) $snapshot['document_number']);
+            $headingSafe = e((string) $snapshot['template_meta']['heading']);
+            $footerHtml = '<div style="font-size:8px;color:#64748b;width:100%;padding:0 10mm;display:flex;justify-content:space-between;font-family:sans-serif;">'
+                ."<span>{$headingSafe} | {$docNumSafe}</span>"
+                .'<span>Page <span class="pageNumber"></span> of <span class="totalPages"></span></span>'
+                .'</div>';
+
+            $pdfBinary = $this->pdfClient->render($html, [
+                'paper_format' => 'A4',
+                'footer_html' => $footerHtml,
+                'display_header_footer' => true,
+            ]);
+
+            $sha256 = hash('sha256', $pdfBinary);
+            $objectKey = "tenants/{$tenantId}/documents/{$recordId}.pdf";
+            Storage::disk($disk)->put($objectKey, $pdfBinary, [
+                'visibility' => 'private',
+                'ContentType' => 'application/pdf',
+            ]);
+
+            DB::table('document_records')
+                ->where('tenant_id', $tenantId)
+                ->where('id', $recordId)
+                ->update([
+                    'status' => 'ready',
+                    'object_key' => $objectKey,
+                    'sha256_hash' => $sha256,
+                    'byte_size' => strlen($pdfBinary),
+                    'rendered_at' => now('UTC'),
+                    'updated_at' => now('UTC'),
+                ]);
+
+            DB::table('document_versions')->insert([
+                'id' => (string) Str::uuid7(),
+                'tenant_id' => $tenantId,
+                'document_record_id' => $recordId,
+                'version_number' => $existingCount + 1,
+                'object_key' => $objectKey,
+                'sha256_hash' => $sha256,
+                'byte_size' => strlen($pdfBinary),
+                'generated_by' => $actorId,
+                'generated_at' => now('UTC'),
+            ]);
+
+            $this->audit->record(
+                action: 'document.generated',
+                resourceType: 'document_record',
+                resourceId: $recordId,
+                after: [
+                    'template_code' => $templateCode,
+                    'document_number' => $snapshot['document_number'],
+                    'sha256_hash' => $sha256,
+                    'byte_size' => strlen($pdfBinary),
+                ],
+                tenantId: $tenantId,
+                actorUserId: $actorId,
+            );
+        } catch (\Throwable $e) {
+            DB::table('document_records')
+                ->where('tenant_id', $tenantId)
+                ->where('id', $recordId)
+                ->update([
+                    'status' => 'failed',
+                    'error_message' => substr($e->getMessage(), 0, 1000),
+                    'updated_at' => now('UTC'),
+                ]);
+
+            throw new RuntimeException('Document PDF generation failed: '.$e->getMessage(), 0, $e);
+        }
+
+        return $recordId;
+    }
+
+    /**
+     * @return array{url: string, expires_at: string, share_id: string}
+     */
+    public function createShareLink(string $tenantId, string $documentRecordId, string $recipientLabel, int $hours = 72, ?string $actorId = null): array
+    {
+        $exists = DB::table('document_records')
+            ->where('tenant_id', $tenantId)
+            ->where('id', $documentRecordId)
+            ->where('status', 'ready')
+            ->exists();
+
+        if (! $exists) {
+            throw new InvalidArgumentException('Document not found or not yet ready for sharing.');
+        }
+
+        $plainToken = Str::random(48);
+        $tokenHash = hash('sha256', $plainToken);
+        $shareId = (string) Str::uuid7();
+        $expiresAt = now('UTC')->addHours(max(1, min(720, $hours)));
+
+        DB::table('document_shares')->insert([
+            'id' => $shareId,
+            'tenant_id' => $tenantId,
+            'document_record_id' => $documentRecordId,
+            'token_hash' => $tokenHash,
+            'recipient_label' => $recipientLabel,
+            'expires_at' => $expiresAt,
+            'created_by' => $actorId,
+            'created_at' => now('UTC'),
+            'updated_at' => now('UTC'),
+        ]);
+
+        $this->audit->record(
+            action: 'document.share.created',
+            resourceType: 'document_share',
+            resourceId: $shareId,
+            after: [
+                'document_record_id' => $documentRecordId,
+                'expires_at' => $expiresAt->toIso8601String(),
+            ],
+            tenantId: $tenantId,
+            actorUserId: $actorId,
+        );
+
+        return [
+            'url' => url("/documents/shared/{$plainToken}"),
+            'expires_at' => $expiresAt->toIso8601String(),
+            'share_id' => $shareId,
+        ];
+    }
+}

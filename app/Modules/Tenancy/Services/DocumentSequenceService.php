@@ -37,7 +37,8 @@ final class DocumentSequenceService
 
             if ($sequence === null) {
                 $id = (string) Str::uuid7();
-                DB::table('document_sequences')->insert([
+                // Atomic insert avoids cold-start race when 50+ callers lock 0 rows simultaneously.
+                DB::table('document_sequences')->insertOrIgnore([
                     'id' => $id,
                     'tenant_id' => $tenantId,
                     'branch_id' => $branchId,
@@ -46,26 +47,28 @@ final class DocumentSequenceService
                     'prefix' => $prefix,
                     'suffix' => '',
                     'padding' => $padding,
-                    'next_number' => 2,
+                    'next_number' => 1,
                     'created_at' => now('UTC'),
                     'updated_at' => now('UTC'),
                 ]);
 
-                $allocated = 1;
-                $suffix = '';
-            } else {
-                $allocated = (int) $sequence->next_number;
-                $padding = (int) $sequence->padding;
-                $suffix = (string) $sequence->suffix;
-
-                DB::table('document_sequences')
-                    ->where('id', $sequence->id)
-                    ->where('tenant_id', $tenantId)
-                    ->update([
-                        'next_number' => $allocated + 1,
-                        'updated_at' => now('UTC'),
-                    ]);
+                $sequence = $query->lockForUpdate()->first();
+                if ($sequence === null) {
+                    throw new \RuntimeException('Failed to initialize document sequence lock.');
+                }
             }
+
+            $allocated = (int) $sequence->next_number;
+            $padding = (int) $sequence->padding;
+            $suffix = (string) $sequence->suffix;
+
+            DB::table('document_sequences')
+                ->where('id', $sequence->id)
+                ->where('tenant_id', $tenantId)
+                ->update([
+                    'next_number' => $allocated + 1,
+                    'updated_at' => now('UTC'),
+                ]);
 
             return $prefix.str_pad((string) $allocated, $padding, '0', STR_PAD_LEFT).$suffix;
         });

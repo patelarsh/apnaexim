@@ -5,9 +5,12 @@ declare(strict_types=1);
 use App\Http\Controllers\HealthController;
 use App\Modules\AccessControl\Controllers\RoleController;
 use App\Modules\AccessControl\Controllers\TeamController;
+use App\Modules\Billing\Controllers\SubscriptionBillingController;
 use App\Modules\Catalog\Controllers\ProductController;
+use App\Modules\Commercial\Controllers\CommercialController;
 use App\Modules\Costing\Controllers\CostingController;
 use App\Modules\Crm\Controllers\PartnerController;
+use App\Modules\Documents\Controllers\DocumentController;
 use App\Modules\Identity\Controllers\AuthController;
 use App\Modules\Identity\Controllers\SecurityController;
 use App\Modules\MasterData\Controllers\MasterDataController;
@@ -36,6 +39,11 @@ Route::post('/invitations/{token}', [TeamController::class, 'acceptInvitation'])
 Route::get('/email/verify/{id}/{hash}', [AuthController::class, 'verifyEmail'])
     ->middleware(['signed', 'throttle:6,1'])
     ->name('verification.verify');
+
+// Public expiring document share link (SHA-256 token hash + SECURITY DEFINER lookup).
+Route::get('/documents/shared/{token}', [DocumentController::class, 'downloadShared'])
+    ->middleware('throttle:30,1')
+    ->name('documents.shared');
 
 Route::middleware('guest')->group(function (): void {
     Route::get('/login', fn () => Inertia::render('Auth/Login'))->name('login');
@@ -96,6 +104,23 @@ Route::middleware(['auth'])->group(function (): void {
 
     Route::get('/calculators/container', [CostingController::class, 'containerCalculator'])->name('calculators.container');
 
+    Route::prefix('commercial')->name('commercial.')->group(function (): void {
+        Route::get('/', [CommercialController::class, 'index'])->name('index');
+        Route::post('/inquiries', [CommercialController::class, 'storeInquiry'])->name('inquiries.store');
+        Route::post('/quotations', [CommercialController::class, 'storeQuotation'])->name('quotations.store');
+        Route::post('/adjustment-notes', [CommercialController::class, 'storeAdjustmentNote'])->name('adjustment-notes.store');
+        Route::get('/{type}/{id}', [CommercialController::class, 'show'])->name('show');
+        Route::post('/{type}/{id}/convert', [CommercialController::class, 'convert'])->name('convert');
+    });
+
+    Route::prefix('documents')->name('documents.')->group(function (): void {
+        Route::get('/', [DocumentController::class, 'index'])->name('index');
+        Route::post('/generate', [DocumentController::class, 'generate'])->name('generate');
+        Route::get('/{id}/download', [DocumentController::class, 'download'])->name('download');
+        Route::post('/{id}/shares', [DocumentController::class, 'createShare'])->name('shares.store');
+        Route::delete('/shares/{shareId}', [DocumentController::class, 'revokeShare'])->name('shares.revoke');
+    });
+
     Route::get('/dashboard', function (TenantContext $context) {
         $stats = [
             'branches' => 0,
@@ -145,11 +170,9 @@ Route::middleware(['auth'])->group(function (): void {
         Route::post('/roles', [RoleController::class, 'store'])->name('roles.store');
         Route::delete('/roles/{id}', [RoleController::class, 'destroy'])->name('roles.destroy');
 
-        Route::get('/billing', fn () => Inertia::render('Settings/Billing', [
-            'gateway_configured' => false,
-            'gateway_name' => 'Razorpay (India)',
-            'plans' => DB::table('subscription_plans')->orderBy('sort_order')->get()->all(),
-        ]))->name('billing');
+        Route::get('/billing', [SubscriptionBillingController::class, 'index'])->name('billing');
+        Route::post('/billing/cancel', [SubscriptionBillingController::class, 'cancel'])->name('billing.cancel');
+        Route::post('/billing/change-plan', [SubscriptionBillingController::class, 'changePlan'])->name('billing.change-plan');
 
         Route::get('/security', [SecurityController::class, 'index'])->name('security');
         Route::delete('/security/sessions/{id}', [SecurityController::class, 'revokeSession'])->name('security.sessions.revoke');

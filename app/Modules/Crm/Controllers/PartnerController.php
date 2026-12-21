@@ -66,11 +66,11 @@ final readonly class PartnerController
             ->groupBy('partner_id')
             ->map(static fn ($g): array => $g->pluck('role_code')->all());
 
-        $mapped = $partners->getCollection()->map(static function (mixed $item) use ($rolesMap): array {
+        $rows = [];
+        foreach ($partners->items() as $item) {
             /** @var object $p */
             $p = $item;
-
-            return [
+            $rows[] = [
                 'id' => (string) $p->id,
                 'company_name' => (string) $p->company_name,
                 'legal_name' => $p->legal_name,
@@ -82,11 +82,18 @@ final readonly class PartnerController
                 'is_active' => (bool) $p->is_active,
                 'roles' => $rolesMap[(string) $p->id] ?? [],
             ];
-        });
-        $partners->setCollection($mapped);
+        }
 
         return Inertia::render('Partners/Index', [
-            'partners' => $partners,
+            'partners' => [
+                'data' => $rows,
+                'current_page' => $partners->currentPage(),
+                'last_page' => $partners->lastPage(),
+                'per_page' => $partners->perPage(),
+                'total' => $partners->total(),
+                'next_page_url' => $partners->nextPageUrl(),
+                'prev_page_url' => $partners->previousPageUrl(),
+            ],
             'search' => $search,
             'role_filter' => $roleFilter,
             'available_roles' => self::ROLE_CODES,

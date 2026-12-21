@@ -1,8 +1,8 @@
 # ApnaExim Project Status (PROJECT_STATUS.md)
 
 **Last Updated:** 2026-12-21  
-**Current Phase:** Phase 1.1 Foundation Completion Verified (awaiting approval to begin Phase 2)  
-**Overall State:** Local-first development strategy recorded (`ADR-011`). All Phase 1.1 workflows (Mailpit email verification & password reset, invitations, org switcher, branch CRUD + entitlement limits, custom role builder + escalation guard, session management & revocation, support access consent UI, live Super Admin views + plan price editor) are implemented and verified. Pint (72 files), PHPStan Level 6 (`32/32`), Pest (`29 passed, 184 assertions`), `tsc`, ESLint, `vite build`, Mailpit SMTP delivery, and Playwright + `axe-core` (0 violations across 16 runs, 0 overflow across 19 viewport checks, 0 page errors) all passed. Zero Oracle Cloud connections or deployments made.
+**Current Phase:** Phase 2 Commercial MVP Verified Locally (awaiting approval to begin Phase 3)  
+**Overall State:** All Phase 2 modules (2.1 Master Data, 2.2 CRM, 2.3 Catalog, 2.4 Export Costing, 2.5 Container Calc, 2.6 Commercial Sales Workflow, 2.7 Isolated Chromium PDF Engine & MinIO Vault, 2.8 15 A4 Print Templates, 2.9 Razorpay Sandbox Adapter & Idempotent Webhooks, 2.13 Local Spice Demo Seeder) are implemented and verified locally. Pint (`104 files`), PHPStan L6 (`48/48`, 0 errors), Composer audit (`0`), `npm audit --audit-level=high` (`0`), `tsc`/`eslint`/`vite build` (`0`), Pest (`39/39` across Unit/Feature/Isolation), 50-parallel document sequence test (`CONC-0001..CONC-0050`, 0 duplicates/gaps), and Playwright + `axe-core` (`16/16` 0 violations, `10/10` mobile 0 overflow, `18/18` E2E interactions incl. live PDF download, Mailpit invite acceptance, and MFA-verified `/admin` screenshots) all passed. See `docs/PHASE_2_VERIFICATION_REPORT.md`. Zero Oracle Cloud connections or deployments made.
 
 > **Honesty Rule:** Never mark a module "Implemented" or "Production-Ready" until code, migrations, automated tests, and verification evidence all pass.
 
@@ -57,13 +57,13 @@ Legend: `Planned` | `In Progress` | `Implemented` | `Tested` | `Blocked` | `Exte
 | Design System & App Shell | Phase 1.1 | Implemented and verified | Self-hosted Inter, Lucide, light/dark, org switcher, 0 `axe-core` violations (16 runs), 0 overflow (19 viewport checks), strict-CSP clean |
 | Super Admin Panel & Support Grants | Phase 1.1 | Implemented and verified (backend + live views) | Live `/admin/organizations`, `/admin/subscriptions` (configurable plan price editor), `/admin/audit-logs`, `/admin/health`, tenant approve/revoke support grants; MFA-verified browser screenshots still optional polish |
 | Governance & Audit Logging | Phase 1 | Implemented and verified | `AuditLogger` redaction tested; `apnaexim_app` lacks `UPDATE`/`DELETE` on `audit_logs` (verified SQLSTATE `42501`) |
-| Centralized Master Data | Phase 2 | Planned | Authoritative source import for HS/ITC-HS, ports, ICDs |
-| CRM & Business Partners | Phase 2 | Planned | None |
-| Product Catalog & Batches | Phase 2 | Planned | S3/MinIO bucket setup |
-| Export Costing Engine | Phase 2 | Planned | Licensed FX feed for auto rates (manual entry works without) |
-| Sales & Export Orders | Phase 2 | Planned | None |
-| Centralized Document & PDF Engine | Phase 2 | Planned | Isolated Chromium worker container; trade review of print templates |
-| Subscription & SaaS Billing | Phase 2 | Externally Dependent | Razorpay merchant account & test/live keys; Stripe eligibility if international |
+| Centralized Master Data | Phase 2 | Implemented and verified | Dual-visibility `FORCE RLS`, verified ISO/UN/ICC datasets, zero fabricated FX rates |
+| CRM & Business Partners | Phase 2 | Implemented and verified | Multi-role CRM, contacts, addresses, activities, encrypted bank details |
+| Product Catalog & Batches | Phase 2 | Implemented and verified | Multi-industry attributes, exact decimal gross weight & CBM packaging |
+| Export Costing Engine | Phase 2 | Implemented and verified | All 11 Incoterms 2020, sea-only mode check, `brick/math` exact decimal math |
+| Sales & Export Orders | Phase 2 | Implemented and verified | Inquiry -> QT -> PI -> Contract -> EO -> Invoice -> PL + immutability triggers + partial invoicing |
+| Centralized Document & PDF Engine | Phase 2 | Implemented and verified | Isolated zero-egress Chromium worker, 15 A4 templates, MinIO vault, SHA-256, expiring shares |
+| Subscription & SaaS Billing | Phase 2 | Implemented (sandbox keys external) | `RazorpayGateway`, HMAC webhook + idempotency + grace transition verified; real sandbox keys needed for live checkout test |
 | Marketing Website (`apnaexim.com`) | Phase 2 | Planned | Genuine product screenshots after Phase 2; legal copy |
 | Shipments, Logistics & Container Calc | Phase 3 | Planned | External carrier tracking API optional (manual tracking works first) |
 | Import & Purchase Management | Phase 3 | Planned | None |

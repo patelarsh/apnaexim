@@ -16,6 +16,7 @@
     </testsuites>
     <php>
         <env name="APP_ENV" value="testing" force="true"/>
+        <server name="APP_ENV" value="testing" force="true"/>
         <env name="HASH_DRIVER" value="argon2id" force="true"/>
         <env name="CACHE_STORE" value="array" force="true"/>
         <env name="SESSION_DRIVER" value="array" force="true"/>
