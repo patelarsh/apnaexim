@@ -1,0 +1,105 @@
+# ApnaExim Project Status (PROJECT_STATUS.md)
+
+**Last Updated:** 2026-12-21  
+**Current Phase:** Phase 0 Approved (ready to begin Phase 1 Foundation)  
+**Overall State:** Standalone Git repository `apnaexim` initialized with approved Phase 0 architecture, verbatim `docs/MASTER_SPEC.md`, and `docs/ARCHITECTURE_DECISIONS.md` (ADRs + 41-section traceability matrix). No application code, migrations, or paid cloud infrastructure exist yet.
+
+> **Honesty Rule:** Never mark a module "Implemented" or "Production-Ready" until code, migrations, automated tests, and verification evidence all pass.
+
+---
+
+## 1. Local Environment Snapshot (Observed 2026-12-21)
+
+| Tool | Host Status | Note |
+|---|---|---|
+| `node` | Available (`C:\Program Files\nodejs\node.exe`) | Ready for frontend tooling |
+| `npm` | Available (`C:\Program Files\nodejs\npm.ps1`) | Ready for frontend tooling |
+| `composer` | Available (`C:\composer\composer.bat`) | Requires PHP runtime |
+| `docker` | Available (Docker Desktop binary found) | Recommended runtime for PHP 8.3+, PostgreSQL, Redis, Horizon, Chromium, MinIO, ClamAV |
+| `php` | **Not on PATH** | Run via Docker container in Phase 1 (or install locally for IDE tooling) |
+| `psql` | **Not on PATH** | Run via Docker container in Phase 1 |
+| `redis-cli` | **Not on PATH** | Run via Docker container in Phase 1 |
+
+---
+
+## 2. Phase 0 Deliverables Checklist
+
+| Deliverable | Status | Path |
+|---|---|---|
+| Permanent agent rules | Approved | `AGENTS.md` |
+| System architecture | Approved | `ARCHITECTURE.md` |
+| Database & ER diagrams | Approved | `DATABASE.md` |
+| Security & threat model | Approved | `SECURITY.md` |
+| Role & permission matrix | Approved | `PERMISSIONS.md` |
+| Design system & contrast table | Approved | `DESIGN_SYSTEM.md` |
+| Versioned API spec | Approved | `API.md` |
+| Phased roadmap & exit criteria | Approved | `ROADMAP.md` |
+| Project status tracker | Active | `PROJECT_STATUS.md` |
+| Changelog | Active | `CHANGELOG.md` |
+| Verbatim master specification | Archived | `docs/MASTER_SPEC.md` |
+| Approved ADRs & traceability matrix | Approved | `docs/ARCHITECTURE_DECISIONS.md` |
+
+---
+
+## 3. Module Status Matrix
+
+Legend: `Planned` | `In Progress` | `Implemented` | `Tested` | `Blocked` | `Externally Dependent`
+
+| Module | Target Phase | Status | Blockers / External Dependencies |
+|---|---|---|---|
+| Repository, Docker & CI/CD | Phase 1 | Planned | Standalone `apnaexim` Git repo initialized locally; no paid cloud provisioned |
+| Multi-Tenancy & Postgres RLS | Phase 1 | Planned | None |
+| Identity, Auth, MFA & Sessions | Phase 1 | Planned | Email SMTP/provider credentials for live verification emails |
+| RBAC, Custom Roles & Policies | Phase 1 | Planned | None |
+| Subscription Architecture (`PaymentGatewayInterface`) | Phase 1 | Planned | Plans, entitlements, lifecycle models (no live gateway yet) |
+| Organization Onboarding Wizard | Phase 1 | Planned | Format validation only (no live govt KYC API yet) |
+| Design System & App Shell | Phase 1 | Planned | `Inter` (self-hosted), `Lucide`, and AA adjustments approved (ADR-004) |
+| Super Admin Panel Foundation | Phase 1 | Planned | None |
+| Centralized Master Data | Phase 2 | Planned | Authoritative source import for HS/ITC-HS, ports, ICDs |
+| CRM & Business Partners | Phase 2 | Planned | None |
+| Product Catalog & Batches | Phase 2 | Planned | S3/MinIO bucket setup |
+| Export Costing Engine | Phase 2 | Planned | Licensed FX feed for auto rates (manual entry works without) |
+| Sales & Export Orders | Phase 2 | Planned | None |
+| Centralized Document & PDF Engine | Phase 2 | Planned | Isolated Chromium worker container; trade review of print templates |
+| Subscription & SaaS Billing | Phase 2 | Externally Dependent | Razorpay merchant account & test/live keys; Stripe eligibility if international |
+| Marketing Website (`apnaexim.com`) | Phase 2 | Planned | Genuine product screenshots after Phase 2; legal copy |
+| Shipments, Logistics & Container Calc | Phase 3 | Planned | External carrier tracking API optional (manual tracking works first) |
+| Import & Purchase Management | Phase 3 | Planned | None |
+| Inventory & Warehouse Management | Phase 3 | Planned | None |
+| Quality Management & COA | Phase 3 | Planned | None |
+| Operational Trade Finance (AR/AP, LC, eBRC, Profitability) | Phase 3 | Planned | Operational-first per ADR-007; Tally/Zoho prioritized; double-entry GL deferred |
+| Reporting & Analytics | Phase 3 | Planned | None |
+| Compliance Engine & Calendar | Phase 4 | Externally Dependent | Qualified trade compliance professional review & source rule register |
+| Buyer & Supplier Portal | Phase 4 | Planned | None |
+| External Integrations (Tally, Zoho, WhatsApp, GST GSP, DSC) | Phase 4 | Externally Dependent | Vendor approvals, OAuth apps, GSP contract, DSC compliance |
+| DPDP / GDPR Privacy Governance | Phase 4 | Externally Dependent | Legal counsel review of retention rules & DPA |
+| AI Assistance & OCR | Phase 5 | Externally Dependent | AI provider API key, data-processing addendum, opt-in controls |
+| Enterprise SSO, Passkeys & Custom Domains | Phase 5 | Planned | Wildcard/automated TLS setup for custom domains |
+| Public API Self-Service & Outgoing Webhooks | Phase 5 | Planned | None |
+
+---
+
+## 4. Resolved Decisions (2026-12-21) and Remaining Pre-Cloud Approvals
+
+### Resolved (recorded in `docs/ARCHITECTURE_DECISIONS.md`)
+1. Standalone `apnaexim` Git repository with Laravel at root (ADR-001).
+2. `Inter` (self-hosted where practical) and `Lucide` retained; WCAG 2.2 AA contrast adjustments approved (ADR-004).
+3. Target cloud region: **AWS Mumbai (`ap-south-1`)**; local dev uses Docker + PostgreSQL + Redis + MinIO (ADR-005).
+4. **Razorpay** primary India gateway behind `PaymentGatewayInterface`; Stripe deferred (ADR-006).
+5. **Operational trade finance first** with Tally/Zoho Books priority; full statutory double-entry GL deferred (ADR-007).
+6. Verbatim 41-section spec archived in `docs/MASTER_SPEC.md` and mapped via traceability matrix in `docs/ARCHITECTURE_DECISIONS.md`.
+7. Commercial priority ordering confirmed (ADR-009), with billing architecture, security checks, and deployment readiness pulled forward before customer onboarding.
+
+### Pending Approvals / Future Dependencies
+1. **Paid AWS provisioning:** Explicit owner approval required before creating EC2/RDS/S3/ElastiCache/CloudFront/Secrets Manager resources in `ap-south-1`.
+2. **Razorpay merchant onboarding:** KYC, sandbox keys (for Commercial MVP billing milestone), and live keys/approvals before production billing.
+3. **Move repo out of parent directory (optional):** Currently initialized as a standalone Git repo at `d:\SpaceOn Technology\NEW WEBISTE\apnaexim\` to protect the parent SpaceOn Technology website; move to a top-level path (e.g. `d:\SpaceOn Technology\apnaexim`) when ready.
+4. **Remote Git origin:** Owner to supply GitHub/GitLab remote URL for CI/CD wiring in Phase 1.
+
+---
+
+## 5. Known Limitations at Phase 0
+
+- Zero application code, database migrations, Dockerfiles, or automated tests exist yet.
+- Security posture, WCAG conformance, performance, and RPO/RTO targets are architectural designs only and are **unverified** until implemented and measured.
+- No regulatory integration (DGFT, ICEGATE, GST IRP, eBRC/EDPMS/IDPMS) is connected or authorized.

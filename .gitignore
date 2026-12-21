@@ -1,0 +1,36 @@
+# Environment and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+
+# PHP / Laravel
+/vendor
+/bootstrap/cache/*.php
+/storage/*.key
+/storage/framework/cache/*
+/storage/framework/sessions/*
+/storage/framework/views/*
+/storage/logs/*
+/public/hot
+/public/build
+/public/storage
+.phpunit.result.cache
+.pest.cache
+
+# Node / Frontend
+/node_modules
+npm-debug.log*
+yarn-error.log*
+
+# IDE / OS
+.idea
+.vscode
+.DS_Store
+Thumbs.db
+
+# Docker local state
+/docker/data/*
+!/docker/data/.gitkeep
