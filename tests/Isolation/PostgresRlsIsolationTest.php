@@ -63,6 +63,13 @@ it('enables and forces RLS on all required tenant-owned tables', function (): vo
         'stock_reservations', 'inventory_valuation_logs',
         'quality_parameters', 'quality_specifications', 'quality_inspections', 'quality_inspection_results',
         'quality_ncrs', 'processing_batches',
+        // Phase 4 tenant-owned tables
+        'partner_finance_profiles', 'finance_payments', 'finance_payment_allocations',
+        'finance_write_offs', 'three_way_match_results',
+        'bank_transactions', 'letters_of_credit', 'lc_presentations', 'fx_rate_snapshots',
+        'export_realizations', 'import_settlements', 'operational_expenses',
+        'compliance_registrations', 'regulatory_rules', 'gst_tax_records',
+        'export_incentive_claims', 'compliance_calendar_items', 'trade_screening_records',
     ];
 
     $rows = DB::select(

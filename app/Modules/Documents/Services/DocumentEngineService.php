@@ -45,6 +45,21 @@ final class DocumentEngineService
         'document_checklist' => ['name' => 'Document Checklist', 'category' => 'shipping', 'issuer' => 'draft_application', 'heading' => 'SHIPMENT DOCUMENT CHECKLIST', 'subtitle' => 'Per-shipment required documents tracking. Distinguishes collected vs pending items.'],
         'vgm_worksheet' => ['name' => 'VGM Worksheet', 'category' => 'shipping', 'issuer' => 'draft_application', 'heading' => 'VGM PREPARATION WORKSHEET', 'subtitle' => 'SOLAS Verified Gross Mass internal worksheet. Not a carrier-issued VGM certificate.'],
         'cargo_manifest' => ['name' => 'Internal Cargo Manifest', 'category' => 'shipping', 'issuer' => 'draft_application', 'heading' => 'INTERNAL CARGO MANIFEST', 'subtitle' => 'Internal consolidation and container cargo summary for operations & forwarder coordination.'],
+        /* Phase 4.22 Financial & Compliance Document Templates */
+        'payment_receipt' => ['name' => 'Payment Receipt', 'category' => 'finance', 'issuer' => 'exporter_issued', 'heading' => 'PAYMENT RECEIPT', 'subtitle' => 'Operational acknowledgement of customer receipt recorded in ApnaExim.'],
+        'customer_statement' => ['name' => 'Customer Statement', 'category' => 'finance', 'issuer' => 'exporter_issued', 'heading' => 'CUSTOMER ACCOUNT STATEMENT', 'subtitle' => 'Open commercial invoices, allocations, and outstanding receivable schedule.'],
+        'supplier_statement' => ['name' => 'Supplier Statement', 'category' => 'finance', 'issuer' => 'exporter_issued', 'heading' => 'SUPPLIER ACCOUNT STATEMENT', 'subtitle' => 'Supplier invoices, payments, and outstanding payable schedule.'],
+        'payment_advice' => ['name' => 'Payment Advice', 'category' => 'finance', 'issuer' => 'exporter_issued', 'heading' => 'PAYMENT ADVICE', 'subtitle' => 'Supplier remittance advice detailing settled invoices and deductions.'],
+        'remittance_advice' => ['name' => 'Remittance Advice', 'category' => 'finance', 'issuer' => 'exporter_issued', 'heading' => 'FOREIGN REMITTANCE ADVICE', 'subtitle' => 'International payment reference schedule for bank / beneficiary coordination.'],
+        'outstanding_confirmation' => ['name' => 'Outstanding Balance Confirmation', 'category' => 'finance', 'issuer' => 'draft_application', 'heading' => 'BALANCE CONFIRMATION REQUEST', 'subtitle' => 'Periodic receivable/payable balance confirmation worksheet.'],
+        'export_realization_worksheet' => ['name' => 'Export Realization Worksheet', 'category' => 'compliance', 'issuer' => 'draft_application', 'heading' => 'EXPORT REALIZATION WORKSHEET (FIRC / e-BRC)', 'subtitle' => 'Internal tracking worksheet for export proceeds realization. Not an official e-BRC.'],
+        'lc_discrepancy_worksheet' => ['name' => 'LC Discrepancy Review Worksheet', 'category' => 'banking', 'issuer' => 'draft_application', 'heading' => 'LC DOCUMENT & DISCREPANCY WORKSHEET', 'subtitle' => 'Internal UCP 600 pre-presentation review aid requiring authorized human verification.'],
+        'expense_approval_voucher' => ['name' => 'Expense Approval Voucher', 'category' => 'finance', 'issuer' => 'exporter_issued', 'heading' => 'OPERATIONAL EXPENSE VOUCHER', 'subtitle' => 'Internal expense authorization and cost allocation record.'],
+        'bank_reconciliation_statement' => ['name' => 'Bank Reconciliation Statement', 'category' => 'finance', 'issuer' => 'draft_application', 'heading' => 'BANK RECONCILIATION STATEMENT', 'subtitle' => 'Operational bank statement matching and unmatched item schedule.'],
+        'profitability_statement' => ['name' => 'Order / Shipment Profitability Statement', 'category' => 'finance', 'issuer' => 'draft_application', 'heading' => 'OPERATIONAL PROFITABILITY STATEMENT', 'subtitle' => 'Internal operational contribution estimate. Distinct from statutory accounting profit.'],
+        'compliance_review_report' => ['name' => 'Compliance Review Report', 'category' => 'compliance', 'issuer' => 'draft_application', 'heading' => 'EXIM COMPLIANCE REVIEW REPORT', 'subtitle' => 'Summary of registrations, screening reviews, and open compliance deadlines.'],
+        'gst_reconciliation_worksheet' => ['name' => 'GST Reconciliation Worksheet', 'category' => 'compliance', 'issuer' => 'draft_application', 'heading' => 'OPERATIONAL GST / LUT WORKSHEET', 'subtitle' => 'Operational preparation worksheet. Not a statutory GST portal filing acknowledgement.'],
+        'incentive_tracking_statement' => ['name' => 'Incentive Tracking Statement', 'category' => 'compliance', 'issuer' => 'draft_application', 'heading' => 'EXPORT INCENTIVE & REFUND STATEMENT', 'subtitle' => 'Internal tracking for RoDTEP, Drawback, and GST refund claims.'],
     ];
 
     public function __construct(
@@ -75,6 +90,9 @@ final class DocumentEngineService
             'adjustment_note' => ['table' => 'adjustment_notes', 'items' => null, 'fk' => null, 'num' => 'note_number', 'date' => 'note_date'],
             /* Phase 3.4 shipping/customs source types */
             'shipment' => ['table' => 'shipments', 'items' => 'shipment_items', 'fk' => 'shipment_id', 'num' => 'shipment_number', 'date' => 'created_at'],
+            /* Phase 4.22 finance source types */
+            'finance_payment' => ['table' => 'finance_payments', 'items' => null, 'fk' => null, 'num' => 'payment_number', 'date' => 'payment_date'],
+            'operational_expense' => ['table' => 'operational_expenses', 'items' => null, 'fk' => null, 'num' => 'expense_number', 'date' => 'expense_date'],
         ];
 
         if (! array_key_exists($sourceType, $sourceTableMap)) {

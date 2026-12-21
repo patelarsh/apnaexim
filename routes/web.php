@@ -19,6 +19,7 @@ use App\Modules\Identity\Controllers\AuthController;
 use App\Modules\Identity\Controllers\SecurityController;
 use App\Modules\Inventory\Controllers\InventoryController;
 use App\Modules\MasterData\Controllers\MasterDataController;
+use App\Modules\Platform\Controllers\ExecutiveReportController;
 use App\Modules\Platform\Controllers\OperationsReportController;
 use App\Modules\Platform\Controllers\SupportAccessController;
 use App\Modules\Procurement\Controllers\ProcurementController;
@@ -181,6 +182,11 @@ Route::middleware(['auth'])->group(function (): void {
         Route::post('/rules', [ComplianceController::class, 'storeRule'])->name('rules.store');
         Route::post('/gst', [ComplianceController::class, 'storeGst'])->name('gst.store');
         Route::post('/incentives', [ComplianceController::class, 'storeIncentive'])->name('incentives.store');
+    });
+
+    Route::prefix('reports')->name('reports.')->group(function (): void {
+        Route::get('/center', [ExecutiveReportController::class, 'index'])->name('center');
+        Route::get('/center/export', [ExecutiveReportController::class, 'exportCsv'])->name('center.export');
     });
 
     Route::prefix('operations')->name('operations.')->group(function (): void {

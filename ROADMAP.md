@@ -89,7 +89,7 @@ flowchart LR
   - Partial/split shipment test links accurately to export orders, invoices, packing lists, and remaining open quantities.
   - Staging load test executed with synthetic multi-tenant dataset; actual p95 latencies and query counts recorded (N+1 checks clean).
 
-### Phase 4: Operational Finance, International Trade Payments, Indian EXIM Compliance & Reporting — **IN PROGRESS (2026-12-21)**
+### Phase 4: Operational Finance, International Trade Payments, Indian EXIM Compliance & Reporting — **COMPLETE — Pending User Acceptance (2026-12-21)**
 - **Scope:**
   - Configurable Indian Export-Import Compliance Engine (effective-dated rule catalog covering DGFT/IEC/LUT/RCMC/AD code/RoDTEP/Drawback/Advance Auth/EPCG/FSSAI/APEDA/Spices Board/Plant Quarantine/SCOMET checklists with source citations).
   - Compliance Calendar & multi-channel reminders (in-app, email, delivery status + retry history).

@@ -64,6 +64,7 @@ const NAV_GROUPS: NavGroup[] = [
       { label: 'Banking, FX & LC', href: '/finance/banking', icon: CreditCard },
       { label: 'Profitability & e-BRC', href: '/finance/profitability', icon: Calculator },
       { label: 'EXIM Compliance', href: '/compliance', icon: ShieldCheck },
+      { label: 'Reporting Center', href: '/reports/center', icon: BarChart3 },
       { label: 'Operations & Reports', href: '/operations/reports', icon: BarChart3 },
       { label: 'Document Vault', href: '/documents', icon: FileText },
       { label: 'Container Calc', href: '/calculators/container', icon: Box },

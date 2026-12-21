@@ -21,7 +21,7 @@ it('renders a valid PDF binary via isolated zero-egress Chromium worker and veri
     $client = new PdfRendererClient;
     $engine = app(DocumentEngineService::class);
 
-    expect(count(DocumentEngineService::TEMPLATES))->toBe(27);
+    expect(count(DocumentEngineService::TEMPLATES))->toBe(41);
 
     $sampleItems = [];
     for ($i = 1; $i <= 35; $i++) {
