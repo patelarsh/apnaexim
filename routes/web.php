@@ -113,6 +113,22 @@ Route::middleware(['auth'])->group(function (): void {
         Route::post('/{type}/{id}/convert', [CommercialController::class, 'convert'])->name('convert');
     });
 
+    Route::prefix('shipments')->name('shipments.')->group(function (): void {
+        Route::get('/', [ShipmentController::class, 'index'])->name('index');
+        Route::get('/create', [ShipmentController::class, 'create'])->name('create');
+        Route::post('/', [ShipmentController::class, 'store'])->name('store');
+        Route::get('/{shipment}', [ShipmentController::class, 'show'])->name('show');
+        Route::get('/{shipment}/edit', [ShipmentController::class, 'edit'])->name('edit');
+        Route::post('/{shipment}', [ShipmentController::class, 'update'])->name('update');
+        Route::post('/{shipment}/milestone', [ShipmentController::class, 'milestone'])->name('milestone');
+        Route::post('/{shipment}/allocate-container', [ShipmentController::class, 'allocateContainer'])->name('allocate-container');
+        Route::post('/{shipment}/add-item', [ShipmentController::class, 'item'])->name('add-item');
+        Route::get('/{shipment}/can-transition', [ShipmentController::class, 'canTransition'])->name('can-transition');
+        Route::post('/{shipment}/record-vgm', [ShipmentController::class, 'recordVgm'])->name('record-vgm');
+        Route::post('/{shipment}/detention-demurrage', [ShipmentController::class, 'createDetentionDemurrageRecord'])->name('detention-demurrage-record');
+        Route::post('/{shipment}/detention-demurrage/{record}/gate-out', [ShipmentController::class, 'updateDetentionDemurrageGateOut'])->name('detention-demurrage-gate-out');
+    });
+
     Route::prefix('documents')->name('documents.')->group(function (): void {
         Route::get('/', [DocumentController::class, 'index'])->name('index');
         Route::post('/generate', [DocumentController::class, 'generate'])->name('generate');

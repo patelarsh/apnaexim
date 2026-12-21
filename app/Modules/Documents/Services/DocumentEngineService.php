@@ -32,6 +32,18 @@ final class DocumentEngineService
         'delivery_challan' => ['name' => 'Delivery Challan', 'category' => 'commercial', 'issuer' => 'exporter_issued', 'heading' => 'DELIVERY CHALLAN', 'subtitle' => 'Goods movement note for dispatch / factory-to-port transfer'],
         'debit_note' => ['name' => 'Debit Note', 'category' => 'adjustment', 'issuer' => 'exporter_issued', 'heading' => 'DEBIT NOTE', 'subtitle' => 'Controlled adjustment increasing receivable balance'],
         'credit_note' => ['name' => 'Credit Note', 'category' => 'adjustment', 'issuer' => 'exporter_issued', 'heading' => 'CREDIT NOTE', 'subtitle' => 'Controlled adjustment decreasing receivable balance'],
+        /* Phase 3.4 Shipping & Customs Documentation */
+        'bill_of_lading' => ['name' => 'Bill of Lading', 'category' => 'shipping', 'issuer' => 'carrier_issued', 'heading' => 'BILL OF LADING', 'subtitle' => 'Carrier-issued sea waybill for cargo shipment. Official externally issued document.'],
+        'air_waybill' => ['name' => 'Air Waybill', 'category' => 'shipping', 'issuer' => 'carrier_issued', 'heading' => 'AIR WAYBILL', 'subtitle' => 'Carrier-issued air waybill for air cargo shipment. Official externally issued document.'],
+        'shipping_bill' => ['name' => 'Shipping Bill', 'category' => 'customs', 'issuer' => 'government_issued', 'heading' => 'SHIPPING BILL', 'subtitle' => 'Customs export documentation for export cargo. Officially issued by customs authority.'],
+        'bill_of_entry' => ['name' => 'Bill of Entry', 'category' => 'customs', 'issuer' => 'government_issued', 'heading' => 'BILL OF ENTRY', 'subtitle' => 'Customs import documentation for import cargo. Officially issued by customs authority.'],
+        'certificate_of_origin' => ['name' => 'Certificate of Origin', 'category' => 'customs', 'issuer' => 'government_issued', 'heading' => 'CERTIFICATE OF ORIGIN', 'subtitle' => 'Government-issued document certifying country of origin for spice exports.'],
+        'phytosanitary_certificate' => ['name' => 'Phytosanitary Certificate', 'category' => 'customs', 'issuer' => 'government_issued', 'heading' => 'PHYTOSANITARY CERTIFICATE', 'subtitle' => 'Government-issued document certifying spices are free from pests and diseases.'],
+        'fumigation_certificate' => ['name' => 'Fumigation Certificate', 'category' => 'customs', 'issuer' => 'government_issued', 'heading' => 'FUMIGATION CERTIFICATE', 'subtitle' => 'Government-issued document certifying pest treatment for exported cargo.'],
+        'insurance_certificate' => ['name' => 'Insurance Certificate', 'category' => 'shipping', 'issuer' => 'private_issued', 'heading' => 'INSURANCE CERTIFICATE', 'subtitle' => 'Marine cargo insurance policy certificate. Privately issued by insurer.'],
+        'inspection_certificate' => ['name' => 'Inspection Certificate', 'category' => 'quality', 'issuer' => 'draft_application', 'heading' => 'INSPECTION CERTIFICATE', 'subtitle' => 'Quality verification document. Internal draft for exporter review prior to final inspection.'],
+        'document_checklist' => ['name' => 'Document Checklist', 'category' => 'shipping', 'issuer' => 'draft_application', 'heading' => 'SHIPMENT DOCUMENT CHECKLIST', 'subtitle' => 'Per-shipment required documents tracking. Distinguishes collected vs pending items.'],
+        'vgm_worksheet' => ['name' => 'VGM Worksheet', 'category' => 'shipping', 'issuer' => 'draft_application', 'heading' => 'VGM PREPARATION WORKSHEET', 'subtitle' => 'SOLAS Verified Gross Mass internal worksheet. Not a carrier-issued VGM certificate.'],
     ];
 
     public function __construct(
@@ -60,6 +72,8 @@ final class DocumentEngineService
             'commercial_invoice' => ['table' => 'commercial_invoices', 'items' => 'commercial_invoice_items', 'fk' => 'commercial_invoice_id', 'num' => 'invoice_number', 'date' => 'invoice_date'],
             'packing_list' => ['table' => 'packing_lists', 'items' => 'packing_list_items', 'fk' => 'packing_list_id', 'num' => 'packing_list_number', 'date' => 'packing_date'],
             'adjustment_note' => ['table' => 'adjustment_notes', 'items' => null, 'fk' => null, 'num' => 'note_number', 'date' => 'note_date'],
+            /* Phase 3.4 shipping/customs source types */
+            'shipment' => ['table' => 'shipments', 'items' => 'shipment_items', 'fk' => 'shipment_id', 'num' => 'shipment_number', 'date' => 'created_at'],
         ];
 
         if (! array_key_exists($sourceType, $sourceTableMap)) {

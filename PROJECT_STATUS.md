@@ -1,8 +1,8 @@
 # ApnaExim Project Status (PROJECT_STATUS.md)
 
-**Last Updated:** 2026-12-21  
-**Current Phase:** Phase 2 Commercial MVP Verified Locally (awaiting approval to begin Phase 3)  
-**Overall State:** All Phase 2 modules (2.1 Master Data, 2.2 CRM, 2.3 Catalog, 2.4 Export Costing, 2.5 Container Calc, 2.6 Commercial Sales Workflow, 2.7 Isolated Chromium PDF Engine & MinIO Vault, 2.8 15 A4 Print Templates, 2.9 Razorpay Sandbox Adapter & Idempotent Webhooks, 2.13 Local Spice Demo Seeder) are implemented and verified locally. Pint (`104 files`), PHPStan L6 (`48/48`, 0 errors), Composer audit (`0`), `npm audit --audit-level=high` (`0`), `tsc`/`eslint`/`vite build` (`0`), Pest (`39/39` across Unit/Feature/Isolation), 50-parallel document sequence test (`CONC-0001..CONC-0050`, 0 duplicates/gaps), and Playwright + `axe-core` (`16/16` 0 violations, `10/10` mobile 0 overflow, `18/18` E2E interactions incl. live PDF download, Mailpit invite acceptance, and MFA-verified `/admin` screenshots) all passed. See `docs/PHASE_2_VERIFICATION_REPORT.md`. Zero Oracle Cloud connections or deployments made.
+**Last Updated:** 2026-12-21
+**Current Phase:** Phase 3 Continuous Implementation (Phase 3.4 Shipping & Customs Documentation)
+**Overall State:** Phase 3.1-3.3 verified locally (Shipments, Container/Cargo, Logistics/Freight). Phase 3.4-3.20 authorized via user approval. All work on localhost:8080. Zero Oracle Cloud connections or deployments.
 
 > **Honesty Rule:** Never mark a module "Implemented" or "Production-Ready" until code, migrations, automated tests, and verification evidence all pass.
 
@@ -65,7 +65,7 @@ Legend: `Planned` | `In Progress` | `Implemented` | `Tested` | `Blocked` | `Exte
 | Centralized Document & PDF Engine | Phase 2 | Implemented and verified | Isolated zero-egress Chromium worker, 15 A4 templates, MinIO vault, SHA-256, expiring shares |
 | Subscription & SaaS Billing | Phase 2 | Implemented (sandbox keys external) | `RazorpayGateway`, HMAC webhook + idempotency + grace transition verified; real sandbox keys needed for live checkout test |
 | Marketing Website (`apnaexim.com`) | Phase 2 | Planned | Genuine product screenshots after Phase 2; legal copy |
-| Shipments, Logistics & Container Calc | Phase 3 | Planned | External carrier tracking API optional (manual tracking works first) |
+| Shipments, Logistics & Container Calc | Phase 3 | Planned → In Progress | Phase 3.1-3.3 verified; Phase 3.4-3.20 authorized |
 | Import & Purchase Management | Phase 3 | Planned | None |
 | Inventory & Warehouse Management | Phase 3 | Planned | None |
 | Quality Management & COA | Phase 3 | Planned | None |
@@ -110,3 +110,4 @@ Legend: `Planned` | `In Progress` | `Implemented` | `Tested` | `Blocked` | `Exte
 - Zero application code, database migrations, Dockerfiles, or automated tests exist yet.
 - Security posture, WCAG conformance, performance, and RPO/RTO targets are architectural designs only and are **unverified** until implemented and measured.
 - No regulatory integration (DGFT, ICEGATE, GST IRP, eBRC/EDPMS/IDPMS) is connected or authorized.
+
