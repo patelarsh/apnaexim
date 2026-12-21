@@ -6,6 +6,20 @@ All notable changes to ApnaExim will be documented in this file. Format follows 
 
 ## [Unreleased]
 
+### Added (Phase 1 Foundation) - 2026-12-21
+- Multi-arch Docker Compose stack (`app`, `nginx`, `postgres`, `redis`, `horizon`, `scheduler`, `minio`, `mailpit`, isolated zero-egress `pdf-worker` placeholder, optional `clamav` profile).
+- OCI reference Nginx virtual hosts (`docker/nginx/prod-oci.conf.example`), Supervisor Horizon config, conservative 12 GB RAM `php-fpm.conf`/`php.ini`/`config/horizon.php`, and GitHub Actions CI (`.github/workflows/ci.yml`).
+- Tenancy, Identity, AccessControl, Billing, and Platform core: `TenantContext`, `TenantCache`, `BelongsToTenant`, `TenantAwareJob`, `AuditLogger`, `IndianIdentifierValidator`, `SecurityHeaders`, `ResolveTenantContext`, `RequirePlatformMfa`, `TotpService`, `DocumentSequenceService`, `MakerCheckerGuard`, `PaymentGatewayInterface`, `UnconfiguredGateway`, `EntitlementService`, `SupportAccessService`.
+- PostgreSQL migrations with composite `(tenant_id, id)` FKs, `FORCE ROW LEVEL SECURITY`, webhook idempotency constraint, and append-only `audit_logs` privileges (`REVOKE UPDATE, DELETE` from `apnaexim_app`).
+- Seeders (`PermissionSeeder` for 5 platform + 14 org roles, `PlanSeeder` with unpriced configurable tiers).
+- Accessible light/dark frontend with self-hosted `@fontsource/inter`, Lucide icons, `DESIGN_SYSTEM.md` verified WCAG 2.2 AA tokens, `AppShell`, `AdminShell`, `AuthLayout`, and 19 code-split Inertia pages (auth, MFA, onboarding, dashboard, settings, admin).
+- Added Pest unit/feature/isolation test suite and Playwright E2E checklist (`tests/E2E/shell.spec.ts`).
+- Fixed missing `@vitejs/plugin-react` peer compatibility by pinning `@vitejs/plugin-react@^4.3.4` for Vite 6.4.6.
+
+### Verification Notes (Phase 1)
+- **Passed:** `npm run typecheck` (0 errors), `npm run lint` (0 errors), `npm run build` (`vite v6.4.6`, 2385 modules, 8.59s), JSON validation (4 files), PHP static strict_types & brace audit (54 files, 0 issues), em-dash hygiene check (0 issues).
+- **Not Executed (Host Blocker):** `composer install`, `php artisan migrate --seed`, PHPStan/Pint, Pest tests, PostgreSQL RLS runtime tests, Redis/Horizon runtime, and live Playwright browser click-through require starting Docker Desktop or installing PHP 8.3+ locally.
+
 ### Updated (Infrastructure Decision: Oracle Cloud Infrastructure) - 2026-12-21
 - Superseded initial AWS target in `ADR-005` with the existing **Oracle Cloud Infrastructure (OCI) 12 GB RAM server** (`ARCHITECTURE.md`, `docs/ARCHITECTURE_DECISIONS.md`, `SECURITY.md`, `ROADMAP.md`, `PROJECT_STATUS.md`, `AGENTS.md`).
 - Added ARM64 verification gate, 12 GB RAM planning budget, OCI host hardening controls, Cloudflare Full (Strict) + Let's Encrypt origin SSL, and encrypted off-server private OCI Object Storage backups.

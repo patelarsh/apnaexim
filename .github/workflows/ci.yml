@@ -1,0 +1,85 @@
+name: ApnaExim CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  frontend:
+    name: Frontend (TypeScript, ESLint, Vite Build)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci
+      - run: npx tsc --noEmit
+      - run: npm run lint
+      - run: npm run build
+      - run: npm audit --audit-level=high
+      - uses: actions/upload-artifact@v4
+        with:
+          name: frontend-build
+          path: public/build
+
+  backend:
+    name: Backend (Pint, PHPStan, Pest, Isolation, Audit)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: apnaexim_test
+          POSTGRES_USER: apnaexim_migrator
+          POSTGRES_PASSWORD: ci_migrator_password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U apnaexim_migrator -d apnaexim_test"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=10
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd="redis-cli ping"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.4"
+          extensions: pdo_pgsql, pgsql, bcmath, intl, zip, gd, pcntl, redis, sodium
+          coverage: none
+      - run: cp .env.example .env
+      - run: composer install --no-interaction --prefer-dist
+      - run: php artisan key:generate
+      - run: ./vendor/bin/pint --test
+      - run: ./vendor/bin/phpstan analyse --memory-limit=1G
+      - name: Initialize least-privilege app role
+        env:
+          PGPASSWORD: ci_migrator_password
+        run: psql -h 127.0.0.1 -U apnaexim_migrator -d apnaexim_test -f docker/postgres/init.sql
+      - name: Run migrations and Pest tests (incl. tenant isolation)
+        env:
+          APP_ENV: testing
+          DB_HOST: 127.0.0.1
+          DB_DATABASE: apnaexim_test
+          DB_USERNAME: apnaexim_migrator
+          DB_PASSWORD: ci_migrator_password
+          REDIS_HOST: 127.0.0.1
+        run: |
+          php artisan migrate --force --seed
+          ./vendor/bin/pest --testsuite=Unit,Feature,Isolation
+      - run: composer audit

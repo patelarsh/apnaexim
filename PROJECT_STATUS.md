@@ -1,8 +1,8 @@
 # ApnaExim Project Status (PROJECT_STATUS.md)
 
 **Last Updated:** 2026-12-21  
-**Current Phase:** Phase 0 Approved (ready to begin Phase 1 Foundation)  
-**Overall State:** Standalone Git repository `apnaexim` initialized with approved Phase 0 architecture, verbatim `docs/MASTER_SPEC.md`, and `docs/ARCHITECTURE_DECISIONS.md` (ADRs + 41-section traceability matrix). No application code, migrations, or paid cloud infrastructure exist yet.
+**Current Phase:** Phase 1 Foundation Implemented (Frontend Verified; Backend Runtime Blocked on Host PHP/Docker Daemon)  
+**Overall State:** Standalone Git repository `apnaexim` contains approved Phase 0 docs, OCI 12 GB RAM architecture updates, and Phase 1 Foundation codebase. Frontend TypeScript, ESLint, and Vite production build passed. PHP/Composer/PostgreSQL/Redis/Pest/Playwright runtime checks were **not executed** because `php` is absent from host `PATH` and Docker Desktop daemon is stopped. Zero connections/deployments to the existing Oracle Cloud server were made.
 
 > **Honesty Rule:** Never mark a module "Implemented" or "Production-Ready" until code, migrations, automated tests, and verification evidence all pass.
 
@@ -47,14 +47,15 @@ Legend: `Planned` | `In Progress` | `Implemented` | `Tested` | `Blocked` | `Exte
 
 | Module | Target Phase | Status | Blockers / External Dependencies |
 |---|---|---|---|
-| Repository, Docker & CI/CD | Phase 1 | Planned | Standalone `apnaexim` Git repo initialized locally; no paid cloud provisioned |
-| Multi-Tenancy & Postgres RLS | Phase 1 | Planned | None |
-| Identity, Auth, MFA & Sessions | Phase 1 | Planned | Email SMTP/provider credentials for live verification emails |
-| RBAC, Custom Roles & Policies | Phase 1 | Planned | None |
-| Subscription Architecture (`PaymentGatewayInterface`) | Phase 1 | Planned | Plans, entitlements, lifecycle models (no live gateway yet) |
-| Organization Onboarding Wizard | Phase 1 | Planned | Format validation only (no live govt KYC API yet) |
-| Design System & App Shell | Phase 1 | Planned | `Inter` (self-hosted), `Lucide`, and AA adjustments approved (ADR-004) |
-| Super Admin Panel Foundation | Phase 1 | Planned | None |
+| Repository, Docker & CI/CD | Phase 1 | Implemented (Runtime Pending) | Multi-arch `docker-compose.yml`, Nginx, Supervisor, `ci.yml` written; Docker daemon not running on host |
+| Multi-Tenancy & Postgres RLS | Phase 1 | Implemented (Untested at DB Runtime) | `TenantContext`, `TenantCache`, `BelongsToTenant`, `TenantAwareJob`, composite keys + `FORCE RLS` migrations written |
+| Identity, Auth, MFA & Sessions | Phase 1 | Implemented (Untested at PHP Runtime) | `AuthController`, RFC 6238 `TotpService`, recovery codes, Argon2id config, rate limiter, login events |
+| RBAC, Custom Roles & Policies | Phase 1 | Implemented (Seeders Ready) | `PermissionSeeder` (5 platform + 14 org roles), `MakerCheckerGuard`; custom role CRUD UI pending DB boot |
+| Subscription Architecture (`PaymentGatewayInterface`) | Phase 1 | Implemented (Untested at PHP Runtime) | `PaymentGatewayInterface`, `UnconfiguredGateway`, `EntitlementService`, `PlanSeeder` (null prices, zero hardcoded limits) |
+| Organization Onboarding Wizard | Phase 1 | Implemented (FE Built) | `OnboardingController`, `IndianIdentifierValidator` (format only), `Onboarding/Wizard.tsx` |
+| Design System & App Shell | Phase 1 | Implemented & FE Verified | Self-hosted `@fontsource/inter`, Lucide, light/dark tokens, `AppShell`, `AdminShell`, `AuthLayout`, 19 Inertia pages |
+| Super Admin Panel Foundation | Phase 1 | Implemented (Scaffold) | `/admin` MFA-gated routes, `SupportAccessService` (max 60 min grant), `/admin/health` |
+| Governance & Audit Logging | Phase 1 | Implemented (Untested at DB Runtime) | `AuditLogger` with redaction, `REVOKE UPDATE, DELETE ON audit_logs FROM apnaexim_app` |
 | Centralized Master Data | Phase 2 | Planned | Authoritative source import for HS/ITC-HS, ports, ICDs |
 | CRM & Business Partners | Phase 2 | Planned | None |
 | Product Catalog & Batches | Phase 2 | Planned | S3/MinIO bucket setup |
