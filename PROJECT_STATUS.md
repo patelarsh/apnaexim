@@ -84,14 +84,15 @@ Legend: `Planned` | `In Progress` | `Implemented` | `Tested` | `Blocked` | `Exte
 ### Resolved (recorded in `docs/ARCHITECTURE_DECISIONS.md`)
 1. Standalone `apnaexim` Git repository with Laravel at root (ADR-001).
 2. `Inter` (self-hosted where practical) and `Lucide` retained; WCAG 2.2 AA contrast adjustments approved (ADR-004).
-3. Target cloud region: **AWS Mumbai (`ap-south-1`)**; local dev uses Docker + PostgreSQL + Redis + MinIO (ADR-005).
+3. Target production infrastructure: **Existing Oracle Cloud Infrastructure (OCI) server (12 GB RAM)**, private OCI Object Storage, Cloudflare Full (Strict) SSL + Let's Encrypt; AWS deferred (not initial host). Local dev uses Docker + PostgreSQL + Redis + MinIO (ADR-005).
 4. **Razorpay** primary India gateway behind `PaymentGatewayInterface`; Stripe deferred (ADR-006).
 5. **Operational trade finance first** with Tally/Zoho Books priority; full statutory double-entry GL deferred (ADR-007).
 6. Verbatim 41-section spec archived in `docs/MASTER_SPEC.md` and mapped via traceability matrix in `docs/ARCHITECTURE_DECISIONS.md`.
 7. Commercial priority ordering confirmed (ADR-009), with billing architecture, security checks, and deployment readiness pulled forward before customer onboarding.
 
 ### Pending Approvals / Future Dependencies
-1. **Paid AWS provisioning:** Explicit owner approval required before creating EC2/RDS/S3/ElastiCache/CloudFront/Secrets Manager resources in `ap-south-1`.
+1. **OCI server authorization & inspection:** Explicit authorization required before connecting to, inspecting (CPU ARM64 vs x86-64, OS, cores, disk, network), modifying, or deploying to the existing 12 GB Oracle Cloud server.
+2. **Paid services:** Zero paid services or extra infrastructure purchased without approval.
 2. **Razorpay merchant onboarding:** KYC, sandbox keys (for Commercial MVP billing milestone), and live keys/approvals before production billing.
 3. **Move repo out of parent directory (optional):** Currently initialized as a standalone Git repo at `d:\SpaceOn Technology\NEW WEBISTE\apnaexim\` to protect the parent SpaceOn Technology website; move to a top-level path (e.g. `d:\SpaceOn Technology\apnaexim`) when ready.
 4. **Remote Git origin:** Owner to supply GitHub/GitLab remote URL for CI/CD wiring in Phase 1.

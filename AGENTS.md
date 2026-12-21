@@ -15,7 +15,7 @@ This file defines permanent engineering rules for every human and AI agent contr
 Before changing code or architecture in this repository, read the relevant document first:
 
 1. `docs/ARCHITECTURE_DECISIONS.md` for approved ADRs, scope adjustments, and the 41-section requirements traceability matrix (`docs/MASTER_SPEC.md` holds the verbatim long-term product vision).
-2. `ARCHITECTURE.md` for module boundaries, runtime stack, AWS Mumbai (`ap-south-1`) target cloud, multi-tenancy, and domain routing.
+2. `ARCHITECTURE.md` for module boundaries, runtime stack, Oracle Cloud Infrastructure (OCI 12 GB RAM) target hosting, multi-tenancy, and domain routing.
 3. `DATABASE.md` for schema design, constraints, RLS, concurrency, and immutability rules.
 4. `SECURITY.md` for OWASP ASVS Level 2 controls, threat model, isolation rules, and privacy boundaries.
 5. `PERMISSIONS.md` for platform/organization RBAC, maker-checker rules, and policy enforcement.
@@ -64,7 +64,7 @@ Verify package compatibility with the installed Laravel and PHP versions before 
 - Never allow negative inventory unless explicitly enabled by tenant configuration and authorized by a privileged role.
 - Start with **operational trade finance** (AR/AP, balances, advances, partial payments, allocations, credit/debit notes, export realization/eBRC tracking, FX differences, expenses, order/shipment profitability, reconciliation). Prioritize Tally and Zoho Books integrations.
 - Keep records extensible (immutable entries, nullable `journal_entry_id`, domain events) so a balanced double-entry GL can be added later without rewriting core modules. Never market ApnaExim as a complete statutory accounting solution until implemented, tested, and professionally reviewed.
-- Do not provision paid cloud infrastructure without explicit approval. Use Docker + PostgreSQL + Redis + MinIO locally; target AWS Mumbai (`ap-south-1`) for production.
+- Do not provision paid cloud infrastructure or connect to, modify, or deploy onto the existing Oracle Cloud server without explicit authorization. Use Docker + PostgreSQL + Redis + MinIO locally; target the 12 GB OCI server (verify ARM64 vs x86-64 first) for production.
 - Keep payment gateways behind `PaymentGatewayInterface` (Razorpay primary for India; Stripe deferred). Never hardcode subscription pricing or limits, and never store raw card details.
 
 ### Security & Privacy Baseline

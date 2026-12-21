@@ -114,6 +114,6 @@ flowchart LR
 1. Independent third-party penetration test completed; all Critical and High findings remediated and re-tested.
 2. Legal counsel review of Terms of Service, Privacy Policy, Refund Policy, DPA, DPDP/GDPR retention schedules, and payment/GST billing structure.
 3. Qualified Indian trade compliance expert sign-off on documentation templates, HSN/HS/Incoterm logic, and compliance checklists.
-4. Production secrets provisioned in secret manager; zero default credentials; TLS 1.2+, HSTS, CSP verified live.
-5. Backup restore drill passed with measured RPO/RTO documented.
+4. Production secrets & OCI host hardening: Verify CPU architecture (ARM64 vs x86-64), OS, cores, and disk on the 12 GB OCI server only after explicit authorization; configure NSGs, key-only SSH (no root/password), firewall, Cloudflare Full (Strict) SSL + Let's Encrypt, private PG/Redis, encrypted off-server OCI Object Storage backups, log rotation, and zero default credentials.
+5. Backup restore drill passed from encrypted off-server OCI Object Storage with measured RPO/RTO documented.
 6. Support runbooks, status page, error monitoring, and incident escalation contacts live.

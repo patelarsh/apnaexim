@@ -48,10 +48,11 @@ Enforced at **Nginx / reverse proxy and Laravel HTTP middleware** (never place `
 
 ## 4. Cryptography, Encryption, and Secret Management
 
-- **In transit:** TLS 1.2+ across external edges and internal service-to-service traffic in staging/production.
-- **At rest:** Amazon RDS for PostgreSQL encryption (`ap-south-1`), encrypted Redis/ElastiCache persistence where applicable, private Amazon S3 SSE-KMS/SSE-AES256 (`ap-south-1`, zero public ACLs), and encrypted backups. Note: selecting `ap-south-1` does not automatically satisfy all data residency or privacy obligations without legal review.
-- **Field-level encryption:** Laravel/libsodium authenticated encryption (or KMS envelope encryption) for integration credentials, OAuth tokens, TOTP secrets, webhook signing secrets, and sensitive bank account credentials (display masked last 4 digits in UI).
-- **Key management & rotation:** AWS Secrets Manager (or equivalent secure secret manager) in staging/production, with versioned key IDs (`APP_PREVIOUS_KEYS` / KMS aliases) so rotating encryption keys does not break existing ciphertext. Secrets are never committed to git or baked into Docker images.
+- **In transit:** TLS 1.2+ (strict TLS 1.3 preferred) across external edges with **Cloudflare Full (Strict)** SSL mode and Let's Encrypt origin certificates. No plaintext HTTP serving.
+- **At rest:** Disk/volume encryption on PostgreSQL host and backups, encrypted Redis persistence where enabled, **private OCI Object Storage** with server-side encryption and zero public ACLs, and encrypted off-server backups (never store the only backup on the production server).
+- **Field-level encryption:** Laravel/libsodium authenticated encryption for integration credentials, OAuth tokens, TOTP secrets, webhook signing secrets, and sensitive bank account credentials (display masked last 4 digits in UI).
+- **OCI Host Hardening (applied only when deployment is authorized):** OCI Network Security Groups (allow only 80/443 from Cloudflare/edge and restricted SSH), host firewall (`ufw`/`nftables`), SSH key-only auth, disabled root SSH login, disabled password SSH login, least-privilege service accounts, private PostgreSQL/Redis bound strictly to localhost/private socket (never exposed publicly), automated security updates with controlled restarts, intrusion detection (fail2ban/auditd or equivalent), and log rotation.
+- **Key management & rotation:** Protected environment variables / secret vault with strict filesystem permissions (`0600`, non-world-readable) and versioned key IDs (`APP_PREVIOUS_KEYS`) so rotating encryption keys does not break existing ciphertext. Secrets are never committed to git or baked into Docker images.
 
 ---
 

@@ -6,6 +6,11 @@ All notable changes to ApnaExim will be documented in this file. Format follows 
 
 ## [Unreleased]
 
+### Updated (Infrastructure Decision: Oracle Cloud Infrastructure) - 2026-12-21
+- Superseded initial AWS target in `ADR-005` with the existing **Oracle Cloud Infrastructure (OCI) 12 GB RAM server** (`ARCHITECTURE.md`, `docs/ARCHITECTURE_DECISIONS.md`, `SECURITY.md`, `ROADMAP.md`, `PROJECT_STATUS.md`, `AGENTS.md`).
+- Added ARM64 verification gate, 12 GB RAM planning budget, OCI host hardening controls, Cloudflare Full (Strict) + Let's Encrypt origin SSL, and encrypted off-server private OCI Object Storage backups.
+- Preserved `docs/MASTER_SPEC.md` verbatim and all other approved ADRs unchanged.
+
 ### Approved & Added (Phase 0 Sign-Off) - 2026-12-21
 - Archived verbatim 41-section master specification at `docs/MASTER_SPEC.md`.
 - Added `docs/ARCHITECTURE_DECISIONS.md` recording ADR-001 through ADR-010 and the complete 41-section requirements traceability matrix.

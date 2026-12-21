@@ -31,22 +31,15 @@
 - **Anti-Generic Constraint:** Selecting Inter and Lucide must not produce generic AI-styled layouts. Enforce compact typography, high information density, restrained color use, functional data tables, custom layouts, minimal decoration, zero excessive rounded cards/gradients/glassmorphism/shadows, and complete empty/loading/error states.
 - **Reason:** Preserves approved brand identity (`#102B46` / `#087F70`) while meeting WCAG 2.2 AA text and non-text contrast criteria.
 
-### ADR-005: AWS Mumbai (`ap-south-1`) Target Cloud & Local MinIO Parity
-- **Status:** Approved (2026-12-21)
-- **Decision:** Target **AWS Mumbai (`ap-south-1`)** for production hosting:
-  - Application compute: AWS EC2 or appropriate managed hosting service (cost-conscious selection reviewed before provisioning).
-  - Database: Amazon RDS for PostgreSQL (automated backups, PITR, encryption at rest).
-  - File storage: Amazon S3 private regional buckets (tenant-prefixed, encrypted, versioned, zero public ACLs, max 5-minute expiring pre-signed URLs).
-  - Cache/queues: Redis or Amazon ElastiCache where justified by workload.
-  - Public static assets: CloudFront CDN where appropriate.
-  - Secrets: AWS Secrets Manager (or equivalent secure secret manager).
-  - Observability: Centralized logging, monitoring, alerts, and encrypted backups.
-- **Guardrails:**
-  - Do **not** provision paid cloud infrastructure during Phase 1 without explicit approval.
-  - Local development uses Docker Compose with PostgreSQL, Redis, and **MinIO** (S3-compatible private storage).
-  - Do **not** default to Cloudflare R2 for customer documents unless applicable data location and contractual requirements are independently verified.
-  - Do **not** assume choosing `ap-south-1` automatically satisfies all legal data residency or privacy obligations (requires legal review).
-- **Reason:** Keeps Indian customer data regionally anchored with mature S3/RDS tooling while controlling early-stage infrastructure cost.
+### ADR-005: Oracle Cloud Infrastructure (OCI) 12 GB Single-Server Hosting (Supersedes AWS Initial Target)
+- **Status:** Approved & Updated (2026-12-21)
+- **Decision:** Do **not** use AWS as the initial hosting provider. Deploy ApnaExim (when production deployment is explicitly authorized) on the **existing Oracle Cloud Infrastructure (OCI) server with 12 GB RAM** (Ubuntu 24.04 LTS or existing supported Linux).
+  - Stack: Nginx virtual hosts (`apnaexim.com`, `app.`, `admin.`, `api.`, `help.`), Laravel + PHP-FPM, React/TS/Inertia (frontend built in GitHub Actions CI/CD), PostgreSQL (private only), Redis (private only), Laravel Horizon under Supervisor/systemd, concurrency-capped Headless Chromium, **private OCI Object Storage** (S3-compatible API + encrypted off-server backups), Cloudflare DNS/proxy (**Full Strict** SSL), Let's Encrypt certs, lightweight monitoring.
+  - **Initial 12 GB RAM planning budget (estimates):** OS/Nginx 2 GB, PostgreSQL 3 GB, PHP-FPM/Laravel 2 GB, Redis 1 GB, Jobs/PDF 1.5 GB, Monitoring 0.5 GB, Headroom 2 GB.
+  - **ARM64 Verification Gate:** Verify actual CPU architecture (`aarch64` / Ampere ARM64 vs `x86_64`), OS, cores, disk, and network before selecting production packages/images.
+  - **Guardrails:** No Kubernetes, no unnecessary microservices, no heavy monitoring stacks, no paid infrastructure purchases, and **zero connections/modifications/deployments to the existing OCI server without explicit authorization**. Local dev continues to use Docker Compose, PostgreSQL, Redis, and MinIO.
+- **Future Scalability:** Modular monolith migrates cleanly to separate app/DB/Redis/PDF nodes, load balancers, or OCI managed database services when justified by load.
+- **Reason:** Uses already-owned 12 GB OCI capacity for cost-efficient commercial MVP launch without over-engineering or premature AWS spend.
 
 ### ADR-006: Razorpay-First Billing Behind a Payment Provider Interface
 - **Status:** Approved (2026-12-21)

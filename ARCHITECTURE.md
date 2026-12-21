@@ -32,7 +32,7 @@ ApnaExim centralizes the export-import operating lifecycle for Indian exporters,
 | Charts | Accessible SVG/Canvas charting (Recharts or ECharts wrapper, verified in Phase 1) | Pin verified stable | Must support keyboard summary tables, `aria-label` descriptions, and 3:1 series contrast. |
 | Primary DB | PostgreSQL | 16 or 17 LTS | ACID transactions, `NUMERIC` precision, partial/composite indexes, JSONB snapshots, Row-Level Security (RLS). |
 | Cache / Queues | Redis + Laravel Horizon | Redis 7.x + Horizon compatible with Laravel 13 | Atomic locks, tenant-namespaced cache, priority queues, retry observability. |
-| Object Storage | Amazon S3 private regional buckets (`ap-south-1` prod) / MinIO (local dev) | AWS SDK v3 | Versioning, SSE encryption, zero public ACLs, max 5-minute pre-signed URLs. Do not default to Cloudflare R2 unless data location and contractual terms are independently verified. |
+| Object Storage | Private OCI Object Storage (`S3`-compatible API in prod) / MinIO (local dev) | AWS SDK v3 / S3-compatible driver | Versioning, server-side encryption, zero public ACLs, max 5-minute pre-signed URLs. Do not default to Cloudflare R2 for customer documents without independent legal/data-location verification. |
 | PDF Engine | Chromium headless worker (Playwright/Browsershot in isolated container) | Dedicated internal container | Accurate A4/Letter pagination, repeating `thead`, Indic/Unicode font rendering, strict network isolation. |
 | Spreadsheets | Streaming XLSX/CSV writer (OpenSpout or Laravel Excel verified compat) | Pin in Phase 1 | Low-memory chunked imports/exports via background queues. |
 | Auth & Passkeys | Laravel session auth + Sanctum (API) + TOTP (MFA) + WebAuthn/SSO (later phases) | Verified packages in Phase 1 | Argon2id hashing, device/session revocation, optional enterprise SAML/OIDC in Phase 5. |
@@ -265,10 +265,28 @@ The document engine is ApnaExim's central operational capability: enter trade da
 - **Billing (`PaymentGatewayInterface`):** Decouples subscription lifecycle, plans, entitlements, and usage limits (Phase 1) from payment processing. **Razorpay** is the primary gateway for India (sandbox in Commercial MVP; live only after KYC, credentials, webhook tests, and approval). **Stripe** remains a future international expansion option.
 - **Finance Strategy (ADR-007):** Initial commercial release implements comprehensive operational trade finance (AR/AP, advances, partial payments, allocations, credit/debit notes, eBRC realization, FX differences, expenses, order/shipment profitability, reconciliation) plus **Tally and Zoho Books** integration priority. Double-entry GL tables remain deferred behind nullable `journal_entry_id` hooks and domain events.
 
-### Environments and Target Cloud (`ap-south-1`)
-- `development`: Docker Compose (`app`, `nginx`, `postgres`, `redis`, `horizon`, `scheduler`, `pdf-worker`, `minio`, `mailpit`, `clamav` optional profile). No paid cloud resources provisioned in Phase 1 without explicit approval.
-- `staging`: Mirrors production architecture in **AWS Mumbai (`ap-south-1`)** once approved, with synthetic data only, Razorpay sandbox keys, and automated smoke/E2E runs.
-- `production`: Target region **AWS Mumbai (`ap-south-1`)**: EC2 or managed app hosting (cost-conscious), Amazon RDS for PostgreSQL (PITR + encryption), private Amazon S3 (versioning + SSE + tenant prefixes + expiring signed URLs), Redis or Amazon ElastiCache where justified, CloudFront for public static assets where appropriate, AWS Secrets Manager, centralized monitoring, and encrypted backups. Note: selecting `ap-south-1` does not automatically guarantee compliance with all data residency or privacy obligations without legal review.
+### Environments and Target Infrastructure (Oracle Cloud Infrastructure, 12 GB RAM)
+- `development`: Docker Compose (`app`, `nginx`, `postgres`, `redis`, `horizon`, `scheduler`, `pdf-worker`, `minio`, `mailpit`, `clamav` optional profile). No paid cloud resources provisioned and **no connection/deployment to the existing OCI server** without explicit authorization.
+- `staging`: Mirrors production software stack (single-server or isolated staging schema/env once authorized), synthetic data only, Razorpay sandbox keys, and automated smoke/E2E runs.
+- `production` (when explicitly authorized): **Existing Oracle Cloud Infrastructure (OCI) server (12 GB RAM, Ubuntu 24.04 LTS or verified existing supported Linux)**:
+  - Nginx virtual hosts routing `apnaexim.com`, `app.apnaexim.com`, `admin.apnaexim.com`, `api.apnaexim.com`, and `help.apnaexim.com` (with separate auth guards/cookies per host).
+  - Laravel + PHP-FPM, React + TypeScript + Inertia.js (built in GitHub Actions CI/CD, not on server), PostgreSQL (private localhost/socket only), Redis (private localhost/socket only), Laravel Horizon managed by Supervisor or systemd, Headless Chromium (concurrency-capped), private OCI Object Storage (S3-compatible API), Cloudflare DNS/proxy with **Full (Strict)** SSL + Let's Encrypt origin certificates.
+  - Lightweight server and application monitoring (no Kubernetes, no heavy microservices, no resource-intensive observability stacks).
+  - **ARM64 Verification Gate:** Verify actual CPU architecture (`uname -m`), OS, CPU cores, disk space, and network config before pinning production container/binary images. If Oracle Ampere ARM64 (`aarch64`), verify ARM64 builds for PHP, PostgreSQL, Redis, Chromium, and every Composer/npm native dependency.
+
+#### Initial 12 GB RAM Planning Budget (estimates, tune after live measurement)
+| Component | Initial Budget | Tuning Controls |
+|---|---|---|
+| OS & Nginx | 2.0 GB | Log rotation, worker limits, static gzip/brotli via CI-built assets |
+| PostgreSQL | 3.0 GB | Conservative `shared_buffers`, `work_mem`, `max_connections` (or PgBouncer if needed) |
+| PHP-FPM & Laravel | 2.0 GB | Controlled `pm = dynamic` / `pm.max_children` ceiling |
+| Redis | 1.0 GB | `maxmemory` cap with deliberate eviction policy (never evict queues) |
+| Background jobs & Chromium PDF | 1.5 GB | Max 1-2 concurrent Chromium renders, strict worker timeout & memory restart |
+| Monitoring | 0.5 GB | Lightweight agent/exporter, disk/CPU/RAM/queue failure alerts |
+| Headroom | 2.0 GB | OS page cache & burst cushion |
+
+#### Future Scalability Path (Not Required for Initial MVP)
+Modular monolith design keeps future migration straightforward to: separate app servers, dedicated PostgreSQL/OCI Managed Database, dedicated Redis, dedicated Chromium PDF workers, load-balanced instances, and horizontal scaling.
 
 ### Queue Topology (Laravel Horizon)
 | Queue | Workload | Concurrency / Timeout | Retry Policy |
@@ -282,9 +300,9 @@ The document engine is ApnaExim's central operational capability: enter trade da
 ### Observability & Backup Targets
 - Structured JSON logs with `request_id`, `tenant_id`, `user_id` (no PII/secrets).
 - Health endpoints: `/health/live` (process up), `/health/ready` (DB + Redis + S3 connectivity, restricted to internal monitor).
-- Initial disaster recovery targets (unvalidated until Phase 3/4 restore drill):
-  - **Target RPO:** 1 hour or less (PostgreSQL WAL archiving / PITR + versioned S3).
-  - **Target RTO:** 4 hours or less (IaC rebuild + automated DB restore + DNS cutover runbook).
+- Encrypted off-server automated PostgreSQL backups (WAL/PITR where configured), object storage versioning, application config backups (no plaintext secrets in unencrypted archives), backup retention policy, and backup failure alerts stored in **private OCI Object Storage** (never only on the production server).
+- Periodic restoration testing, document recovery runbook, and deployment rollback procedures.
+- Initial disaster recovery targets (unvalidated until restore drill): Target RPO <= 1 hour, Target RTO <= 4 hours.
 - Do not publish contractual SLA/RPO/RTO guarantees until actual restore drills measure and confirm them.
 
 ---
