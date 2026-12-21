@@ -29,7 +29,7 @@ export default function PublicHome({
           <p className="text-[12px] font-semibold uppercase tracking-wider text-[var(--color-accent)]">
             A product by Spaceon
           </p>
-          <h1 className="text-[34px] sm:text-[42px] leading-[1.15] font-bold tracking-tight">
+          <h1 className="text-[36px] sm:text-[44px] leading-[1.12] font-semibold tracking-tight" style={{ fontFamily: 'var(--font-serif)' }}>
             Global Trade. Simplified.
           </h1>
           <p className="text-[16px] leading-[1.6] text-[var(--color-text-muted)]">
@@ -38,20 +38,20 @@ export default function PublicHome({
           <div className="flex flex-wrap gap-3 pt-2">
             <Link
               href="/register"
-              className="inline-flex items-center justify-center h-10 px-5 rounded-[6px] text-[14px] font-medium bg-[var(--color-accent)] text-white hover:bg-[var(--color-accent-hover)]"
+              className="inline-flex items-center justify-center h-10 px-5 rounded-[4px] text-[14px] font-medium bg-[var(--color-accent)] text-white hover:bg-[var(--color-accent-hover)]"
             >
               Start free trial
             </Link>
             <Link
               href="/contact"
-              className="inline-flex items-center justify-center h-10 px-5 rounded-[6px] text-[14px] font-medium border border-[var(--color-border)] bg-[var(--color-surface)] hover:bg-[var(--color-bg)]"
+              className="inline-flex items-center justify-center h-10 px-5 rounded-[4px] text-[14px] font-medium border border-[var(--color-border)] bg-[var(--color-surface)] hover:bg-[var(--color-bg)]"
             >
               Request a demo
             </Link>
           </div>
         </div>
         <div className="lg:col-span-6">
-          <div className="border border-[var(--color-border)] rounded-[8px] overflow-hidden bg-[var(--color-surface)]">
+          <div className="border border-[var(--color-border)] rounded-[4px] overflow-hidden bg-[var(--color-surface)]">
             <img
               src="/screenshots/phase4-reporting-center.png"
               alt="ApnaExim Executive Reporting Center showing live order, receivable, and compliance summaries"

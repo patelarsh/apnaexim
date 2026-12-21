@@ -2,8 +2,38 @@
   $primary = $brand['primary_color'] ?? '#102B46';
   $accent = $brand['accent_color'] ?? '#087F70';
   $family = $family ?? ($brand['template_family'] ?? 'international_trade');
+
+  $embedFont = static function (string $file): ?string {
+      $path = public_path('fonts/pdf/'.$file);
+      if (! is_file($path)) {
+          return null;
+      }
+      return 'data:font/woff2;base64,'.base64_encode((string) file_get_contents($path));
+  };
+
+  $plexSans400 = $embedFont('ibm-plex-sans-latin-400-normal.woff2');
+  $plexSans500 = $embedFont('ibm-plex-sans-latin-500-normal.woff2');
+  $plexSans600 = $embedFont('ibm-plex-sans-latin-600-normal.woff2');
+  $plexSans700 = $embedFont('ibm-plex-sans-latin-700-normal.woff2');
+  $plexMono400 = $embedFont('ibm-plex-mono-latin-400-normal.woff2');
+  $plexMono500 = $embedFont('ibm-plex-mono-latin-500-normal.woff2');
+  $plexMono600 = $embedFont('ibm-plex-mono-latin-600-normal.woff2');
+  $plexSerif400 = $embedFont('ibm-plex-serif-latin-400-normal.woff2');
+  $plexSerif600 = $embedFont('ibm-plex-serif-latin-600-normal.woff2');
+  $plexSerif700 = $embedFont('ibm-plex-serif-latin-700-normal.woff2');
 @endphp
 <style>
+  @if($plexSans400) @font-face { font-family: "IBM Plex Sans"; src: url("{{ $plexSans400 }}") format("woff2"); font-weight: 400; font-style: normal; } @endif
+  @if($plexSans500) @font-face { font-family: "IBM Plex Sans"; src: url("{{ $plexSans500 }}") format("woff2"); font-weight: 500; font-style: normal; } @endif
+  @if($plexSans600) @font-face { font-family: "IBM Plex Sans"; src: url("{{ $plexSans600 }}") format("woff2"); font-weight: 600; font-style: normal; } @endif
+  @if($plexSans700) @font-face { font-family: "IBM Plex Sans"; src: url("{{ $plexSans700 }}") format("woff2"); font-weight: 700; font-style: normal; } @endif
+  @if($plexMono400) @font-face { font-family: "IBM Plex Mono"; src: url("{{ $plexMono400 }}") format("woff2"); font-weight: 400; font-style: normal; } @endif
+  @if($plexMono500) @font-face { font-family: "IBM Plex Mono"; src: url("{{ $plexMono500 }}") format("woff2"); font-weight: 500; font-style: normal; } @endif
+  @if($plexMono600) @font-face { font-family: "IBM Plex Mono"; src: url("{{ $plexMono600 }}") format("woff2"); font-weight: 600; font-style: normal; } @endif
+  @if($plexSerif400) @font-face { font-family: "IBM Plex Serif"; src: url("{{ $plexSerif400 }}") format("woff2"); font-weight: 400; font-style: normal; } @endif
+  @if($plexSerif600) @font-face { font-family: "IBM Plex Serif"; src: url("{{ $plexSerif600 }}") format("woff2"); font-weight: 600; font-style: normal; } @endif
+  @if($plexSerif700) @font-face { font-family: "IBM Plex Serif"; src: url("{{ $plexSerif700 }}") format("woff2"); font-weight: 700; font-style: normal; } @endif
+
   :root {
     --brand-primary: {{ $primary }};
     --brand-accent: {{ $accent }};
@@ -18,15 +48,15 @@
   html, body {
     margin: 0;
     padding: 0;
-    font-family: "Inter", "Noto Sans", "Noto Sans Devanagari", "Noto Naskh Arabic", Arial, sans-serif;
+    font-family: "IBM Plex Sans", "Noto Sans", "Noto Sans Devanagari", "Noto Naskh Arabic", Arial, sans-serif;
     font-size: 9pt;
-    line-height: 1.42;
+    line-height: 1.44;
     color: var(--ink-main);
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
   .page-wrap { width: 100%; }
-  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 8.2pt; font-variant-numeric: tabular-nums; }
+  .mono { font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 8.1pt; font-variant-numeric: tabular-nums; }
   .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .muted { color: var(--ink-muted); }
   .subtle { color: var(--ink-subtle); }
@@ -119,7 +149,7 @@
      ========================================================= */
   .family-classic_corporate .company-name,
   .family-classic_corporate .doc-heading {
-    font-family: "Noto Serif", Georgia, serif;
+    font-family: "IBM Plex Serif", "Noto Serif", Georgia, serif;
   }
   .family-classic_corporate .doc-header {
     border-bottom: 2.5px double var(--brand-primary);
@@ -160,8 +190,8 @@
      ========================================================= */
   .family-premium_minimal .company-name,
   .family-premium_minimal .doc-heading {
-    font-family: "Inter Display", "Inter", sans-serif;
-    letter-spacing: -0.02em;
+    font-family: "IBM Plex Sans", sans-serif;
+    letter-spacing: -0.025em;
   }
   .family-premium_minimal .doc-header {
     border-bottom: 1px solid var(--line-soft);

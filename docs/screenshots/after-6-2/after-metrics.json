@@ -3,47 +3,47 @@
     {
       "name": "Dashboard",
       "path": "/dashboard",
-      "loadMs": 5809,
+      "loadMs": 3429,
       "sidebarLinks": 9
     },
     {
       "name": "Commercial",
       "path": "/commercial",
-      "loadMs": 4620,
+      "loadMs": 4810,
       "sidebarLinks": 9
     },
     {
       "name": "Documents",
       "path": "/documents",
-      "loadMs": 4272,
+      "loadMs": 5166,
       "sidebarLinks": 9
     },
     {
       "name": "Partners",
       "path": "/partners",
-      "loadMs": 2939,
+      "loadMs": 3106,
       "sidebarLinks": 9
     },
     {
       "name": "Shipments",
       "path": "/shipments",
-      "loadMs": 2877,
+      "loadMs": 5102,
       "sidebarLinks": 9
     },
     {
       "name": "Finance",
       "path": "/finance",
-      "loadMs": 2865,
+      "loadMs": 4667,
       "sidebarLinks": 9
     },
     {
       "name": "DirectCreate",
       "path": "/documents/create",
-      "loadMs": 5480,
+      "loadMs": 9054,
       "sidebarLinks": 9
     }
   ],
-  "directInvoiceFlowMs": 3933,
+  "directInvoiceFlowMs": 2227,
   "mobileOverflow": {
     "dashboard": false,
     "create": false

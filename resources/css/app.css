@@ -1,71 +1,74 @@
 ﻿@import "tailwindcss";
-@import "@fontsource/montserrat/400.css";
-@import "@fontsource/montserrat/500.css";
-@import "@fontsource/montserrat/600.css";
-@import "@fontsource/montserrat/700.css";
-@import "@fontsource/inter/400.css";
-@import "@fontsource/inter/500.css";
-@import "@fontsource/inter/600.css";
+@import "@fontsource/ibm-plex-sans/400.css";
+@import "@fontsource/ibm-plex-sans/500.css";
+@import "@fontsource/ibm-plex-sans/600.css";
+@import "@fontsource/ibm-plex-sans/700.css";
+@import "@fontsource/ibm-plex-mono/400.css";
+@import "@fontsource/ibm-plex-mono/500.css";
+@import "@fontsource/ibm-plex-mono/600.css";
+@import "@fontsource/ibm-plex-serif/400.css";
+@import "@fontsource/ibm-plex-serif/600.css";
 
 /*
- * ApnaExim Design Tokens
- * Brand specification: Navy Blue #0A2D5C (Primary), Orange #FF6A00 (Secondary),
- * Typography: Montserrat (Regular 400, Medium 500, SemiBold 600, Bold 700).
- * Accessible action accent uses #C24100 on light surfaces (4.85:1 with white text).
+ * ApnaExim Design System — Precision Trade Ledger
+ * Primary Navy: #102B46 | Primary Teal Accent: #087F70 (WCAG AA 4.78:1 with white text)
+ * Typography: IBM Plex Sans (UI & Tables), IBM Plex Mono (Codes & Amounts), IBM Plex Serif (Editorial/Corporate)
  */
 :root {
-  --color-primary: #0A2D5C;
-  --color-primary-hover: #072246;
-  --color-accent: #C24100;             /* Action orange (4.85:1 on white) */
-  --color-accent-hover: #A33600;
+  --color-primary: #102B46;
+  --color-primary-hover: #0B1F34;
+  --color-accent: #087F70;             /* Deep trade teal (4.78:1 on white) */
+  --color-accent-hover: #066559;
   --color-accent-fg: #FFFFFF;
-  --color-brand-orange: #FF6A00;       /* Brand orange secondary highlight */
-  --color-bg: #FAFAFA;
+  --color-brand-orange: #C24100;
+  --color-bg: #F6F7F9;                 /* Warm paper-ledger canvas */
   --color-surface: #FFFFFF;
-  --color-surface-subtle: #F5F7FA;
-  --color-text: #17212E;
-  --color-text-muted: #5B6B7F;         /* On white surfaces (4.54:1) */
-  --color-text-muted-canvas: #475569;  /* On #FAFAFA canvas */
-  --color-border: #E3E8EF;             /* Decorative dividers */
-  --color-border-control: #64748B;     /* Interactive control borders */
+  --color-surface-subtle: #F0F3F6;
+  --color-text: #111827;
+  --color-text-muted: #4B5563;
+  --color-text-muted-canvas: #475569;
+  --color-border: #DDE2EA;             /* Crisp architectural 1px divider */
+  --color-border-control: #94A3B8;
   --color-success: #15803D;
   --color-warning: #B45309;
   --color-error: #B91C1C;
-  --color-sidebar-bg: #0A2D5C;
-  --color-sidebar-text: #EDF2F7;
-  --color-sidebar-muted: #B7C7DA;
-  --color-sidebar-active: #123E7A;
-  --font-sans: "Montserrat", "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --color-sidebar-bg: #0D2238;
+  --color-sidebar-text: #E5ECF3;
+  --color-sidebar-muted: #9CB0C5;
+  --color-sidebar-active: #163454;
+  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-serif: "IBM Plex Serif", Georgia, serif;
   --font-weight-regular: 400;
   --font-weight-medium: 500;
   --font-weight-semibold: 600;
   --font-weight-bold: 700;
   --tracking-tight: -0.015em;
-  --tracking-label: 0.04em;
+  --tracking-label: 0.05em;
 }
 
 [data-theme="dark"] {
-  --color-primary: #1A437A;
-  --color-primary-hover: #245599;
-  --color-accent: #FF6A00;             /* Brand orange on dark surfaces */
-  --color-accent-hover: #FF8533;
-  --color-accent-fg: #0B1220;
-  --color-brand-orange: #FF6A00;
-  --color-bg: #0B1220;
-  --color-surface: #111B2E;
-  --color-surface-subtle: #18253D;
+  --color-primary: #1A3A5C;
+  --color-primary-hover: #244C77;
+  --color-accent: #14B8A6;
+  --color-accent-hover: #2DD4BF;
+  --color-accent-fg: #071917;
+  --color-brand-orange: #FB923C;
+  --color-bg: #0B111A;
+  --color-surface: #111926;
+  --color-surface-subtle: #182334;
   --color-text: #F1F5F9;
   --color-text-muted: #CBD5E1;
   --color-text-muted-canvas: #94A3B8;
-  --color-border: #1E293B;
+  --color-border: #233044;
   --color-border-control: #64748B;
   --color-success: #4ADE80;
   --color-warning: #FBBF24;
   --color-error: #F87171;
-  --color-sidebar-bg: #061D3D;
-  --color-sidebar-text: #EDF2F7;
-  --color-sidebar-muted: #94A8BF;
-  --color-sidebar-active: #0F3568;
+  --color-sidebar-bg: #071321;
+  --color-sidebar-text: #E5ECF3;
+  --color-sidebar-muted: #8FA4BC;
+  --color-sidebar-active: #122841;
 }
 
 @layer base {

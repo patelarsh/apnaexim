@@ -9,6 +9,9 @@
     "lint": "eslint resources/js --ext .ts,.tsx"
   },
   "dependencies": {
+    "@fontsource/ibm-plex-mono": "^5.3.2",
+    "@fontsource/ibm-plex-sans": "^5.3.1",
+    "@fontsource/ibm-plex-serif": "^5.3.1",
     "@fontsource/inter": "^5.2.5",
     "@fontsource/montserrat": "^5.3.1",
     "@hookform/resolvers": "^5.0.1",

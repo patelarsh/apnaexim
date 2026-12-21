@@ -58,10 +58,10 @@ export default function DashboardIndex({
       <Head title="Home — ApnaExim" />
 
       {/* Quick Action Bar */}
-      <section aria-label="Quick actions" className="border border-[var(--color-border)] bg-[var(--color-surface)] rounded-[8px] p-4 space-y-3">
+      <section aria-label="Quick actions" className="border border-[var(--color-border)] bg-[var(--color-surface)] rounded-[4px] p-3.5 space-y-2.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-[14px] font-semibold">Quick Actions</h2>
-          <span className="text-[12px] text-[var(--color-text-muted)]">Start any task directly in one click</span>
+          <h2 className="text-[11px] font-semibold uppercase tracking-[0.05em] text-[var(--color-text-muted)]">Quick Actions</h2>
+          <span className="text-[11px] text-[var(--color-text-muted)]">Press <kbd className="font-mono px-1 py-0.5 border border-[var(--color-border)] rounded bg-[var(--color-bg)]">?</kbd> for keyboard shortcuts</span>
         </div>
         <div className="flex flex-wrap gap-2">
           {quickActions.map((act) => {
@@ -79,11 +79,11 @@ export default function DashboardIndex({
       </section>
 
       {/* Live Business Summary */}
-      <section aria-label="Business summary" className="grid grid-cols-2 lg:grid-cols-4 border border-[var(--color-border)] bg-[var(--color-surface)] rounded-[8px] divide-y lg:divide-y-0 lg:divide-x divide-[var(--color-border)]">
+      <section aria-label="Business summary" className="grid grid-cols-2 lg:grid-cols-4 border border-[var(--color-border)] bg-[var(--color-surface)] rounded-[4px] divide-y lg:divide-y-0 lg:divide-x divide-[var(--color-border)]">
         {kpis.map((item) => (
-          <Link key={item.label} href={item.href} className="p-4 space-y-1 hover:bg-[var(--color-surface-subtle)] transition-colors">
-            <p className="text-[12px] text-[var(--color-text-muted)]">{item.label}</p>
-            <p className="text-[22px] leading-[28px] font-semibold tabular-nums text-[var(--color-text)]">
+          <Link key={item.label} href={item.href} className="px-4 py-3 space-y-0.5 hover:bg-[var(--color-surface-subtle)] transition-colors">
+            <p className="text-[11px] font-medium uppercase tracking-[0.04em] text-[var(--color-text-muted)]">{item.label}</p>
+            <p className="text-[22px] leading-[28px] font-semibold font-mono tabular-nums text-[var(--color-text)]">
               {item.value}
             </p>
           </Link>
@@ -91,7 +91,7 @@ export default function DashboardIndex({
       </section>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <section className="border border-[var(--color-border)] bg-[var(--color-surface)] rounded-[8px] overflow-hidden">
+        <section className="border border-[var(--color-border)] bg-[var(--color-surface)] rounded-[4px] overflow-hidden">
           <div className="px-4 py-3 border-b border-[var(--color-border)] flex items-center justify-between">
             <h2 className="text-[14px] font-semibold">Recent invoices</h2>
             <Link href="/documents/create?type=commercial_invoice" className="text-[12px] text-[var(--color-accent)] hover:underline">
@@ -135,7 +135,7 @@ export default function DashboardIndex({
           </div>
         </section>
 
-        <section className="border border-[var(--color-border)] bg-[var(--color-surface)] rounded-[8px] overflow-hidden">
+        <section className="border border-[var(--color-border)] bg-[var(--color-surface)] rounded-[4px] overflow-hidden">
           <div className="px-4 py-3 border-b border-[var(--color-border)] flex items-center justify-between">
             <h2 className="text-[14px] font-semibold">Recent activity</h2>
             <Link href="/settings/audit-logs" className="text-[12px] text-[var(--color-accent)] hover:underline">
