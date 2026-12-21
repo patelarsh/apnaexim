@@ -11,15 +11,15 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const variantClasses: Record<ButtonVariant, string> = {
   primary:
-    'bg-[var(--color-accent)] text-[var(--color-accent-fg)] border border-transparent hover:bg-[var(--color-accent-hover)] disabled:opacity-50',
+    'bg-[var(--color-accent)] text-[var(--color-accent-fg)] border border-transparent shadow-xs hover:bg-[var(--color-accent-hover)] disabled:opacity-50',
   secondary:
-    'bg-[var(--color-primary)] text-white border border-transparent hover:bg-[var(--color-primary-hover)] disabled:opacity-50',
+    'bg-[var(--color-surface)] text-[var(--color-text)] border border-[var(--color-border-control)] shadow-xs hover:bg-[var(--color-surface-subtle)] disabled:opacity-50',
   outline:
-    'bg-[var(--color-surface)] text-[var(--color-text)] border border-[var(--color-border-control)] hover:bg-[var(--color-surface-subtle)] disabled:opacity-50',
+    'bg-transparent text-[var(--color-text)] border border-[var(--color-border-control)] hover:bg-[var(--color-surface-subtle)] disabled:opacity-50',
   ghost:
-    'bg-transparent text-[var(--color-text)] border border-transparent hover:bg-[var(--color-surface-subtle)] disabled:opacity-50',
+    'bg-transparent text-[var(--color-text-muted)] border border-transparent hover:bg-[var(--color-surface-subtle)] hover:text-[var(--color-text)] disabled:opacity-50',
   danger:
-    'bg-[var(--color-error)] text-white border border-transparent hover:opacity-90 disabled:opacity-50',
+    'bg-[var(--color-error)] text-white border border-transparent shadow-xs hover:opacity-90 disabled:opacity-50',
 };
 
 const sizeClasses: Record<ButtonSize, string> = {

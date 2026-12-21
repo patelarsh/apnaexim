@@ -4,10 +4,10 @@ import { cn } from '@/lib/utils';
 type Tone = 'neutral' | 'success' | 'warning' | 'error';
 
 const toneStyles: Record<Tone, string> = {
-  neutral: 'border-[var(--color-border-control)] bg-[var(--color-surface)] text-[var(--color-text)]',
-  success: 'border-[var(--color-success)] bg-[var(--color-surface)] text-[var(--color-success)]',
-  warning: 'border-[var(--color-warning)] bg-[var(--color-surface)] text-[var(--color-warning)]',
-  error: 'border-[var(--color-error)] bg-[var(--color-surface)] text-[var(--color-error)]',
+  neutral: 'border-[var(--color-border)] bg-[var(--color-surface-subtle)] text-[var(--color-text-muted)]',
+  success: 'border-emerald-200 bg-emerald-50 text-emerald-700',
+  warning: 'border-amber-200 bg-amber-50 text-amber-800',
+  error: 'border-rose-200 bg-rose-50 text-rose-700',
 };
 
 const icons: Record<Tone, typeof CheckCircle2> = {

@@ -6,7 +6,7 @@ export function Input({ className, ...props }: InputHTMLAttributes<HTMLInputElem
   return (
     <input
       className={cn(
-        'min-h-[44px] md:min-h-[38px] w-full rounded-[4px] border border-[var(--color-border-control)] bg-[var(--color-surface)] px-3 text-[14px] text-[var(--color-text)] placeholder:text-[var(--color-text-muted)] disabled:opacity-60',
+        'min-h-[42px] md:min-h-[36px] w-full rounded-[6px] border border-[var(--color-border-control)] bg-[var(--color-surface)] px-3 text-[13.5px] text-[var(--color-text)] shadow-[0_1px_2px_rgba(0,0,0,0.03)] placeholder:text-[var(--color-text-muted-canvas)] focus:outline-none focus:border-[var(--color-accent)] focus:ring-2 focus:ring-[var(--color-accent)]/15 disabled:opacity-60',
         className,
       )}
       {...props}
@@ -18,7 +18,7 @@ export function Select({ className, children, ...props }: SelectHTMLAttributes<H
   return (
     <select
       className={cn(
-        'min-h-[44px] md:min-h-[38px] w-full rounded-[4px] border border-[var(--color-border-control)] bg-[var(--color-surface)] px-3 text-[14px] text-[var(--color-text)] disabled:opacity-60',
+        'min-h-[42px] md:min-h-[36px] w-full rounded-[6px] border border-[var(--color-border-control)] bg-[var(--color-surface)] px-3 text-[13.5px] text-[var(--color-text)] shadow-[0_1px_2px_rgba(0,0,0,0.03)] focus:outline-none focus:border-[var(--color-accent)] focus:ring-2 focus:ring-[var(--color-accent)]/15 disabled:opacity-60',
         className,
       )}
       {...props}

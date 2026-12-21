@@ -253,12 +253,12 @@ export function AppShell({ title, breadcrumbs = [], children }: AppShellProps) {
           collapsed ? 'w-16' : 'w-60',
         )}
       >
-        <div className="h-[52px] px-3 flex items-center justify-between border-b border-white/10">
+        <div className="h-[52px] px-3 flex items-center justify-between border-b border-[var(--color-border)]">
           <Link href="/dashboard" className={cn('flex items-center min-w-0', collapsed && 'justify-center w-full')}>
             {collapsed ? (
-              <LogoMark variant="icon" tone="on-dark" className="h-7 w-7 shrink-0 object-contain" />
+              <LogoMark variant="icon" tone="default" className="h-7 w-7 shrink-0 object-contain" />
             ) : (
-              <LogoMark variant="full" tone="on-dark" className="h-8 w-auto max-w-[172px] object-contain" />
+              <LogoMark variant="full" tone="default" className="h-8 w-auto max-w-[172px] object-contain" />
             )}
           </Link>
         </div>
@@ -275,14 +275,14 @@ export function AppShell({ title, breadcrumbs = [], children }: AppShellProps) {
                     aria-current={active ? 'page' : undefined}
                     title={collapsed ? item.label : undefined}
                     className={cn(
-                      'flex items-center gap-2.5 rounded-[6px] px-2.5 h-9 text-[13px] font-medium transition-colors',
+                      'flex items-center gap-2.5 rounded-[6px] px-2.5 h-8 text-[13px] font-medium transition-colors',
                       active
-                        ? 'bg-[var(--color-sidebar-active)] text-white'
-                        : 'text-[var(--color-sidebar-text)] hover:bg-white/5 hover:text-white',
+                        ? 'bg-[var(--color-sidebar-active)] text-[var(--color-sidebar-active-text)] border border-[var(--color-border)] shadow-2xs'
+                        : 'text-[var(--color-sidebar-text)] hover:bg-[var(--color-surface-subtle)] hover:text-[var(--color-text)]',
                       collapsed && 'justify-center px-0',
                     )}
                   >
-                    <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <Icon className={cn('h-4 w-4 shrink-0', active ? 'text-[var(--color-accent)]' : 'text-[var(--color-sidebar-muted)]')} aria-hidden="true" />
                     {!collapsed ? <span className="truncate">{item.label}</span> : null}
                   </Link>
                 </li>
@@ -291,11 +291,11 @@ export function AppShell({ title, breadcrumbs = [], children }: AppShellProps) {
           </ul>
 
           {!collapsed && (
-            <div className="px-2 space-y-1 border-t border-white/10 pt-3">
+            <div className="px-2 space-y-1 border-t border-[var(--color-border)] pt-3">
               <button
                 type="button"
                 onClick={() => setMoreOpen((v) => !v)}
-                className="w-full flex items-center justify-between px-2.5 h-8 rounded-[6px] text-[12px] font-medium text-[var(--color-sidebar-muted)] hover:bg-white/5 hover:text-white"
+                className="w-full flex items-center justify-between px-2.5 h-8 rounded-[6px] text-[12px] font-medium text-[var(--color-sidebar-muted)] hover:bg-[var(--color-surface-subtle)] hover:text-[var(--color-text)]"
               >
                 <span>More Tools</span>
                 <ChevronDown className={cn('h-3.5 w-3.5 transition-transform', moreOpen && 'rotate-180')} />
@@ -309,13 +309,13 @@ export function AppShell({ title, breadcrumbs = [], children }: AppShellProps) {
                         <Link
                           href={item.href}
                           className={cn(
-                            'flex items-center gap-2 rounded-[6px] px-2.5 h-8 text-[12px] transition-colors',
+                            'flex items-center gap-2 rounded-[6px] px-2.5 h-7.5 text-[12px] transition-colors',
                             isActive(item.href)
-                              ? 'bg-[var(--color-sidebar-active)] text-white'
-                              : 'text-[var(--color-sidebar-text)] hover:bg-white/5 hover:text-white',
+                              ? 'bg-[var(--color-sidebar-active)] text-[var(--color-sidebar-active-text)] border border-[var(--color-border)] shadow-2xs'
+                              : 'text-[var(--color-sidebar-text)] hover:bg-[var(--color-surface-subtle)] hover:text-[var(--color-text)]',
                           )}
                         >
-                          <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                          <Icon className="h-3.5 w-3.5 shrink-0 text-[var(--color-sidebar-muted)]" aria-hidden="true" />
                           <span className="truncate">{item.label}</span>
                         </Link>
                       </li>
@@ -327,7 +327,7 @@ export function AppShell({ title, breadcrumbs = [], children }: AppShellProps) {
               <button
                 type="button"
                 onClick={() => setSettingsOpen((v) => !v)}
-                className="w-full flex items-center justify-between px-2.5 h-8 rounded-[6px] text-[12px] font-medium text-[var(--color-sidebar-muted)] hover:bg-white/5 hover:text-white"
+                className="w-full flex items-center justify-between px-2.5 h-8 rounded-[6px] text-[12px] font-medium text-[var(--color-sidebar-muted)] hover:bg-[var(--color-surface-subtle)] hover:text-[var(--color-text)]"
               >
                 <span>Settings</span>
                 <ChevronDown className={cn('h-3.5 w-3.5 transition-transform', settingsOpen && 'rotate-180')} />
@@ -341,13 +341,13 @@ export function AppShell({ title, breadcrumbs = [], children }: AppShellProps) {
                         <Link
                           href={item.href}
                           className={cn(
-                            'flex items-center gap-2 rounded-[6px] px-2.5 h-8 text-[12px] transition-colors',
+                            'flex items-center gap-2 rounded-[6px] px-2.5 h-7.5 text-[12px] transition-colors',
                             isActive(item.href)
-                              ? 'bg-[var(--color-sidebar-active)] text-white'
-                              : 'text-[var(--color-sidebar-text)] hover:bg-white/5 hover:text-white',
+                              ? 'bg-[var(--color-sidebar-active)] text-[var(--color-sidebar-active-text)] border border-[var(--color-border)] shadow-2xs'
+                              : 'text-[var(--color-sidebar-text)] hover:bg-[var(--color-surface-subtle)] hover:text-[var(--color-text)]',
                           )}
                         >
-                          <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                          <Icon className="h-3.5 w-3.5 shrink-0 text-[var(--color-sidebar-muted)]" aria-hidden="true" />
                           <span className="truncate">{item.label}</span>
                         </Link>
                       </li>
@@ -363,7 +363,7 @@ export function AppShell({ title, breadcrumbs = [], children }: AppShellProps) {
                     <Link
                       key={item.href}
                       href={item.href}
-                      className="flex items-center gap-2 rounded-[6px] px-2.5 h-8 text-[12px] text-[var(--color-sidebar-muted)] hover:bg-white/5 hover:text-white"
+                      className="flex items-center gap-2 rounded-[6px] px-2.5 h-8 text-[12px] text-[var(--color-sidebar-muted)] hover:bg-[var(--color-surface-subtle)] hover:text-[var(--color-text)]"
                     >
                       <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                       <span>{item.label}</span>
@@ -375,7 +375,7 @@ export function AppShell({ title, breadcrumbs = [], children }: AppShellProps) {
           )}
         </nav>
 
-        <div className="p-2 border-t border-white/10 space-y-2">
+        <div className="p-2 border-t border-[var(--color-border)] space-y-2">
           {!collapsed && props.auth.user && (
             <div className="px-2 py-1">
               <label htmlFor="workspace-mode" className="block text-[10px] uppercase tracking-wider text-[var(--color-sidebar-muted)] mb-1">
@@ -385,11 +385,11 @@ export function AppShell({ title, breadcrumbs = [], children }: AppShellProps) {
                 id="workspace-mode"
                 value={currentMode}
                 onChange={(e) => handleModeChange(e.target.value as WorkspaceMode)}
-                className="w-full h-8 px-2 rounded-[6px] bg-white/10 text-white text-[12px] border border-white/15 focus:outline-none"
+                className="w-full h-8 px-2 rounded-[6px] bg-[var(--color-surface)] text-[var(--color-text)] text-[12px] border border-[var(--color-border-control)] focus:outline-none"
               >
-                <option value="essential" className="text-slate-900">Essential (Simple)</option>
-                <option value="business" className="text-slate-900">Business (Growth)</option>
-                <option value="enterprise" className="text-slate-900">Enterprise (Full ERP)</option>
+                <option value="essential">Essential (Simple)</option>
+                <option value="business">Business (Growth)</option>
+                <option value="enterprise">Enterprise (Full ERP)</option>
               </select>
             </div>
           )}
@@ -398,7 +398,7 @@ export function AppShell({ title, breadcrumbs = [], children }: AppShellProps) {
             type="button"
             onClick={() => setCollapsed((p) => !p)}
             aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-            className="w-full h-9 flex items-center justify-center gap-2 rounded-[6px] text-[var(--color-sidebar-muted)] hover:bg-white/5 hover:text-white"
+            className="w-full h-8 flex items-center justify-center gap-2 rounded-[6px] text-[var(--color-sidebar-muted)] hover:bg-[var(--color-surface-subtle)] hover:text-[var(--color-text)]"
           >
             {collapsed ? (
               <PanelLeftOpen className="h-4 w-4" aria-hidden="true" />
