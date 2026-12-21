@@ -15,6 +15,7 @@ use App\Modules\Identity\Controllers\AuthController;
 use App\Modules\Identity\Controllers\SecurityController;
 use App\Modules\MasterData\Controllers\MasterDataController;
 use App\Modules\Platform\Controllers\SupportAccessController;
+use App\Modules\Procurement\Controllers\ProcurementController;
 use App\Modules\Shipments\Http\Controllers\ShipmentController;
 use App\Modules\Tenancy\Controllers\BranchController;
 use App\Modules\Tenancy\Controllers\OnboardingController;
@@ -126,6 +127,17 @@ Route::middleware(['auth'])->group(function (): void {
         Route::post('/{shipment}/checklist/{item}', [ShipmentController::class, 'updateChecklistItem'])->name('checklist.update');
         Route::post('/{shipment}/checklist/{item}/attach', [ShipmentController::class, 'attachChecklistFile'])->name('checklist.attach');
         Route::get('/{shipment}/checklist/{item}/download', [ShipmentController::class, 'downloadChecklistFile'])->name('checklist.download');
+    });
+
+    Route::prefix('procurement')->name('procurement.')->group(function (): void {
+        Route::get('/', [ProcurementController::class, 'index'])->name('index');
+        Route::post('/requisitions', [ProcurementController::class, 'storeRequisition'])->name('requisitions.store');
+        Route::post('/purchase-orders', [ProcurementController::class, 'storePurchaseOrder'])->name('po.store');
+        Route::post('/purchase-orders/{id}/approve', [ProcurementController::class, 'approvePurchaseOrder'])->name('po.approve');
+        Route::post('/grns', [ProcurementController::class, 'storeGrn'])->name('grn.store');
+        Route::post('/import-orders', [ProcurementController::class, 'storeImportOrder'])->name('imports.store');
+        Route::post('/import-orders/{id}/duties', [ProcurementController::class, 'storeImportDuty'])->name('imports.duties.store');
+        Route::post('/landed-cost', [ProcurementController::class, 'storeLandedCost'])->name('landed-cost.store');
     });
 
     Route::prefix('documents')->name('documents.')->group(function (): void {
