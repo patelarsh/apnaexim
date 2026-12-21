@@ -1,8 +1,8 @@
 # ApnaExim Project Status (PROJECT_STATUS.md)
 
 **Last Updated:** 2026-12-21
-**Current Phase:** Phase 6 Complete — Local Acceptance Ready (Pending User Review for Phase 7 OCI Deployment)
-**Overall State:** All Phases 0–6 implemented and verified locally at `http://localhost:8080` (`docs/PHASE_6_VERIFICATION_REPORT.md`, `docs/FINAL_LOCAL_ACCEPTANCE_REPORT.md`). Zero Oracle Cloud connections or deployments.
+**Current Phase:** Phase 6.1 Complete — Ready for Owner Acceptance & Phase 7 Authorization
+**Overall State:** All Phases 0–6.1 implemented, verified, and packaged on `http://localhost:8080` (`docs/PHASE_6_1_OWNER_ACCEPTANCE_REPORT.md`, `docs/OWNER_ACCEPTANCE_GUIDE.md`, `docs/OWNER_DECISIONS_REQUIRED.md`). Zero Oracle Cloud connections or deployments.
 
 ---
 

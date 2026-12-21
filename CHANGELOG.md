@@ -6,6 +6,11 @@ All notable changes to ApnaExim will be documented in this file. Format follows 
 
 ## [Unreleased]
 
+### Added & Verified (Phase 6.1: Owner Acceptance Package, 41-Template PDF Inventory, Linux DR & SBOM) - 2026-12-21
+- **Owner Review Environment:** Added `OwnerReviewSeeder` (11 isolated role accounts), `docs/OWNER_ACCEPTANCE_GUIDE.md`, and `docs/OWNER_DECISIONS_REQUIRED.md`.
+- **41-Template PDF Audit:** Rendered all 41 templates + 3-page Unicode stress test (`_multipage-unicode-35-items.pdf`) into `docs/samples/phase6-1/`, fixed defensive `trade_document.blade.php` fallbacks, and generated `docs/DOCUMENT_TEMPLATE_INVENTORY.md`.
+- **Linux OCI DR, Load Metrics & SBOM:** Added `scripts/backup-prod.sh` & `scripts/restore-drill-prod.sh`, recorded `40`-request HTTP p50/p95/p99 & `~738 MiB` 9-container footprint in `docs/PERFORMANCE_AND_CAPACITY_REPORT.md`, generated `docs/sbom-composer.json` & `docs/sbom-npm.json`, and published `docs/PHASE_6_1_OWNER_ACCEPTANCE_REPORT.md`.
+
 ### Added & Verified (Phase 6 Complete: Public Website, Brand Identity, Origintra Pilot, Security/Perf/DR Audits & Local Acceptance) - 2026-12-21
 - **Public Marketing Website & SEO (6.2–6.11):** Added `2026_12_25_000001_create_phase6_public_inquiries_table`, `PublicController`, `PublicLayout`, and 8 public Inertia pages (`Public/Home`, `Features`, `Solutions`, `Pricing`, `About`, `Contact`, `Resources`, `Legal` drafts), plus `/robots.txt`, `/sitemap.xml`, `X-Robots-Tag: noindex, nofollow` on private/local routes, honeypot spam guard, and Mailpit inquiry alerts.
 - **Origintra Pilot, Audits, OCI Prep & DR (6.1, 6.17–6.32):** Added `OrigintraPilotSeeder`, `Phase6EndToEndPilotAndIntegrityTest`, `Phase6PublicWebsiteAndSeoTest`, `verify-phase6.mjs`, `scripts/backup-local.ps1`, `scripts/restore-drill-local.ps1` (`138` `FORCE RLS` tables restored in `4.17s`), `deploy/oci-12gb.env.example`, `deploy/nginx.oci.conf`, and all Phase 6 acceptance/security/integration/performance/DR/deployment docs.

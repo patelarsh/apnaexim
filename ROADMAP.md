@@ -115,7 +115,7 @@ flowchart LR
   - SSO domain verification prevents tenant hijacking.
   - Outgoing webhooks block SSRF to private IP ranges and pass HMAC signature/retry tests.
 
-### Phase 6: Public Marketing Website, Help Center, Final Security Audit & Production Readiness — **COMPLETE — Pending User Acceptance for Phase 7 (2026-12-21)**
+### Phase 6 & 6.1: Public Marketing Website, Owner Acceptance & Pre-Deployment Readiness — **COMPLETE — Pending Owner Approval for Phase 7 (2026-12-21)**
 - **Scope:** Complete public marketing website (`apnaexim.com` pages from `MASTER_SPEC.md` §36 using genuine product screenshots), help center, legal policy drafts, isolated local spice export/import demo environment (`Database\Seeders\Demo\*`), end-to-end trade lifecycle verification, performance benchmarks, backup/restore drill, security vulnerability assessment, and final local readiness report prior to OCI deployment authorization.
 - **Exit Criteria:** All local acceptance checks pass; zero Critical/High open findings; external/regulatory/pen-test gates explicitly documented for owner approval.
 
