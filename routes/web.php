@@ -17,6 +17,7 @@ use App\Modules\Inventory\Controllers\InventoryController;
 use App\Modules\MasterData\Controllers\MasterDataController;
 use App\Modules\Platform\Controllers\SupportAccessController;
 use App\Modules\Procurement\Controllers\ProcurementController;
+use App\Modules\Quality\Controllers\QualityController;
 use App\Modules\Shipments\Http\Controllers\ShipmentController;
 use App\Modules\Tenancy\Controllers\BranchController;
 use App\Modules\Tenancy\Controllers\OnboardingController;
@@ -146,6 +147,13 @@ Route::middleware(['auth'])->group(function (): void {
         Route::post('/warehouses', [InventoryController::class, 'storeWarehouse'])->name('warehouses.store');
         Route::post('/batches', [InventoryController::class, 'receiveBatch'])->name('batches.store');
         Route::post('/batches/{id}/transfer', [InventoryController::class, 'transferBatch'])->name('batches.transfer');
+    });
+
+    Route::prefix('quality')->name('quality.')->group(function (): void {
+        Route::get('/', [QualityController::class, 'index'])->name('index');
+        Route::post('/inspections', [QualityController::class, 'storeInspection'])->name('inspections.store');
+        Route::post('/batches/{batchId}/status', [QualityController::class, 'releaseBatch'])->name('batches.status');
+        Route::post('/processing', [QualityController::class, 'storeProcessing'])->name('processing.store');
     });
 
     Route::prefix('documents')->name('documents.')->group(function (): void {
