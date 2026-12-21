@@ -51,6 +51,18 @@ it('enables and forces RLS on all required tenant-owned tables', function (): vo
         'membership_roles', 'approval_workflows', 'approval_requests',
         'support_access_grants', 'subscriptions', 'feature_entitlements',
         'subscription_invoices', 'subscription_payments', 'notifications',
+        // Phase 3 tenant-owned tables
+        'shipments', 'shipment_items', 'shipment_milestones', 'containers', 'container_load_plans',
+        'container_vgm_records', 'container_detention_demurrage', 'freight_quotes', 'freight_contracts', 'freight_expenses',
+        'shipment_document_checklists',
+        'purchase_requisitions', 'purchase_requisition_items', 'supplier_rfqs', 'supplier_rfq_items',
+        'purchase_orders', 'purchase_order_items', 'import_orders', 'import_duty_records',
+        'goods_receipt_notes', 'goods_receipt_items', 'supplier_invoices', 'purchase_returns',
+        'landed_cost_worksheets', 'landed_cost_expenses', 'landed_cost_allocations',
+        'warehouses', 'warehouse_locations', 'inventory_batches', 'stock_movements',
+        'stock_reservations', 'inventory_valuation_logs',
+        'quality_parameters', 'quality_specifications', 'quality_inspections', 'quality_inspection_results',
+        'quality_ncrs', 'processing_batches',
     ];
 
     $rows = DB::select(

@@ -15,6 +15,7 @@ use App\Modules\Identity\Controllers\AuthController;
 use App\Modules\Identity\Controllers\SecurityController;
 use App\Modules\Inventory\Controllers\InventoryController;
 use App\Modules\MasterData\Controllers\MasterDataController;
+use App\Modules\Platform\Controllers\OperationsReportController;
 use App\Modules\Platform\Controllers\SupportAccessController;
 use App\Modules\Procurement\Controllers\ProcurementController;
 use App\Modules\Quality\Controllers\QualityController;
@@ -154,6 +155,12 @@ Route::middleware(['auth'])->group(function (): void {
         Route::post('/inspections', [QualityController::class, 'storeInspection'])->name('inspections.store');
         Route::post('/batches/{batchId}/status', [QualityController::class, 'releaseBatch'])->name('batches.status');
         Route::post('/processing', [QualityController::class, 'storeProcessing'])->name('processing.store');
+    });
+
+    Route::prefix('operations')->name('operations.')->group(function (): void {
+        Route::get('/reports', [OperationsReportController::class, 'index'])->name('reports');
+        Route::post('/reminders/scan', [OperationsReportController::class, 'scanReminders'])->name('reminders.scan');
+        Route::get('/reports/export', [OperationsReportController::class, 'exportCsv'])->name('reports.export');
     });
 
     Route::prefix('documents')->name('documents.')->group(function (): void {

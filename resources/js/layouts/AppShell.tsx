@@ -1,5 +1,6 @@
 ﻿import { Link, router, usePage } from '@inertiajs/react';
 import {
+  BarChart3,
   Bell,
   Box,
   Building2,
@@ -58,6 +59,7 @@ const NAV_GROUPS: NavGroup[] = [
       { label: 'Inventory & Batches', href: '/inventory', icon: Warehouse },
       { label: 'Quality & Processing', href: '/quality', icon: FlaskConical },
       { label: 'Shipments & Docs', href: '/shipments', icon: Ship },
+      { label: 'Operations & Reports', href: '/operations/reports', icon: BarChart3 },
       { label: 'Document Vault', href: '/documents', icon: FileText },
       { label: 'Container Calc', href: '/calculators/container', icon: Box },
       { label: 'Master Data', href: '/masters', icon: Database },
@@ -338,15 +340,14 @@ export function AppShell({ title, breadcrumbs = [], children }: AppShellProps) {
               <Search className="h-4 w-4" aria-hidden="true" />
             </button>
 
-            <button
-              type="button"
-              aria-label="Notifications (coming soon)"
-              title="Notifications (coming soon)"
-              disabled
-              className="inline-flex h-11 w-11 md:h-9 md:w-9 items-center justify-center rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-muted)] opacity-60"
+            <Link
+              href="/operations/reports"
+              aria-label="Operational reminders and reports"
+              title="Operational reminders and reports"
+              className="inline-flex h-11 w-11 md:h-9 md:w-9 items-center justify-center rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text)] hover:bg-[var(--color-surface-subtle)]"
             >
               <Bell className="h-4 w-4" aria-hidden="true" />
-            </button>
+            </Link>
 
             <ThemeToggle />
 
