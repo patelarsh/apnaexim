@@ -19,7 +19,7 @@ final class PermissionSeeder extends Seeder
 
     /** @var list<string> */
     private const ORG_MODULES = [
-        'organization', 'users', 'billing', 'masters', 'crm', 'catalog', 'costing',
+        'organization', 'users', 'billing', 'masters', 'crm', 'partners', 'catalog', 'costing',
         'sales', 'purchasing', 'documents', 'shipments', 'inventory', 'quality',
         'finance', 'compliance', 'reports', 'audit_logs', 'integrations',
     ];

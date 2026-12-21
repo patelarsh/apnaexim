@@ -60,12 +60,14 @@ export default function IntegrationsIndex({
               </select>
               <input
                 type="text"
+                aria-label="ApnaExim account key"
                 value={mapForm.data.apnaexim_account_key}
                 onChange={(e) => mapForm.setData('apnaexim_account_key', e.target.value)}
                 className="h-9 px-3 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] font-mono"
               />
               <input
                 type="text"
+                aria-label="External ledger name"
                 value={mapForm.data.external_ledger_name}
                 onChange={(e) => mapForm.setData('external_ledger_name', e.target.value)}
                 className="h-9 px-3 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)]"
@@ -98,6 +100,7 @@ export default function IntegrationsIndex({
             >
               <input
                 type="text"
+                aria-label="API credential name"
                 required
                 value={keyForm.data.name}
                 onChange={(e) => keyForm.setData('name', e.target.value)}
@@ -114,6 +117,7 @@ export default function IntegrationsIndex({
             >
               <input
                 type="url"
+                aria-label="Webhook endpoint URL"
                 required
                 value={hookForm.data.url}
                 onChange={(e) => hookForm.setData('url', e.target.value)}

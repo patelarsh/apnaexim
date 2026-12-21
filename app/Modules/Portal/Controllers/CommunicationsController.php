@@ -27,7 +27,7 @@ final readonly class CommunicationsController
 
         $notifications = DB::table('notifications')
             ->where('tenant_id', $tenantId)
-            ->where('user_id', $userId)
+            ->where('notifiable_id', $userId)
             ->orderByDesc('created_at')
             ->limit(30)
             ->get()
