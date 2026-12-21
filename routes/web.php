@@ -10,6 +10,8 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
+Route::get('/health/live', [HealthController::class, 'live'])->name('health.live');
+
 Route::get('/', function () {
     return auth()->check()
         ? redirect()->route('dashboard')

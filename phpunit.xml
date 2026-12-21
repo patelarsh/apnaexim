@@ -15,12 +15,12 @@
         </testsuite>
     </testsuites>
     <php>
-        <env name="APP_ENV" value="testing"/>
-        <env name="HASH_DRIVER" value="argon2id"/>
-        <env name="CACHE_STORE" value="array"/>
-        <env name="SESSION_DRIVER" value="array"/>
-        <env name="QUEUE_CONNECTION" value="sync"/>
-        <env name="MAIL_MAILER" value="array"/>
-        <env name="BILLING_GATEWAY" value="null"/>
+        <env name="APP_ENV" value="testing" force="true"/>
+        <env name="HASH_DRIVER" value="argon2id" force="true"/>
+        <env name="CACHE_STORE" value="array" force="true"/>
+        <env name="SESSION_DRIVER" value="array" force="true"/>
+        <env name="QUEUE_CONNECTION" value="sync" force="true"/>
+        <env name="MAIL_MAILER" value="array" force="true"/>
+        <env name="BILLING_GATEWAY" value="null" force="true"/>
     </php>
 </phpunit>

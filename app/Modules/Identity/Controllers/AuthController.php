@@ -7,6 +7,7 @@ namespace App\Modules\Identity\Controllers;
 use App\Models\User;
 use App\Modules\Identity\Services\TotpService;
 use App\Support\AuditLogger;
+use App\Support\TenantContext;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -25,6 +26,7 @@ final readonly class AuthController
     public function __construct(
         private TotpService $totp,
         private AuditLogger $audit,
+        private TenantContext $context,
     ) {}
 
     public function register(Request $request): RedirectResponse
@@ -59,65 +61,76 @@ final readonly class AuthController
                 'updated_at' => $now,
             ]);
 
-            DB::table('organizations')->insert([
-                'id' => $orgId,
-                'tenant_id' => $tenantId,
-                'legal_name' => $validated['company_name'],
-                'country_code' => 'IN',
-                'default_currency' => 'INR',
-                'timezone' => 'Asia/Kolkata',
-                'created_at' => $now,
-                'updated_at' => $now,
-            ]);
+            // Set PostgreSQL RLS context for the newly created tenant so subsequent inserts pass WITH CHECK.
+            $this->context->set(
+                tenantId: $tenantId,
+                organizationId: $orgId,
+                actorUserId: (string) $user->id,
+            );
 
-            $membershipId = (string) Str::uuid7();
-            DB::table('memberships')->insert([
-                'id' => $membershipId,
-                'tenant_id' => $tenantId,
-                'user_id' => $user->id,
-                'status' => 'active',
-                'is_external_partner' => false,
-                'created_at' => $now,
-                'updated_at' => $now,
-            ]);
-
-            $ownerRoleId = DB::table('roles')
-                ->whereNull('tenant_id')
-                ->where('slug', 'owner')
-                ->where('scope', 'organization')
-                ->value('id');
-
-            if ($ownerRoleId) {
-                DB::table('membership_roles')->insert([
+            try {
+                DB::table('organizations')->insert([
+                    'id' => $orgId,
                     'tenant_id' => $tenantId,
-                    'membership_id' => $membershipId,
-                    'role_id' => $ownerRoleId,
-                ]);
-            }
-
-            $trialPlanId = DB::table('subscription_plans')->where('code', 'trial')->value('id');
-            if ($trialPlanId) {
-                DB::table('subscriptions')->insert([
-                    'id' => (string) Str::uuid7(),
-                    'tenant_id' => $tenantId,
-                    'plan_id' => $trialPlanId,
-                    'gateway_provider' => 'razorpay',
-                    'status' => 'trial',
-                    'billing_cycle' => 'monthly',
-                    'trial_ends_at' => $now->copy()->addDays($trialDays),
+                    'legal_name' => $validated['company_name'],
+                    'country_code' => 'IN',
+                    'default_currency' => 'INR',
+                    'timezone' => 'Asia/Kolkata',
                     'created_at' => $now,
                     'updated_at' => $now,
                 ]);
-            }
 
-            $this->audit->record(
-                action: 'tenant.registered',
-                resourceType: 'tenant',
-                resourceId: $tenantId,
-                after: ['slug' => $slug, 'plan' => 'trial'],
-                tenantId: $tenantId,
-                actorUserId: (string) $user->id,
-            );
+                $membershipId = (string) Str::uuid7();
+                DB::table('memberships')->insert([
+                    'id' => $membershipId,
+                    'tenant_id' => $tenantId,
+                    'user_id' => $user->id,
+                    'status' => 'active',
+                    'is_external_partner' => false,
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ]);
+
+                $ownerRoleId = DB::table('roles')
+                    ->whereNull('tenant_id')
+                    ->where('slug', 'owner')
+                    ->where('scope', 'organization')
+                    ->value('id');
+
+                if ($ownerRoleId) {
+                    DB::table('membership_roles')->insert([
+                        'tenant_id' => $tenantId,
+                        'membership_id' => $membershipId,
+                        'role_id' => $ownerRoleId,
+                    ]);
+                }
+
+                $trialPlanId = DB::table('subscription_plans')->where('code', 'trial')->value('id');
+                if ($trialPlanId) {
+                    DB::table('subscriptions')->insert([
+                        'id' => (string) Str::uuid7(),
+                        'tenant_id' => $tenantId,
+                        'plan_id' => $trialPlanId,
+                        'gateway_provider' => 'razorpay',
+                        'status' => 'trial',
+                        'billing_cycle' => 'monthly',
+                        'trial_ends_at' => $now->copy()->addDays($trialDays),
+                        'created_at' => $now,
+                        'updated_at' => $now,
+                    ]);
+                }
+
+                $this->audit->record(
+                    action: 'tenant.registered',
+                    resourceType: 'tenant',
+                    resourceId: $tenantId,
+                    after: ['slug' => $slug, 'plan' => 'trial'],
+                    tenantId: $tenantId,
+                    actorUserId: (string) $user->id,
+                );
+            } finally {
+                $this->context->clear();
+            }
 
             return $user;
         });

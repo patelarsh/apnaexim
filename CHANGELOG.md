@@ -6,6 +6,19 @@ All notable changes to ApnaExim will be documented in this file. Format follows 
 
 ## [Unreleased]
 
+### Verified & Hardened (Phase 1 Runtime Verification) - 2026-12-21
+- Added `docs/PHASE_1_VERIFICATION_REPORT.md` and real UI verification screenshots under `docs/screenshots/`.
+- Fixed `docker-compose.yml` env loading (`.env` across `app`/`horizon`/`scheduler`), `pdf-worker` internal network wiring, and replaced discontinued `minio/minio:latest` with `cgr.dev/chainguard/minio:latest`.
+- Fixed `docker/postgres/init.sql` (`FOR ROLE apnaexim_migrator`) and non-root `storage`/`bootstrap/cache` ownership in `docker/php/Dockerfile`.
+- Updated `composer.json` for Laravel 13.48 / PHP 8.4.29 compatibility (`brick/math ^0.14 || ^1.0`, `laravel/tinker ^3.0`, `pestphp/pest ^4.0`, `pestphp/pest-plugin-laravel ^4.1`) and locked 138 packages in `composer.lock`.
+- Added `config/logging.php` (structured JSON), `config/view.php`, explicit `config/cors.php` allowlist (eliminated wildcard `*`), JSON `/health/live`, deduplicated Nginx headers, and `X-Robots-Tag: noindex, nofollow` on auth/admin/API routes.
+- Fixed two critical PostgreSQL RLS bugs caught under restricted `apnaexim_app`: set tenant context during `AuthController::register()` before tenant-owned inserts, and added least-privilege `public.fn_resolve_user_membership(uuid, uuid)` (`SECURITY DEFINER`, `REVOKE ALL FROM PUBLIC`, `GRANT EXECUTE TO apnaexim_app`).
+- Fixed `App\Models\User` strict-mode defaults, added `Branch` model using `BelongsToTenant`, added `force="true"` to `phpunit.xml` env entries, and formatted 10 files with Pint.
+- Upgraded `zod` to `^4.6.7` resolving HIGH CVE `GHSA-mrhx-c7xc-m3w5` (`npm audit --audit-level=high`: 0 vulnerabilities).
+- Fixed `axe-core` findings (Search button accessible name in `AppShell.tsx`, disabled Inertia's invalid `role="bar"` progress bar) and added `public/favicon.svg`.
+- Added `tests/Isolation/PostgresRlsIsolationTest.php`, `tests/Feature/ComprehensivePhase1Test.php`, and executable Playwright + `axe-core` suite `tests/E2E/verify-phase1.mjs`.
+- **Verified Results:** Pint (61 files PASS), PHPStan Level 6 (0 errors), `composer audit` (0 advisories), Pest (`25 passed, 158 assertions`), `tsc --noEmit` (0 errors), ESLint (0 errors), `vite build` (7.20s), `npm audit` (0 high/crit), Playwright + `axe-core` (0 violations across 16 runs, 0 overflow across 19 viewport checks, 0 strict-CSP errors).
+
 ### Added (Phase 1 Foundation) - 2026-12-21
 - Multi-arch Docker Compose stack (`app`, `nginx`, `postgres`, `redis`, `horizon`, `scheduler`, `minio`, `mailpit`, isolated zero-egress `pdf-worker` placeholder, optional `clamav` profile).
 - OCI reference Nginx virtual hosts (`docker/nginx/prod-oci.conf.example`), Supervisor Horizon config, conservative 12 GB RAM `php-fpm.conf`/`php.ini`/`config/horizon.php`, and GitHub Actions CI (`.github/workflows/ci.yml`).

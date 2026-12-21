@@ -15,6 +15,13 @@ final class User extends Authenticatable
     use HasUuids;
     use Notifiable;
 
+    /** @var array<string, mixed> */
+    protected $attributes = [
+        'is_platform_staff' => false,
+        'email_verified_at' => null,
+        'totp_confirmed_at' => null,
+    ];
+
     /** @var list<string> */
     protected $fillable = [
         'name',

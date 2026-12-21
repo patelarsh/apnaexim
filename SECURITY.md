@@ -109,6 +109,8 @@ Enforced at **Nginx / reverse proxy and Laravel HTTP middleware** (never place `
 
 ---
 
+- **Verified Phase 1 Runtime Controls (2026-12-21, see `docs/PHASE_1_VERIFICATION_REPORT.md`):** Restricted `apnaexim_app` role (`rolsuper=f`, `rolbypassrls=f`), `FORCE ROW LEVEL SECURITY` on 17 tenant tables, narrow `SECURITY DEFINER` `fn_resolve_user_membership(uuid, uuid)` lookup, `audit_logs` `UPDATE`/`DELETE` revoked (SQLSTATE `42501`), explicit `config/cors.php` allowlist, nonce CSP with `frame-ancestors 'none'`, zero-egress `pdf-worker` (`EGRESS_BLOCKED:EAI_AGAIN`), and 0 High/Critical advisories (`composer audit` + `npm audit`).
+
 ## 9. Security Verification & Pre-Launch Gates
 
 Before any commercial production launch:

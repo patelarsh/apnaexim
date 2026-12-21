@@ -17,7 +17,7 @@ it('keeps payment gateway explicitly unconfigured until Razorpay credentials exi
 });
 
 it('redacts sensitive fields from audit log payloads', function (): void {
-    $logger = new AuditLogger(new TenantContext());
+    $logger = new AuditLogger(new TenantContext);
     $redacted = $logger->redact([
         'legal_name' => 'Acme Exports',
         'password' => 'SuperSecret123!',

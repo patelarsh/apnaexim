@@ -1,8 +1,8 @@
 # ApnaExim Project Status (PROJECT_STATUS.md)
 
 **Last Updated:** 2026-12-21  
-**Current Phase:** Phase 1 Foundation Implemented (Frontend Verified; Backend Runtime Blocked on Host PHP/Docker Daemon)  
-**Overall State:** Standalone Git repository `apnaexim` contains approved Phase 0 docs, OCI 12 GB RAM architecture updates, and Phase 1 Foundation codebase. Frontend TypeScript, ESLint, and Vite production build passed. PHP/Composer/PostgreSQL/Redis/Pest/Playwright runtime checks were **not executed** because `php` is absent from host `PATH` and Docker Desktop daemon is stopped. Zero connections/deployments to the existing Oracle Cloud server were made.
+**Current Phase:** Phase 1 Foundation Runtime-Verified (see `docs/PHASE_1_VERIFICATION_REPORT.md`; awaiting approval to start Phase 2)  
+**Overall State:** Docker Compose stack running locally (`postgres:16`, `redis:7`, `minio` via Chainguard, `mailpit`, `pdf-worker` zero-egress, `app`, `nginx`, `horizon`, `scheduler`). Pint (61 files), PHPStan Level 6, `composer audit`, Pest (`25 passed, 158 assertions`), `tsc --noEmit`, ESLint, `vite build`, `npm audit` (0 high/crit), and Playwright + `axe-core` (0 violations across 16 runs, 0 overflow across 19 viewport checks) all passed. Zero connections/deployments to the existing Oracle Cloud server were made.
 
 > **Honesty Rule:** Never mark a module "Implemented" or "Production-Ready" until code, migrations, automated tests, and verification evidence all pass.
 
@@ -47,15 +47,15 @@ Legend: `Planned` | `In Progress` | `Implemented` | `Tested` | `Blocked` | `Exte
 
 | Module | Target Phase | Status | Blockers / External Dependencies |
 |---|---|---|---|
-| Repository, Docker & CI/CD | Phase 1 | Implemented (Runtime Pending) | Multi-arch `docker-compose.yml`, Nginx, Supervisor, `ci.yml` written; Docker daemon not running on host |
-| Multi-Tenancy & Postgres RLS | Phase 1 | Implemented (Untested at DB Runtime) | `TenantContext`, `TenantCache`, `BelongsToTenant`, `TenantAwareJob`, composite keys + `FORCE RLS` migrations written |
-| Identity, Auth, MFA & Sessions | Phase 1 | Implemented (Untested at PHP Runtime) | `AuthController`, RFC 6238 `TotpService`, recovery codes, Argon2id config, rate limiter, login events |
-| RBAC, Custom Roles & Policies | Phase 1 | Implemented (Seeders Ready) | `PermissionSeeder` (5 platform + 14 org roles), `MakerCheckerGuard`; custom role CRUD UI pending DB boot |
-| Subscription Architecture (`PaymentGatewayInterface`) | Phase 1 | Implemented (Untested at PHP Runtime) | `PaymentGatewayInterface`, `UnconfiguredGateway`, `EntitlementService`, `PlanSeeder` (null prices, zero hardcoded limits) |
-| Organization Onboarding Wizard | Phase 1 | Implemented (FE Built) | `OnboardingController`, `IndianIdentifierValidator` (format only), `Onboarding/Wizard.tsx` |
-| Design System & App Shell | Phase 1 | Implemented & FE Verified | Self-hosted `@fontsource/inter`, Lucide, light/dark tokens, `AppShell`, `AdminShell`, `AuthLayout`, 19 Inertia pages |
-| Super Admin Panel Foundation | Phase 1 | Implemented (Scaffold) | `/admin` MFA-gated routes, `SupportAccessService` (max 60 min grant), `/admin/health` |
-| Governance & Audit Logging | Phase 1 | Implemented (Untested at DB Runtime) | `AuditLogger` with redaction, `REVOKE UPDATE, DELETE ON audit_logs FROM apnaexim_app` |
+| Repository, Docker & CI/CD | Phase 1 | Implemented and verified | 7-service Docker stack + Horizon + scheduler running locally; `ci.yml` written (unrun on remote yet) |
+| Multi-Tenancy & Postgres RLS | Phase 1 | Implemented and verified | Verified live under restricted `apnaexim_app` role (17 `FORCE RLS` tables, `WITH CHECK`, fail-closed, `fn_resolve_user_membership`, composite FKs, `TenantCache`, `TenantAwareJob`) |
+| Identity, Auth, MFA & Sessions | Phase 1 | Implemented and verified (partial) | Registration (Argon2id), login, rate limit, TOTP MFA, single-use recovery codes verified; SMTP email verification/password reset & session-list UI pending |
+| RBAC, Custom Roles & Policies | Phase 1 | Implemented (seeders + guards verified) | 5 platform + 14 org roles seeded; `MakerCheckerGuard` tested; custom role/invitation/org-switcher UI pending |
+| Subscription Architecture (`PaymentGatewayInterface`) | Phase 1 | Implemented and verified | `UnconfiguredGateway` honest disabled state, `EntitlementService`, `PlanSeeder` (null prices), HTTP `423` read-only grace test pass |
+| Organization Onboarding Wizard | Phase 1 | Implemented and verified | Format validation verified in Pest + real Chrome (`BADGST` inline alert, valid save creates HO branch + FY) |
+| Design System & App Shell | Phase 1 | Implemented and verified | Self-hosted Inter, Lucide, light/dark, 0 `axe-core` violations (16 runs), 0 overflow (19 viewport checks), strict-CSP clean |
+| Super Admin Panel Foundation | Phase 1 | Implemented and verified (backend) | `/admin` returns 403 for tenants and forces MFA for platform staff; `SupportAccessService` tested; MFA-verified browser screenshots pending |
+| Governance & Audit Logging | Phase 1 | Implemented and verified | `AuditLogger` redaction tested; `apnaexim_app` lacks `UPDATE`/`DELETE` on `audit_logs` (verified SQLSTATE `42501`) |
 | Centralized Master Data | Phase 2 | Planned | Authoritative source import for HS/ITC-HS, ports, ICDs |
 | CRM & Business Partners | Phase 2 | Planned | None |
 | Product Catalog & Batches | Phase 2 | Planned | S3/MinIO bucket setup |

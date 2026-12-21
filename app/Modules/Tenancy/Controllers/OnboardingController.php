@@ -92,7 +92,7 @@ final readonly class OnboardingController
 
         DB::transaction(function () use ($tenantId, $validated, $now): void {
             $existing = DB::table('organizations')->where('tenant_id', $tenantId)->first();
-            $orgId = $existing?->id ?? (string) Str::uuid7();
+            $orgId = $existing !== null ? (string) $existing->id : (string) Str::uuid7();
 
             $payload = [
                 'legal_name' => $validated['legal_name'],

@@ -5,7 +5,7 @@ declare(strict_types=1);
 use App\Modules\Identity\Services\TotpService;
 
 it('generates valid base32 TOTP secrets and verifies current window codes', function (): void {
-    $totp = new TotpService();
+    $totp = new TotpService;
     $secret = $totp->generateSecret();
     $now = 1_766_300_000;
     $code = $totp->codeAt($secret, $now);
@@ -19,7 +19,7 @@ it('generates valid base32 TOTP secrets and verifies current window codes', func
 });
 
 it('generates unique recovery codes', function (): void {
-    $totp = new TotpService();
+    $totp = new TotpService;
     $codes = $totp->generateRecoveryCodes(8);
 
     expect($codes)->toHaveCount(8)

@@ -15,8 +15,7 @@ createInertiaApp({
     const root = createRoot(el);
     root.render(<App {...props} />);
   },
-  progress: {
-    color: '#087F70',
-    showSpinner: false,
-  },
+  // Disabled Inertia's nprogress bar because it injects an invalid ARIA role="bar" element;
+  // interactive submit buttons expose explicit loading labels instead.
+  progress: false,
 });

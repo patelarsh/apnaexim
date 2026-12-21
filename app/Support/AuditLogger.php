@@ -83,12 +83,14 @@ final readonly class AuditLogger
         foreach ($data as $key => $value) {
             if (in_array(strtolower((string) $key), self::REDACTED_KEYS, true)) {
                 $sanitized[$key] = '[REDACTED]';
+
                 continue;
             }
 
             if (is_array($value)) {
                 /** @var array<string, mixed> $value */
                 $sanitized[$key] = $this->redact($value);
+
                 continue;
             }
 

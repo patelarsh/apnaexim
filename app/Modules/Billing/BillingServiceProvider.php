@@ -17,7 +17,7 @@ final class BillingServiceProvider extends ServiceProvider
 
             // Razorpay adapter ships in Commercial MVP billing milestone once sandbox credentials are ready.
             return match ($gateway) {
-                default => new UnconfiguredGateway(),
+                default => new UnconfiguredGateway,
             };
         });
     }

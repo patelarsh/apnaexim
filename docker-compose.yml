@@ -10,7 +10,7 @@ services:
     volumes:
       - ./:/var/www/html
     env_file:
-      - .env.example
+      - .env
     environment:
       APP_ENV: local
       DB_HOST: postgres
@@ -27,6 +27,7 @@ services:
         condition: service_started
     networks:
       - apnaexim-internal
+      - apnaexim-pdf-isolated
 
   nginx:
     image: nginx:1.27-alpine
@@ -90,10 +91,15 @@ services:
     command: ["php", "artisan", "horizon"]
     volumes:
       - ./:/var/www/html
+    env_file:
+      - .env
     environment:
       APP_ENV: local
       DB_HOST: postgres
       REDIS_HOST: redis
+      AWS_ENDPOINT: http://minio:9000
+      MAIL_HOST: mailpit
+      PDF_WORKER_URL: http://pdf-worker:3000
     depends_on:
       postgres:
         condition: service_healthy
@@ -101,6 +107,7 @@ services:
         condition: service_healthy
     networks:
       - apnaexim-internal
+      - apnaexim-pdf-isolated
 
   scheduler:
     build:
@@ -112,10 +119,14 @@ services:
     command: ["php", "artisan", "schedule:work"]
     volumes:
       - ./:/var/www/html
+    env_file:
+      - .env
     environment:
       APP_ENV: local
       DB_HOST: postgres
       REDIS_HOST: redis
+      AWS_ENDPOINT: http://minio:9000
+      MAIL_HOST: mailpit
     depends_on:
       postgres:
         condition: service_healthy
@@ -125,7 +136,7 @@ services:
       - apnaexim-internal
 
   minio:
-    image: minio/minio:latest
+    image: cgr.dev/chainguard/minio:latest
     container_name: apnaexim-minio
     restart: unless-stopped
     command: server /data --console-address ":9001"

@@ -289,10 +289,10 @@ export function AppShell({ title, breadcrumbs = [], children }: AppShellProps) {
               type="button"
               onClick={() => setSearchOpen(true)}
               className="inline-flex items-center gap-2 min-h-[44px] md:min-h-[34px] px-2.5 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] text-[13px] text-[var(--color-text-muted-canvas)] hover:text-[var(--color-text)]"
-              aria-label="Open command search"
             >
               <Search className="h-3.5 w-3.5" aria-hidden="true" />
               <span className="hidden md:inline">Search</span>
+              <span className="sr-only md:hidden">Search workspace</span>
               <kbd className="hidden lg:inline rounded border border-[var(--color-border)] bg-[var(--color-surface)] px-1.5 py-0.5 text-[11px] text-[var(--color-text-muted)]">
                 Ctrl+K
               </kbd>

@@ -31,6 +31,6 @@ it('isolates cache keys strictly by resolved tenant context', function (): void 
 });
 
 it('throws when accessing tenant context before server-side resolution', function (): void {
-    $context = new TenantContext();
+    $context = new TenantContext;
     expect(fn () => $context->tenantId())->toThrow(RuntimeException::class);
 });

@@ -1,0 +1,316 @@
+{
+  "pages": [
+    {
+      "route": "/login",
+      "status": 200,
+      "title": "Sign in | ApnaExim"
+    },
+    {
+      "route": "/register",
+      "status": 200,
+      "title": "Register | ApnaExim"
+    },
+    {
+      "route": "/forgot-password",
+      "status": 200,
+      "title": "Reset password | ApnaExim"
+    },
+    {
+      "route": "/settings/organization",
+      "status": 200,
+      "title": "Organization Settings | ApnaExim"
+    },
+    {
+      "route": "/settings/branches",
+      "status": 200,
+      "title": "Branches | ApnaExim"
+    },
+    {
+      "route": "/settings/users",
+      "status": 200,
+      "title": "Users | ApnaExim"
+    },
+    {
+      "route": "/settings/roles",
+      "status": 200,
+      "title": "Roles & Permissions | ApnaExim"
+    },
+    {
+      "route": "/settings/billing",
+      "status": 200,
+      "title": "Subscription & Billing | ApnaExim"
+    },
+    {
+      "route": "/settings/security",
+      "status": 200,
+      "title": "Security Settings | ApnaExim"
+    },
+    {
+      "route": "/settings/support-access",
+      "status": 200,
+      "title": "Support Access | ApnaExim"
+    },
+    {
+      "route": "/settings/audit-logs",
+      "status": 200,
+      "title": "Audit Logs | ApnaExim"
+    },
+    {
+      "route": "/mfa/setup",
+      "status": 200,
+      "title": "Set up MFA | ApnaExim"
+    }
+  ],
+  "interactions": [
+    {
+      "action": "Strict CSP /login loads app root with zero console errors",
+      "pass": true,
+      "errors": []
+    },
+    {
+      "action": "Login theme toggle -> dark",
+      "pass": true
+    },
+    {
+      "action": "Register -> redirect /onboarding",
+      "pass": true
+    },
+    {
+      "action": "Onboarding invalid GSTIN shows inline alert",
+      "pass": true,
+      "alerts": [
+        "GSTIN format is invalid (expected 15-character alphanumeric format)."
+      ]
+    },
+    {
+      "action": "Onboarding valid save -> /dashboard",
+      "pass": true
+    },
+    {
+      "action": "Sidebar collapse toggles aria-expanded=false",
+      "pass": true
+    },
+    {
+      "action": "Ctrl+K opens search dialog & Escape closes",
+      "pass": true
+    },
+    {
+      "action": "Mobile Menu drawer opens & Escape closes",
+      "pass": true
+    },
+    {
+      "action": "Tenant user hitting /admin receives HTTP 403",
+      "pass": true,
+      "actualStatus": 403
+    }
+  ],
+  "axe": [
+    {
+      "page": "/login (light)",
+      "violations": []
+    },
+    {
+      "page": "/register (light)",
+      "violations": []
+    },
+    {
+      "page": "/forgot-password (light)",
+      "violations": []
+    },
+    {
+      "page": "/login (dark)",
+      "violations": []
+    },
+    {
+      "page": "/onboarding (light)",
+      "violations": []
+    },
+    {
+      "page": "/dashboard (light)",
+      "violations": []
+    },
+    {
+      "page": "/dashboard (dark)",
+      "violations": []
+    },
+    {
+      "page": "/settings/organization (light)",
+      "violations": []
+    },
+    {
+      "page": "/settings/branches (light)",
+      "violations": []
+    },
+    {
+      "page": "/settings/users (light)",
+      "violations": []
+    },
+    {
+      "page": "/settings/roles (light)",
+      "violations": []
+    },
+    {
+      "page": "/settings/billing (light)",
+      "violations": []
+    },
+    {
+      "page": "/settings/security (light)",
+      "violations": []
+    },
+    {
+      "page": "/settings/support-access (light)",
+      "violations": []
+    },
+    {
+      "page": "/settings/audit-logs (light)",
+      "violations": []
+    },
+    {
+      "page": "/mfa/setup (light)",
+      "violations": []
+    }
+  ],
+  "overflow": [
+    {
+      "page": "/login",
+      "viewport": "1440x900",
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "overflow": false
+    },
+    {
+      "page": "/login",
+      "viewport": "375x812",
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "overflow": false
+    },
+    {
+      "page": "/register",
+      "viewport": "1440x900",
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "overflow": false
+    },
+    {
+      "page": "/register",
+      "viewport": "375x812",
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "overflow": false
+    },
+    {
+      "page": "/forgot-password",
+      "viewport": "1440x900",
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "overflow": false
+    },
+    {
+      "page": "/forgot-password",
+      "viewport": "375x812",
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "overflow": false
+    },
+    {
+      "page": "/dashboard",
+      "viewport": "1440x900",
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "overflow": false
+    },
+    {
+      "page": "/dashboard",
+      "viewport": "1280x800",
+      "scrollWidth": 1280,
+      "innerWidth": 1280,
+      "overflow": false
+    },
+    {
+      "page": "/dashboard",
+      "viewport": "768x1024",
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "overflow": false
+    },
+    {
+      "page": "/dashboard",
+      "viewport": "375x812",
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "overflow": false
+    },
+    {
+      "page": "/settings/organization",
+      "viewport": "375x812",
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "overflow": false
+    },
+    {
+      "page": "/settings/branches",
+      "viewport": "375x812",
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "overflow": false
+    },
+    {
+      "page": "/settings/users",
+      "viewport": "375x812",
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "overflow": false
+    },
+    {
+      "page": "/settings/roles",
+      "viewport": "375x812",
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "overflow": false
+    },
+    {
+      "page": "/settings/billing",
+      "viewport": "375x812",
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "overflow": false
+    },
+    {
+      "page": "/settings/security",
+      "viewport": "375x812",
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "overflow": false
+    },
+    {
+      "page": "/settings/support-access",
+      "viewport": "375x812",
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "overflow": false
+    },
+    {
+      "page": "/settings/audit-logs",
+      "viewport": "375x812",
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "overflow": false
+    },
+    {
+      "page": "/mfa/setup",
+      "viewport": "375x812",
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "overflow": false
+    }
+  ],
+  "consoleErrors": [
+    "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+    "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ],
+  "pageErrors": [],
+  "failedRequests": [
+    "403 http://localhost:8080/admin"
+  ]
+}

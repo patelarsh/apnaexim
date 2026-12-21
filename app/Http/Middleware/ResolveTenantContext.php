@@ -28,22 +28,30 @@ final readonly class ResolveTenantContext
 
         $activeTenantId = $request->session()->get('active_tenant_id');
 
-        $membershipQuery = DB::table('memberships')
-            ->join('tenants', 'tenants.id', '=', 'memberships.tenant_id')
-            ->where('memberships.user_id', $user->id)
-            ->where('memberships.status', 'active')
-            ->select([
-                'memberships.tenant_id',
-                'memberships.default_branch_id',
-                'memberships.is_external_partner',
-                'tenants.status as tenant_status',
-            ]);
+        if (DB::connection()->getDriverName() === 'pgsql') {
+            $preferred = is_string($activeTenantId) && $activeTenantId !== '' ? $activeTenantId : null;
+            $membership = DB::selectOne(
+                'SELECT tenant_id, default_branch_id, is_external_partner, tenant_status FROM public.fn_resolve_user_membership(?, ?)',
+                [(string) $user->id, $preferred],
+            );
+        } else {
+            $membershipQuery = DB::table('memberships')
+                ->join('tenants', 'tenants.id', '=', 'memberships.tenant_id')
+                ->where('memberships.user_id', $user->id)
+                ->where('memberships.status', 'active')
+                ->select([
+                    'memberships.tenant_id',
+                    'memberships.default_branch_id',
+                    'memberships.is_external_partner',
+                    'tenants.status as tenant_status',
+                ]);
 
-        if (is_string($activeTenantId) && $activeTenantId !== '') {
-            $membershipQuery->where('memberships.tenant_id', $activeTenantId);
+            if (is_string($activeTenantId) && $activeTenantId !== '') {
+                $membershipQuery->where('memberships.tenant_id', $activeTenantId);
+            }
+
+            $membership = $membershipQuery->first();
         }
-
-        $membership = $membershipQuery->first();
 
         if ($membership === null) {
             $request->session()->forget('active_tenant_id');

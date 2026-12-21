@@ -31,7 +31,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
 # Non-root runtime user
-RUN groupadd -g 1000 apnaexim && useradd -u 1000 -g apnaexim -m -s /bin/bash apnaexim
+RUN groupadd -g 1000 apnaexim && useradd -u 1000 -g apnaexim -m -s /bin/bash apnaexim \
+    && mkdir -p /var/www/html/storage/logs /var/www/html/bootstrap/cache \
+    && chown -R apnaexim:apnaexim /var/www/html
 
 WORKDIR /var/www/html
 
