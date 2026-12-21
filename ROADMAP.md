@@ -103,7 +103,7 @@ flowchart LR
   - Qualified trade/compliance professional review completed and logged for all compliance rule templates and regulatory workflows.
   - Automated DB backup restore drill executed against `staging`; actual RPO and RTO measured against 1h / 4h targets.
 
-### Phase 5: Enterprise Automation and Scale
+### Phase 5: Enterprise Automation and Scale — **ACCEPTED (2026-12-21, Conditional on External Credentials & Legal/Compliance Sign-off)**
 - **Scope:**
   - Advanced multi-step approval workflows & delegation rules.
   - Optional AI Assistance module (OCR, PO/invoice extraction, HS code suggestions, consistency checks, draft emails, permission-scoped NL report queries) with human confirmation gates, prompt-injection tests, PII minimization, and org kill-switch.
@@ -115,7 +115,7 @@ flowchart LR
   - SSO domain verification prevents tenant hijacking.
   - Outgoing webhooks block SSRF to private IP ranges and pass HMAC signature/retry tests.
 
-### Phase 6: Public Marketing Website, Help Center, Final Security Audit & Production Readiness
+### Phase 6: Public Marketing Website, Help Center, Final Security Audit & Production Readiness — **COMPLETE — Pending User Acceptance for Phase 7 (2026-12-21)**
 - **Scope:** Complete public marketing website (`apnaexim.com` pages from `MASTER_SPEC.md` §36 using genuine product screenshots), help center, legal policy drafts, isolated local spice export/import demo environment (`Database\Seeders\Demo\*`), end-to-end trade lifecycle verification, performance benchmarks, backup/restore drill, security vulnerability assessment, and final local readiness report prior to OCI deployment authorization.
 - **Exit Criteria:** All local acceptance checks pass; zero Critical/High open findings; external/regulatory/pen-test gates explicitly documented for owner approval.
 

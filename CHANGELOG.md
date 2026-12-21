@@ -6,6 +6,14 @@ All notable changes to ApnaExim will be documented in this file. Format follows 
 
 ## [Unreleased]
 
+### Added & Verified (Phase 6 Complete: Public Website, Brand Identity, Origintra Pilot, Security/Perf/DR Audits & Local Acceptance) - 2026-12-21
+- **Public Marketing Website & SEO (6.2–6.11):** Added `2026_12_25_000001_create_phase6_public_inquiries_table`, `PublicController`, `PublicLayout`, and 8 public Inertia pages (`Public/Home`, `Features`, `Solutions`, `Pricing`, `About`, `Contact`, `Resources`, `Legal` drafts), plus `/robots.txt`, `/sitemap.xml`, `X-Robots-Tag: noindex, nofollow` on private/local routes, honeypot spam guard, and Mailpit inquiry alerts.
+- **Origintra Pilot, Audits, OCI Prep & DR (6.1, 6.17–6.32):** Added `OrigintraPilotSeeder`, `Phase6EndToEndPilotAndIntegrityTest`, `Phase6PublicWebsiteAndSeoTest`, `verify-phase6.mjs`, `scripts/backup-local.ps1`, `scripts/restore-drill-local.ps1` (`138` `FORCE RLS` tables restored in `4.17s`), `deploy/oci-12gb.env.example`, `deploy/nginx.oci.conf`, and all Phase 6 acceptance/security/integration/performance/DR/deployment docs.
+- **Verified Results:** Pest (`64 passed, 705 assertions`), Pint (`176 files PASS`), PHPStan Level 6 (`0 errors`), `tsc --noEmit` (`0 errors`), ESLint (`0 errors`), Vite (`10.03s`), `composer audit` (0), `npm audit` (0), Playwright + `axe-core` (`0` violations across all 8 public routes, `0` horizontal overflow 360px–1920px, `0` console/page errors).
+
+### Phase 5 Accepted & Phase 6 Initiated - 2026-12-21
+- **Phase 5 Acceptance:** Phase 5 (Commercial SaaS, Portals, Integrations, Automation & Optional AI — commit `93e40b1`) conditionally accepted; external integrations remain accurately classified (`Mailpit` sandbox verified, `Tally XML` local sample verified, `Razorpay` contract/webhook verified & credential-blocked, `Zoho/WhatsApp/FX/Tracking/Gov` disabled/blocked pending credentials).
+
 ### Added & Verified (Phase 5 Complete: Commercial SaaS, Portals, Integrations, Automation & Optional AI) - 2026-12-21
 - **Work Package A (5.1–5.6):** Added `2026_12_24_000001`, `UsageMeteringService` (atomic usage counters, add-ons, hard/soft limits), extended `SubscriptionBillingController` (billing GSTIN/address, reactivation, data export/closure portability rights), `BillingWebhookController` (replay window guard), and `SupportAccessController` (MRR/ARR, org suspend/reactivate, plan versioning).
 - **Work Package B (5.7–5.13):** Added `2026_12_24_000002`, `PortalAndCommsService`, `PortalController`, `CommunicationsController`, and `Portals/Manage|Buyer|Supplier|Partner.tsx` + `Communications/Index.tsx` (strict partner-isolated portals, internal review queue, Mailpit email & opt-out consent guard).

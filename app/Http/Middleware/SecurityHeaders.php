@@ -44,6 +44,12 @@ final class SecurityHeaders
         $response->headers->set('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=()');
         $response->headers->set('X-Request-Id', $requestId);
 
+        $privatePrefixes = ['dashboard', 'admin', 'settings', 'portal', 'portals', 'api', 'documents', 'finance', 'compliance', 'shipments', 'procurement', 'inventory', 'quality', 'partners', 'products', 'costing', 'commercial', 'masters', 'reports', 'operations', 'integrations', 'automation', 'ai', 'support'];
+        $pathFirst = explode('/', ltrim($request->path(), '/'))[0];
+        if (app()->environment('local') || in_array($request->getHost(), ['localhost', '127.0.0.1'], true) || in_array($pathFirst, $privatePrefixes, true)) {
+            $response->headers->set('X-Robots-Tag', 'noindex, nofollow');
+        }
+
         if ($request->isSecure()) {
             $response->headers->set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
         }

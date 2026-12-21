@@ -24,6 +24,7 @@ use App\Modules\Inventory\Controllers\InventoryController;
 use App\Modules\MasterData\Controllers\MasterDataController;
 use App\Modules\Platform\Controllers\ExecutiveReportController;
 use App\Modules\Platform\Controllers\OperationsReportController;
+use App\Modules\Platform\Controllers\PublicController;
 use App\Modules\Platform\Controllers\SupportAccessController;
 use App\Modules\Platform\Controllers\SupportCenterController;
 use App\Modules\Portal\Controllers\CommunicationsController;
@@ -41,11 +42,17 @@ use Inertia\Inertia;
 
 Route::get('/health/live', [HealthController::class, 'live'])->name('health.live');
 
-Route::get('/', function () {
-    return auth()->check()
-        ? redirect()->route('dashboard')
-        : redirect()->route('login');
-});
+Route::get('/', [PublicController::class, 'home'])->name('public.home');
+Route::get('/features/{slug?}', [PublicController::class, 'features'])->name('public.features');
+Route::get('/solutions/{slug?}', [PublicController::class, 'solutions'])->name('public.solutions');
+Route::get('/pricing', [PublicController::class, 'pricing'])->name('public.pricing');
+Route::get('/about', [PublicController::class, 'about'])->name('public.about');
+Route::get('/contact', [PublicController::class, 'contact'])->name('public.contact');
+Route::post('/contact', [PublicController::class, 'submitInquiry'])->middleware('throttle:10,1')->name('public.contact.store');
+Route::get('/resources', [PublicController::class, 'resources'])->name('public.resources');
+Route::get('/legal/{slug?}', [PublicController::class, 'legal'])->name('public.legal');
+Route::get('/robots.txt', [PublicController::class, 'robots'])->name('public.robots');
+Route::get('/sitemap.xml', [PublicController::class, 'sitemap'])->name('public.sitemap');
 
 // Public invitation acceptance (verified via SHA-256 token hash & SECURITY DEFINER lookup).
 Route::get('/invitations/{token}', [TeamController::class, 'showAcceptInvitation'])->name('invitations.accept.show');
