@@ -13,6 +13,7 @@ use App\Modules\Crm\Controllers\PartnerController;
 use App\Modules\Documents\Controllers\DocumentController;
 use App\Modules\Finance\Controllers\BankingAndLcController;
 use App\Modules\Finance\Controllers\FinanceController;
+use App\Modules\Finance\Controllers\ProfitabilityController;
 use App\Modules\Identity\Controllers\AuthController;
 use App\Modules\Identity\Controllers\SecurityController;
 use App\Modules\Inventory\Controllers\InventoryController;
@@ -168,6 +169,9 @@ Route::middleware(['auth'])->group(function (): void {
         Route::post('/banking/reconcile', [BankingAndLcController::class, 'reconcile'])->name('banking.reconcile');
         Route::post('/banking/lc', [BankingAndLcController::class, 'storeLc'])->name('banking.lc.store');
         Route::post('/banking/fx', [BankingAndLcController::class, 'storeFxRate'])->name('banking.fx.store');
+        Route::get('/profitability', [ProfitabilityController::class, 'index'])->name('profitability');
+        Route::post('/profitability/realizations', [ProfitabilityController::class, 'storeRealization'])->name('realizations.store');
+        Route::post('/profitability/expenses', [ProfitabilityController::class, 'storeExpense'])->name('expenses.store');
     });
 
     Route::prefix('operations')->name('operations.')->group(function (): void {
