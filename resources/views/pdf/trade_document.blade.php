@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -23,10 +23,10 @@
     font-weight: 600;
     margin-bottom: 10px;
   }
-  .header-table { width: 100%; border-collapse: collapse; border-bottom: 2px solid #102b46; padding-bottom: 8px; margin-bottom: 12px; }
+  .header-table { width: 100%; border-collapse: collapse; border-bottom: 2px solid #011c3e; padding-bottom: 8px; margin-bottom: 12px; }
   .header-table td { vertical-align: top; padding-bottom: 8px; }
-  .brand-name { font-size: 14pt; font-weight: 700; color: #102b46; letter-spacing: -0.01em; margin: 0 0 2px 0; }
-  .doc-title { font-size: 13pt; font-weight: 700; color: #102b46; text-align: right; margin: 0; letter-spacing: 0.02em; }
+  .brand-name { font-size: 14pt; font-weight: 700; color: #011c3e; letter-spacing: -0.01em; margin: 0 0 2px 0; }
+  .doc-title { font-size: 13pt; font-weight: 700; color: #011c3e; text-align: right; margin: 0; letter-spacing: 0.02em; }
   .doc-subtitle { font-size: 7.5pt; color: #475569; text-align: right; margin-top: 2px; }
   .muted { color: #475569; }
   .small { font-size: 8pt; }
@@ -40,14 +40,14 @@
   table.items thead { display: table-header-group; }
   table.items tr { break-inside: avoid; page-break-inside: avoid; }
   table.items th {
-    background: #102b46;
+    background: #011c3e;
     color: #ffffff;
     font-weight: 600;
     font-size: 7.6pt;
     text-transform: uppercase;
     letter-spacing: 0.03em;
     padding: 5px 6px;
-    border: 1px solid #102b46;
+    border: 1px solid #011c3e;
     text-align: left;
   }
   table.items th.num, table.items td.num { text-align: right; font-variant-numeric: tabular-nums; }
@@ -57,7 +57,7 @@
   .totals-wrap td { vertical-align: top; }
   .totals-box { width: 100%; border-collapse: collapse; font-size: 8.8pt; }
   .totals-box td { padding: 4px 8px; border: 1px solid #cbd5e1; }
-  .totals-box .grand td { background: #f1f5f9; font-weight: 700; font-size: 9.8pt; color: #102b46; border-top: 2px solid #102b46; }
+  .totals-box .grand td { background: #f1f5f9; font-weight: 700; font-size: 9.8pt; color: #011c3e; border-top: 2px solid #011c3e; }
   .words-box { border: 1px solid #cbd5e1; background: #f8fafc; padding: 6px 8px; margin-top: 8px; font-size: 8.4pt; break-inside: avoid; }
   .section-box { border: 1px solid #cbd5e1; padding: 7px 9px; margin-top: 10px; font-size: 8.2pt; break-inside: avoid; }
   .sig-row { width: 100%; border-collapse: collapse; margin-top: 18px; break-inside: avoid; }
@@ -77,6 +77,10 @@
   <table class="header-table">
     <tr>
       <td style="width: 58%;">
+        @php($logoPath = public_path('brand/apnaexim-logo.png'))
+        @if(is_file($logoPath))
+          <div style="margin-bottom: 6px;"><img src="{{ $logoPath }}" alt="ApnaExim" style="height: 28px; width: auto;"></div>
+        @endif
         <div class="brand-name">{{ $doc['exporter']['legal_name'] ?? 'Exporter Organization' }}</div>
         @if(!empty($doc['exporter']['registered_address']))
           <div class="small muted">{{ $doc['exporter']['registered_address'] }}</div>
@@ -248,3 +252,5 @@
 </div>
 </body>
 </html>
+
+

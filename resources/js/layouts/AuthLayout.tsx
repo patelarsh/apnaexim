@@ -1,4 +1,5 @@
-import type { ReactNode } from 'react';
+﻿import type { ReactNode } from 'react';
+import { LogoMark } from '@/components/ui/LogoMark';
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
 
 export function AuthLayout({
@@ -12,12 +13,10 @@ export function AuthLayout({
 }) {
   return (
     <div className="min-h-dvh bg-[var(--color-bg)] text-[var(--color-text)] flex flex-col">
-      <header className="h-[52px] px-4 md:px-6 flex items-center justify-between border-b border-[var(--color-border)] bg-[var(--color-surface)]">
-        <div className="flex items-baseline gap-2.5">
-          <span className="text-[16px] font-semibold tracking-tight text-[var(--color-text)]">
-            ApnaExim
-          </span>
-          <span className="hidden sm:inline text-[12px] text-[var(--color-text-muted)]">
+      <header className="h-[56px] px-4 md:px-6 flex items-center justify-between border-b border-[var(--color-border)] bg-[var(--color-surface)]">
+        <div className="flex items-center gap-3">
+          <LogoMark variant="full" className="h-9 w-auto max-w-[180px] object-contain" />
+          <span className="hidden sm:inline text-[12px] text-[var(--color-text-muted)] border-l border-[var(--color-border)] pl-3">
             Global Trade. Simplified.
           </span>
         </div>
@@ -42,3 +41,4 @@ export function AuthLayout({
     </div>
   );
 }
+

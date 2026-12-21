@@ -1,4 +1,4 @@
-import { Link, router, usePage } from '@inertiajs/react';
+﻿import { Link, router, usePage } from '@inertiajs/react';
 import {
   Bell,
   Box,
@@ -24,6 +24,7 @@ import {
   X,
 } from 'lucide-react';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
+import { LogoMark } from '@/components/ui/LogoMark';
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
 import { cn } from '@/lib/utils';
 import type { SharedProps } from '@/types';
@@ -128,16 +129,20 @@ export function AppShell({ title, breadcrumbs = [], children }: AppShellProps) {
       >
         <div className="h-[52px] px-4 flex items-center justify-between border-b border-white/10">
           {!collapsed ? (
-            <Link href="/dashboard" className="font-semibold tracking-tight text-[15px] text-white">
-              ApnaExim
+            <Link href="/dashboard" className="flex items-center min-w-0" aria-label="ApnaExim dashboard">
+              <LogoMark
+                variant="full"
+                tone="on-dark"
+                className="h-8 w-auto max-w-[160px] object-contain"
+              />
             </Link>
           ) : (
             <Link
               href="/dashboard"
-              aria-label="ApnaExim Dashboard"
-              className="mx-auto font-semibold text-[14px] text-white"
+              aria-label="ApnaExim dashboard"
+              className="mx-auto flex items-center justify-center"
             >
-              AE
+              <LogoMark variant="icon" tone="on-dark" className="h-9 w-9 object-contain" alt="ApnaExim" />
             </Link>
           )}
         </div>
@@ -146,38 +151,35 @@ export function AppShell({ title, breadcrumbs = [], children }: AppShellProps) {
           {NAV_GROUPS.map((group) => (
             <div key={group.label} className="space-y-1">
               {!collapsed ? (
-                <div className="px-4 pb-1 text-[11px] font-medium uppercase tracking-[0.04em] text-[var(--color-sidebar-muted)]">
+                <div className="px-4 pb-1 text-[11px] font-medium tracking-wide uppercase text-[var(--color-sidebar-muted)]">
                   {group.label}
                 </div>
               ) : null}
-              {group.items.map((item) => {
-                const Icon = item.icon;
-                const active = isActive(item.href);
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    title={collapsed ? item.label : undefined}
-                    aria-label={collapsed ? item.label : undefined}
-                    aria-current={active ? 'page' : undefined}
-                    className={cn(
-                      'relative flex items-center gap-2.5 mx-2 px-2.5 min-h-[36px] rounded-[6px] text-[13px] transition-colors',
-                      active
-                        ? 'bg-[var(--color-sidebar-active)] text-white font-medium'
-                        : 'text-[var(--color-sidebar-text)] hover:bg-white/10',
-                    )}
-                  >
-                    {active ? (
-                      <span
-                        aria-hidden="true"
-                        className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r bg-[#2DD4BF]"
-                      />
-                    ) : null}
-                    <Icon className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-                    {!collapsed ? <span className="truncate">{item.label}</span> : null}
-                  </Link>
-                );
-              })}
+              <ul className="space-y-0.5 px-2">
+                {group.items.map((item) => {
+                  const active = isActive(item.href);
+                  const Icon = item.icon;
+                  return (
+                    <li key={item.href}>
+                      <Link
+                        href={item.href}
+                        aria-current={active ? 'page' : undefined}
+                        title={collapsed ? item.label : undefined}
+                        className={cn(
+                          'flex items-center gap-2.5 rounded-[6px] px-2.5 h-9 text-[13px] transition-colors',
+                          active
+                            ? 'bg-[var(--color-sidebar-active)] text-white'
+                            : 'text-[var(--color-sidebar-text)] hover:bg-white/5 hover:text-white',
+                          collapsed && 'justify-center px-0',
+                        )}
+                      >
+                        <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                        {!collapsed ? <span className="truncate">{item.label}</span> : null}
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
             </div>
           ))}
         </nav>
@@ -185,44 +187,49 @@ export function AppShell({ title, breadcrumbs = [], children }: AppShellProps) {
         <div className="p-2 border-t border-white/10">
           <button
             type="button"
-            onClick={() => setCollapsed((c) => !c)}
-            aria-expanded={!collapsed}
+            onClick={() => setCollapsed((p) => !p)}
             aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-            className="w-full flex items-center justify-center gap-2 min-h-[36px] rounded-[6px] text-[12px] text-[var(--color-sidebar-muted)] hover:bg-white/10 hover:text-white"
+            className="w-full h-9 flex items-center justify-center gap-2 rounded-[6px] text-[var(--color-sidebar-muted)] hover:bg-white/5 hover:text-white"
           >
             {collapsed ? (
               <PanelLeftOpen className="h-4 w-4" aria-hidden="true" />
             ) : (
               <>
                 <PanelLeftClose className="h-4 w-4" aria-hidden="true" />
-                <span>Collapse sidebar</span>
+                <span className="text-[12px]">Collapse</span>
               </>
             )}
           </button>
         </div>
       </aside>
 
-      {/* Mobile Drawer Sheet */}
+      {/* Mobile Sidebar */}
       {mobileOpen ? (
-        <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Navigation menu">
+        <div className="lg:hidden fixed inset-0 z-50 flex">
           <div
-            className="absolute inset-0 bg-black/40"
+            className="fixed inset-0 bg-black/40"
+            aria-hidden="true"
             onClick={() => {
               setMobileOpen(false);
               menuButtonRef.current?.focus();
             }}
           />
-          <aside className="relative z-10 flex h-full w-72 max-w-[85vw] flex-col bg-[var(--color-sidebar-bg)] text-[var(--color-sidebar-text)]">
+          <aside
+            aria-label="Primary navigation"
+            className="relative z-10 flex w-72 max-w-[85vw] flex-col bg-[var(--color-sidebar-bg)] text-[var(--color-sidebar-text)]"
+          >
             <div className="h-[52px] px-4 flex items-center justify-between border-b border-white/10">
-              <span className="font-semibold text-[15px] text-white">ApnaExim</span>
+              <Link href="/dashboard" className="flex items-center min-w-0" onClick={() => setMobileOpen(false)}>
+                <LogoMark variant="full" tone="on-dark" className="h-8 w-auto max-w-[160px] object-contain" />
+              </Link>
               <button
                 type="button"
-                aria-label="Close navigation menu"
+                aria-label="Close menu"
                 onClick={() => {
                   setMobileOpen(false);
                   menuButtonRef.current?.focus();
                 }}
-                className="inline-flex h-11 w-11 items-center justify-center rounded-[6px] text-white hover:bg-white/10"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-[6px] text-white/80 hover:bg-white/5"
               >
                 <X className="h-5 w-5" aria-hidden="true" />
               </button>
@@ -230,30 +237,33 @@ export function AppShell({ title, breadcrumbs = [], children }: AppShellProps) {
             <nav className="flex-1 overflow-y-auto py-3 space-y-5">
               {NAV_GROUPS.map((group) => (
                 <div key={group.label} className="space-y-1">
-                  <div className="px-4 pb-1 text-[11px] font-medium uppercase tracking-[0.04em] text-[var(--color-sidebar-muted)]">
+                  <div className="px-4 pb-1 text-[11px] font-medium tracking-wide uppercase text-[var(--color-sidebar-muted)]">
                     {group.label}
                   </div>
-                  {group.items.map((item) => {
-                    const Icon = item.icon;
-                    const active = isActive(item.href);
-                    return (
-                      <Link
-                        key={item.href}
-                        href={item.href}
-                        onClick={() => setMobileOpen(false)}
-                        aria-current={active ? 'page' : undefined}
-                        className={cn(
-                          'flex items-center gap-3 mx-2 px-3 min-h-[44px] rounded-[6px] text-[14px]',
-                          active
-                            ? 'bg-[var(--color-sidebar-active)] text-white font-medium'
-                            : 'text-[var(--color-sidebar-text)] hover:bg-white/10',
-                        )}
-                      >
-                        <Icon className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-                        <span>{item.label}</span>
-                      </Link>
-                    );
-                  })}
+                  <ul className="space-y-0.5 px-2">
+                    {group.items.map((item) => {
+                      const active = isActive(item.href);
+                      const Icon = item.icon;
+                      return (
+                        <li key={item.href}>
+                          <Link
+                            href={item.href}
+                            aria-current={active ? 'page' : undefined}
+                            onClick={() => setMobileOpen(false)}
+                            className={cn(
+                              'flex items-center gap-2.5 rounded-[6px] px-2.5 h-10 text-[13px]',
+                              active
+                                ? 'bg-[var(--color-sidebar-active)] text-white'
+                                : 'text-[var(--color-sidebar-text)] hover:bg-white/5 hover:text-white',
+                            )}
+                          >
+                            <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                            <span>{item.label}</span>
+                          </Link>
+                        </li>
+                      );
+                    })}
+                  </ul>
                 </div>
               ))}
             </nav>
@@ -261,79 +271,74 @@ export function AppShell({ title, breadcrumbs = [], children }: AppShellProps) {
         </div>
       ) : null}
 
-      {/* Main Column */}
-      <div className="flex-1 flex flex-col min-w-0">
-        <header className="sticky top-0 z-30 h-[52px] shrink-0 bg-[var(--color-surface)] border-b border-[var(--color-border)] px-3 md:px-5 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2 min-w-0">
-            <button
-              ref={menuButtonRef}
-              type="button"
-              onClick={() => setMobileOpen(true)}
-              aria-expanded={mobileOpen}
-              className="lg:hidden inline-flex items-center gap-1.5 min-h-[44px] px-2.5 rounded-[6px] border border-[var(--color-border)] text-[13px] font-medium text-[var(--color-text)]"
-            >
-              <Menu className="h-4 w-4" aria-hidden="true" />
-              <span>Menu</span>
-            </button>
+      {/* Main column */}
+      <div className="flex-1 min-w-0 flex flex-col">
+        <header className="sticky top-0 z-20 h-[52px] bg-[var(--color-surface)] border-b border-[var(--color-border)] flex items-center gap-3 px-4 md:px-6">
+          <button
+            ref={menuButtonRef}
+            type="button"
+            aria-label="Open menu"
+            aria-expanded={mobileOpen}
+            onClick={() => setMobileOpen(true)}
+            className="lg:hidden inline-flex h-11 w-11 -ml-2 items-center justify-center rounded-[6px] text-[var(--color-text)] hover:bg-[var(--color-surface-subtle)]"
+          >
+            <Menu className="h-5 w-5" aria-hidden="true" />
+          </button>
 
-            <nav aria-label="Breadcrumb" className="hidden sm:flex items-center gap-1.5 text-[13px] min-w-0 truncate">
-              {props.user_tenants && props.user_tenants.length > 1 ? (
-                <select
-                  aria-label="Active organization"
-                  value={props.tenant?.id ?? ''}
-                  onChange={(e) => {
-                    if (e.target.value) {
-                      router.post('/workspace/switch-tenant', { tenant_id: e.target.value });
-                    }
-                  }}
-                  className="max-w-[180px] rounded-[4px] border border-[var(--color-border-control)] bg-[var(--color-surface)] px-2 py-1 text-[12px] font-medium text-[var(--color-text)]"
-                >
-                  {props.user_tenants.map((t) => (
-                    <option key={t.tenant_id} value={t.tenant_id}>
-                      {t.trade_name || t.legal_name || t.slug}
-                    </option>
+          <div className="min-w-0 flex-1">
+            {breadcrumbs.length > 0 ? (
+              <nav aria-label="Breadcrumb" className="text-[12px] text-[var(--color-text-muted)]">
+                <ol className="flex items-center gap-1.5 min-w-0">
+                  {breadcrumbs.map((crumb, idx) => (
+                    <li key={`${crumb.label}-${idx}`} className="flex items-center gap-1.5 min-w-0">
+                      {idx > 0 ? <span aria-hidden="true">/</span> : null}
+                      {crumb.href ? (
+                        <Link href={crumb.href} className="hover:text-[var(--color-text)] truncate">
+                          {crumb.label}
+                        </Link>
+                      ) : (
+                        <span className="text-[var(--color-text)] truncate" aria-current="page">
+                          {crumb.label}
+                        </span>
+                      )}
+                    </li>
                   ))}
-                </select>
-              ) : (
-                <span className="text-[var(--color-text-muted)] truncate">
-                  {props.tenant?.name ?? 'Workspace'}
-                </span>
-              )}
-              {breadcrumbs.map((crumb) => (
-                <span key={crumb.label} className="flex items-center gap-1.5 truncate">
-                  <span className="text-[var(--color-text-muted)]" aria-hidden="true">
-                    /
-                  </span>
-                  {crumb.href ? (
-                    <Link href={crumb.href} className="text-[var(--color-text-muted)] hover:text-[var(--color-text)]">
-                      {crumb.label}
-                    </Link>
-                  ) : (
-                    <span className="text-[var(--color-text)] font-medium truncate">{crumb.label}</span>
-                  )}
-                </span>
-              ))}
-            </nav>
+                </ol>
+              </nav>
+            ) : (
+              <span className="text-[13px] font-medium text-[var(--color-text)] truncate">{title}</span>
+            )}
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 md:gap-2 shrink-0">
             <button
               type="button"
+              aria-label="Open global search (Ctrl+K)"
               onClick={() => setSearchOpen(true)}
-              className="inline-flex items-center gap-2 min-h-[44px] md:min-h-[34px] px-2.5 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] text-[13px] text-[var(--color-text-muted-canvas)] hover:text-[var(--color-text)]"
+              className="hidden md:inline-flex h-9 items-center gap-2 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)] px-3 text-[13px] text-[var(--color-text-muted)] hover:bg-[var(--color-surface-subtle)]"
             >
-              <Search className="h-3.5 w-3.5" aria-hidden="true" />
-              <span className="hidden md:inline">Search</span>
-              <span className="sr-only md:hidden">Search workspace</span>
-              <kbd className="hidden lg:inline rounded border border-[var(--color-border)] bg-[var(--color-surface)] px-1.5 py-0.5 text-[11px] text-[var(--color-text-muted)]">
-                Ctrl+K
-              </kbd>
+              <Search className="h-4 w-4" aria-hidden="true" />
+              <span>Search</span>
+              <kbd className="ml-2 text-[11px] text-[var(--color-text-muted)]">Ctrl K</kbd>
+            </button>
+            <button
+              type="button"
+              aria-label="Open global search"
+              onClick={() => setSearchOpen(true)}
+              className="md:hidden inline-flex h-11 w-11 items-center justify-center rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-muted)]"
+            >
+              <Search className="h-4 w-4" aria-hidden="true" />
             </button>
 
-            <div className="hidden sm:flex items-center gap-1.5 px-2.5 min-h-[34px] rounded-[6px] border border-[var(--color-border)] text-[12px] text-[var(--color-text-muted)]">
-              <Bell className="h-3.5 w-3.5" aria-hidden="true" />
-              <span className="tabular-nums">{props.notifications.unread_count}</span>
-            </div>
+            <button
+              type="button"
+              aria-label="Notifications (coming soon)"
+              title="Notifications (coming soon)"
+              disabled
+              className="inline-flex h-11 w-11 md:h-9 md:w-9 items-center justify-center rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-muted)] opacity-60"
+            >
+              <Bell className="h-4 w-4" aria-hidden="true" />
+            </button>
 
             <ThemeToggle />
 
@@ -458,3 +463,4 @@ export function AppShell({ title, breadcrumbs = [], children }: AppShellProps) {
     </div>
   );
 }
+
