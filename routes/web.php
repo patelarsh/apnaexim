@@ -8,6 +8,7 @@ use App\Modules\AccessControl\Controllers\TeamController;
 use App\Modules\Billing\Controllers\SubscriptionBillingController;
 use App\Modules\Catalog\Controllers\ProductController;
 use App\Modules\Commercial\Controllers\CommercialController;
+use App\Modules\Compliance\Controllers\ComplianceController;
 use App\Modules\Costing\Controllers\CostingController;
 use App\Modules\Crm\Controllers\PartnerController;
 use App\Modules\Documents\Controllers\DocumentController;
@@ -172,6 +173,14 @@ Route::middleware(['auth'])->group(function (): void {
         Route::get('/profitability', [ProfitabilityController::class, 'index'])->name('profitability');
         Route::post('/profitability/realizations', [ProfitabilityController::class, 'storeRealization'])->name('realizations.store');
         Route::post('/profitability/expenses', [ProfitabilityController::class, 'storeExpense'])->name('expenses.store');
+    });
+
+    Route::prefix('compliance')->name('compliance.')->group(function (): void {
+        Route::get('/', [ComplianceController::class, 'index'])->name('index');
+        Route::post('/registrations', [ComplianceController::class, 'storeRegistration'])->name('registrations.store');
+        Route::post('/rules', [ComplianceController::class, 'storeRule'])->name('rules.store');
+        Route::post('/gst', [ComplianceController::class, 'storeGst'])->name('gst.store');
+        Route::post('/incentives', [ComplianceController::class, 'storeIncentive'])->name('incentives.store');
     });
 
     Route::prefix('operations')->name('operations.')->group(function (): void {
