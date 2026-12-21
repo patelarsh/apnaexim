@@ -23,6 +23,7 @@ import {
   ShoppingCart,
   UserCheck,
   Users,
+  Warehouse,
   X,
 } from 'lucide-react';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
@@ -53,6 +54,7 @@ const NAV_GROUPS: NavGroup[] = [
       { label: 'Export Costing', href: '/costing', icon: Calculator },
       { label: 'Commercial Sales', href: '/commercial', icon: FileSpreadsheet },
       { label: 'Procurement & Imports', href: '/procurement', icon: ShoppingCart },
+      { label: 'Inventory & Batches', href: '/inventory', icon: Warehouse },
       { label: 'Shipments & Docs', href: '/shipments', icon: Ship },
       { label: 'Document Vault', href: '/documents', icon: FileText },
       { label: 'Container Calc', href: '/calculators/container', icon: Box },

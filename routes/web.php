@@ -13,6 +13,7 @@ use App\Modules\Crm\Controllers\PartnerController;
 use App\Modules\Documents\Controllers\DocumentController;
 use App\Modules\Identity\Controllers\AuthController;
 use App\Modules\Identity\Controllers\SecurityController;
+use App\Modules\Inventory\Controllers\InventoryController;
 use App\Modules\MasterData\Controllers\MasterDataController;
 use App\Modules\Platform\Controllers\SupportAccessController;
 use App\Modules\Procurement\Controllers\ProcurementController;
@@ -138,6 +139,13 @@ Route::middleware(['auth'])->group(function (): void {
         Route::post('/import-orders', [ProcurementController::class, 'storeImportOrder'])->name('imports.store');
         Route::post('/import-orders/{id}/duties', [ProcurementController::class, 'storeImportDuty'])->name('imports.duties.store');
         Route::post('/landed-cost', [ProcurementController::class, 'storeLandedCost'])->name('landed-cost.store');
+    });
+
+    Route::prefix('inventory')->name('inventory.')->group(function (): void {
+        Route::get('/', [InventoryController::class, 'index'])->name('index');
+        Route::post('/warehouses', [InventoryController::class, 'storeWarehouse'])->name('warehouses.store');
+        Route::post('/batches', [InventoryController::class, 'receiveBatch'])->name('batches.store');
+        Route::post('/batches/{id}/transfer', [InventoryController::class, 'transferBatch'])->name('batches.transfer');
     });
 
     Route::prefix('documents')->name('documents.')->group(function (): void {
