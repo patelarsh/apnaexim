@@ -1,6 +1,6 @@
 import { Head, Link } from '@inertiajs/react';
+import { FileText, Plus, Ship, CreditCard, Users, Package } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
-import { EmptyState } from '@/components/ui/States';
 import { AppShell } from '@/layouts/AppShell';
 import { formatTimestamp } from '@/lib/utils';
 
@@ -11,83 +11,167 @@ interface AuditRow {
   occurred_at: string;
 }
 
+interface RecentInvoice {
+  id: string;
+  invoice_number: string;
+  currency_code: string;
+  total_amount: string;
+  status: string;
+}
+
 export default function DashboardIndex({
   stats,
   recent_audit,
+  recent_invoices = [],
 }: {
   stats: {
     branches: number;
     members: number;
     audit_events: number;
     pending_approvals: number;
+    open_orders?: number;
+    active_shipments?: number;
+    pending_payments?: number;
+    upcoming_deadlines?: number;
   };
   recent_audit: AuditRow[];
+  recent_invoices?: RecentInvoice[];
 }) {
-  const rows = [
-    { label: 'Active branches', value: stats.branches },
-    { label: 'Active members', value: stats.members },
-    { label: 'Pending approvals', value: stats.pending_approvals },
-    { label: 'Recorded audit events', value: stats.audit_events },
+  const quickActions = [
+    { label: 'Create Invoice', href: '/documents/create?type=commercial_invoice', icon: FileText, primary: true },
+    { label: 'Create Quotation', href: '/documents/create?type=quotation', icon: Plus, primary: false },
+    { label: 'Create Packing List', href: '/documents/create?type=packing_list', icon: Package, primary: false },
+    { label: 'Create Shipment', href: '/shipments', icon: Ship, primary: false },
+    { label: 'Record Payment', href: '/finance', icon: CreditCard, primary: false },
+    { label: 'Add Customer', href: '/partners', icon: Users, primary: false },
+  ];
+
+  const kpis = [
+    { label: 'Open export orders', value: stats.open_orders ?? 0, href: '/commercial' },
+    { label: 'Active shipments', value: stats.active_shipments ?? 0, href: '/shipments' },
+    { label: 'Pending payments', value: stats.pending_payments ?? 0, href: '/finance' },
+    { label: 'Upcoming deadlines', value: stats.upcoming_deadlines ?? 0, href: '/compliance' },
   ];
 
   return (
-    <AppShell title="Workspace overview" breadcrumbs={[{ label: 'Dashboard' }]}>
-      <Head title="Dashboard" />
+    <AppShell title="Home" breadcrumbs={[{ label: 'Home' }]}>
+      <Head title="Home — ApnaExim" />
 
-      <section aria-label="Workspace summary" className="grid grid-cols-2 lg:grid-cols-4 border border-[var(--color-border)] bg-[var(--color-surface)] rounded-[8px] divide-y lg:divide-y-0 lg:divide-x divide-[var(--color-border)]">
-        {rows.map((item) => (
-          <div key={item.label} className="p-4 space-y-1">
+      {/* Quick Action Bar */}
+      <section aria-label="Quick actions" className="border border-[var(--color-border)] bg-[var(--color-surface)] rounded-[8px] p-4 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-[14px] font-semibold">Quick Actions</h2>
+          <span className="text-[12px] text-[var(--color-text-muted)]">Start any task directly in one click</span>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {quickActions.map((act) => {
+            const Icon = act.icon;
+            return (
+              <Link key={act.label} href={act.href}>
+                <Button size="sm" variant={act.primary ? 'primary' : 'secondary'}>
+                  <Icon className="h-3.5 w-3.5 mr-1.5" aria-hidden="true" />
+                  {act.label}
+                </Button>
+              </Link>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* Live Business Summary */}
+      <section aria-label="Business summary" className="grid grid-cols-2 lg:grid-cols-4 border border-[var(--color-border)] bg-[var(--color-surface)] rounded-[8px] divide-y lg:divide-y-0 lg:divide-x divide-[var(--color-border)]">
+        {kpis.map((item) => (
+          <Link key={item.label} href={item.href} className="p-4 space-y-1 hover:bg-[var(--color-surface-subtle)] transition-colors">
             <p className="text-[12px] text-[var(--color-text-muted)]">{item.label}</p>
             <p className="text-[22px] leading-[28px] font-semibold tabular-nums text-[var(--color-text)]">
               {item.value}
             </p>
-          </div>
+          </Link>
         ))}
       </section>
 
-      <section className="space-y-3">
-        <div className="flex items-center justify-between">
-          <h2 className="text-[15px] font-semibold">Recent audit activity</h2>
-          <Link href="/settings/audit-logs" className="text-[13px] text-[var(--color-accent)] hover:underline">
-            View all logs
-          </Link>
-        </div>
-
-        {recent_audit.length === 0 ? (
-          <EmptyState
-            title="No workspace activity recorded yet"
-            description="Complete organization onboarding to record your first configuration and branch entries."
-            action={
-              <Link href="/onboarding">
-                <Button size="sm">Open onboarding</Button>
-              </Link>
-            }
-          />
-        ) : (
-          <div className="overflow-x-auto border border-[var(--color-border)] bg-[var(--color-surface)] rounded-[8px]">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <section className="border border-[var(--color-border)] bg-[var(--color-surface)] rounded-[8px] overflow-hidden">
+          <div className="px-4 py-3 border-b border-[var(--color-border)] flex items-center justify-between">
+            <h2 className="text-[14px] font-semibold">Recent invoices</h2>
+            <Link href="/documents/create?type=commercial_invoice" className="text-[12px] text-[var(--color-accent)] hover:underline">
+              + New invoice
+            </Link>
+          </div>
+          <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-[13px]">
-              <thead className="border-b border-[var(--color-border)] bg-[var(--color-bg)]">
+            <thead className="border-b border-[var(--color-border)] bg-[var(--color-bg)]">
+              <tr>
+                <th className="py-2 px-3 font-medium">Number</th>
+                <th className="py-2 px-3 font-medium">Amount</th>
+                <th className="py-2 px-3 font-medium">Status</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[var(--color-border)]">
+              {recent_invoices.length === 0 ? (
                 <tr>
-                  <th className="py-2.5 px-4 font-medium text-[var(--color-text-muted-canvas)]">Action</th>
-                  <th className="py-2.5 px-4 font-medium text-[var(--color-text-muted-canvas)]">Resource</th>
-                  <th className="py-2.5 px-4 font-medium text-[var(--color-text-muted-canvas)]">Recorded at</th>
+                  <td colSpan={3} className="py-6 px-3 text-center text-[var(--color-text-muted)]">
+                    No invoices yet.{' '}
+                    <Link href="/documents/create?type=commercial_invoice" className="text-[var(--color-accent)] hover:underline">
+                      Create your first invoice
+                    </Link>
+                  </td>
                 </tr>
-              </thead>
-              <tbody className="divide-y divide-[var(--color-border)]">
-                {recent_audit.map((entry) => (
-                  <tr key={entry.id} className="hover:bg-[var(--color-surface-subtle)]">
-                    <td className="py-2.5 px-4 font-medium">{entry.action}</td>
-                    <td className="py-2.5 px-4 text-[var(--color-text-muted)]">{entry.resource_type}</td>
-                    <td className="py-2.5 px-4 tabular-nums text-[var(--color-text-muted)]">
-                      {formatTimestamp(entry.occurred_at)}
+              ) : (
+                recent_invoices.map((inv) => (
+                  <tr key={inv.id} className="hover:bg-[var(--color-surface-subtle)]">
+                    <td className="py-2 px-3 font-mono">
+                      <Link href={`/commercial/commercial_invoices/${inv.id}`} className="text-[var(--color-accent)] hover:underline">
+                        {inv.invoice_number}
+                      </Link>
                     </td>
+                    <td className="py-2 px-3 tabular-nums">{inv.currency_code} {inv.total_amount}</td>
+                    <td className="py-2 px-3 capitalize">{inv.status}</td>
                   </tr>
-                ))}
-              </tbody>
+                ))
+              )}
+            </tbody>
             </table>
           </div>
-        )}
-      </section>
+        </section>
+
+        <section className="border border-[var(--color-border)] bg-[var(--color-surface)] rounded-[8px] overflow-hidden">
+          <div className="px-4 py-3 border-b border-[var(--color-border)] flex items-center justify-between">
+            <h2 className="text-[14px] font-semibold">Recent activity</h2>
+            <Link href="/settings/audit-logs" className="text-[12px] text-[var(--color-accent)] hover:underline">
+              View all logs
+            </Link>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse text-[13px]">
+            <thead className="border-b border-[var(--color-border)] bg-[var(--color-bg)]">
+              <tr>
+                <th className="py-2 px-3 font-medium">Action</th>
+                <th className="py-2 px-3 font-medium">Resource</th>
+                <th className="py-2 px-3 font-medium">When</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[var(--color-border)]">
+              {recent_audit.length === 0 ? (
+                <tr>
+                  <td colSpan={3} className="py-6 px-3 text-center text-[var(--color-text-muted)]">
+                    No activity recorded yet.
+                  </td>
+                </tr>
+              ) : (
+                recent_audit.slice(0, 6).map((row) => (
+                  <tr key={row.id}>
+                    <td className="py-2 px-3 font-mono text-[12px]">{row.action}</td>
+                    <td className="py-2 px-3 text-[var(--color-text-muted)]">{row.resource_type}</td>
+                    <td className="py-2 px-3 text-[12px] text-[var(--color-text-muted)] tabular-nums">{formatTimestamp(row.occurred_at)}</td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
     </AppShell>
   );
 }

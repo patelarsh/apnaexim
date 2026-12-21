@@ -6,6 +6,7 @@ namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 
 /**
@@ -44,7 +45,7 @@ final class OrigintraPilotSeeder extends Seeder
             'id' => $ownerId,
             'name' => 'Origintra Pilot Owner',
             'email' => 'pilot-owner@origintra.example.test',
-            'password' => bcrypt('PilotDemo!2026'),
+            'password' => Hash::make('PilotDemo!2026'),
             'email_verified_at' => now('UTC'),
             'created_at' => now('UTC'),
             'updated_at' => now('UTC'),

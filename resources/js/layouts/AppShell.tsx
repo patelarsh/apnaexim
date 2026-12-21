@@ -5,25 +5,25 @@ import {
   Box,
   Building2,
   Calculator,
+  ChevronDown,
   CreditCard,
   Database,
-  FileSpreadsheet,
   FileText,
-  FlaskConical,
   GitBranch,
   History,
   KeyRound,
-  Landmark,
   LayoutDashboard,
   LogOut,
   Menu,
   Package,
   PanelLeftClose,
   PanelLeftOpen,
+  Plus,
   Search,
   ShieldCheck,
   Ship,
   ShoppingCart,
+  SlidersHorizontal,
   UserCheck,
   Users,
   Warehouse,
@@ -35,69 +35,84 @@ import { ThemeToggle } from '@/components/ui/ThemeToggle';
 import { cn } from '@/lib/utils';
 import type { SharedProps } from '@/types';
 
+type WorkspaceMode = 'essential' | 'business' | 'enterprise';
+
 interface NavItem {
   label: string;
   href: string;
   icon: typeof LayoutDashboard;
+  minMode?: WorkspaceMode;
 }
 
-interface NavGroup {
-  label: string;
-  items: NavItem[];
+interface SearchHit {
+  type: 'feature' | 'record';
+  category: string;
+  title: string;
+  subtitle: string;
+  href: string;
 }
 
-// Phase 1 navigation lists only real, routed destinations (no ghost links).
-const NAV_GROUPS: NavGroup[] = [
-  {
-    label: 'Workspace',
-    items: [
-      { label: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
-      { label: 'Partners (CRM)', href: '/partners', icon: Users },
-      { label: 'Products', href: '/products', icon: Package },
-      { label: 'Export Costing', href: '/costing', icon: Calculator },
-      { label: 'Commercial Sales', href: '/commercial', icon: FileSpreadsheet },
-      { label: 'Procurement & Imports', href: '/procurement', icon: ShoppingCart },
-      { label: 'Inventory & Batches', href: '/inventory', icon: Warehouse },
-      { label: 'Quality & Processing', href: '/quality', icon: FlaskConical },
-      { label: 'Shipments & Docs', href: '/shipments', icon: Ship },
-      { label: 'Operational Finance', href: '/finance', icon: Landmark },
-      { label: 'Banking, FX & LC', href: '/finance/banking', icon: CreditCard },
-      { label: 'Profitability & e-BRC', href: '/finance/profitability', icon: Calculator },
-      { label: 'EXIM Compliance', href: '/compliance', icon: ShieldCheck },
-      { label: 'Reporting Center', href: '/reports/center', icon: BarChart3 },
-      { label: 'Operations & Reports', href: '/operations/reports', icon: BarChart3 },
-      { label: 'Document Vault', href: '/documents', icon: FileText },
-      { label: 'Container Calc', href: '/calculators/container', icon: Box },
-      { label: 'Master Data', href: '/masters', icon: Database },
-      { label: 'Onboarding', href: '/onboarding', icon: Building2 },
-    ],
-  },
-  {
-    label: 'Portals & Integrations',
-    items: [
-      { label: 'Partner Portals', href: '/portals', icon: Users },
-      { label: 'Communications', href: '/communications', icon: FileText },
-      { label: 'Integrations & API', href: '/integrations', icon: Database },
-      { label: 'Automation & Tasks', href: '/automation', icon: FileText },
-      { label: 'AI & OCR (Optional)', href: '/ai', icon: ShieldCheck },
-      { label: 'Support Tickets', href: '/support', icon: UserCheck },
-      { label: 'Help Center', href: '/help', icon: FileText },
-    ],
-  },
-  {
-    label: 'Administration',
-    items: [
-      { label: 'Organization', href: '/settings/organization', icon: Building2 },
-      { label: 'Branches', href: '/settings/branches', icon: GitBranch },
-      { label: 'Users', href: '/settings/users', icon: Users },
-      { label: 'Roles & Permissions', href: '/settings/roles', icon: ShieldCheck },
-      { label: 'Subscription & Billing', href: '/settings/billing', icon: CreditCard },
-      { label: 'Security & MFA', href: '/settings/security', icon: KeyRound },
-      { label: 'Support Access', href: '/settings/support-access', icon: UserCheck },
-      { label: 'Audit Logs', href: '/settings/audit-logs', icon: History },
-    ],
-  },
+const PRIMARY_NAV: NavItem[] = [
+  { label: 'Home', href: '/dashboard', icon: LayoutDashboard },
+  { label: 'Sales', href: '/commercial', icon: FileText },
+  { label: 'Documents', href: '/documents', icon: FileText },
+  { label: 'Shipments', href: '/shipments', icon: Ship },
+  { label: 'Purchases', href: '/procurement', icon: ShoppingCart, minMode: 'business' },
+  { label: 'Inventory', href: '/inventory', icon: Warehouse, minMode: 'business' },
+  { label: 'Payments', href: '/finance', icon: CreditCard },
+  { label: 'Reports', href: '/reports/center', icon: BarChart3 },
+  { label: 'Contacts', href: '/partners', icon: Users },
 ];
+
+const MORE_TOOLS_NAV: NavItem[] = [
+  { label: 'Products & SKUs', href: '/products', icon: Package },
+  { label: 'Export Costing', href: '/costing', icon: Calculator },
+  { label: 'Container Calculator', href: '/calculators/container', icon: Box },
+  { label: 'Banking, FX & LC', href: '/finance/banking', icon: CreditCard },
+  { label: 'Profitability & e-BRC', href: '/finance/profitability', icon: BarChart3 },
+  { label: 'Quality & COA', href: '/quality', icon: ShieldCheck },
+  { label: 'Indian EXIM Compliance', href: '/compliance', icon: ShieldCheck },
+  { label: 'Partner Portals', href: '/portals', icon: Users },
+  { label: 'Communications', href: '/communications', icon: Bell },
+  { label: 'Integrations & API', href: '/integrations', icon: Database },
+  { label: 'Automation & Tasks', href: '/automation', icon: SlidersHorizontal },
+  { label: 'AI & OCR (Optional)', href: '/ai', icon: ShieldCheck },
+  { label: 'Master Data', href: '/masters', icon: Database },
+];
+
+const SETTINGS_NAV: NavItem[] = [
+  { label: 'Organization', href: '/settings/organization', icon: Building2 },
+  { label: 'Branches', href: '/settings/branches', icon: GitBranch },
+  { label: 'Users', href: '/settings/users', icon: Users },
+  { label: 'Roles & Permissions', href: '/settings/roles', icon: ShieldCheck },
+  { label: 'Subscription & Billing', href: '/settings/billing', icon: CreditCard },
+  { label: 'Security & MFA', href: '/settings/security', icon: KeyRound },
+  { label: 'Support Access', href: '/settings/support-access', icon: UserCheck },
+  { label: 'Audit Logs', href: '/settings/audit-logs', icon: History },
+];
+
+const HELP_NAV: NavItem[] = [
+  { label: 'Support Tickets', href: '/support', icon: UserCheck },
+  { label: 'Help Center', href: '/help', icon: FileText },
+];
+
+const QUICK_CREATE_ITEMS = [
+  { label: 'Commercial Invoice', href: '/documents/create?type=commercial_invoice' },
+  { label: 'Quotation', href: '/documents/create?type=quotation' },
+  { label: 'Proforma Invoice', href: '/documents/create?type=proforma_invoice' },
+  { label: 'Packing List', href: '/documents/create?type=packing_list' },
+  { label: 'Customer / Supplier', href: '/partners' },
+  { label: 'Product / SKU', href: '/products' },
+  { label: 'Export Shipment', href: '/shipments' },
+  { label: 'Purchase Order', href: '/procurement' },
+  { label: 'Payment / Receipt', href: '/finance' },
+];
+
+const MODE_RANK: Record<WorkspaceMode, number> = {
+  essential: 1,
+  business: 2,
+  enterprise: 3,
+};
 
 interface AppShellProps {
   title: string;
@@ -109,9 +124,21 @@ export function AppShell({ title, breadcrumbs = [], children }: AppShellProps) {
   const { url, props } = usePage<SharedProps>();
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [quickCreateOpen, setQuickCreateOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const [searchResults, setSearchResults] = useState<{ features: SearchHit[]; records: SearchHit[] }>({
+    features: [],
+    records: [],
+  });
+  const [searching, setSearching] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
+
+  const currentMode: WorkspaceMode = props.auth.user?.workspace_mode ?? 'essential';
+  const modeRank = MODE_RANK[currentMode] ?? 1;
+  const visiblePrimary = PRIMARY_NAV.filter((item) => !item.minMode || modeRank >= MODE_RANK[item.minMode]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -119,6 +146,7 @@ export function AppShell({ title, breadcrumbs = [], children }: AppShellProps) {
         e.preventDefault();
         setSearchOpen((prev) => !prev);
       } else if (e.key === 'Escape') {
+        setQuickCreateOpen(false);
         if (searchOpen) setSearchOpen(false);
         if (mobileOpen) {
           setMobileOpen(false);
@@ -130,89 +158,189 @@ export function AppShell({ title, breadcrumbs = [], children }: AppShellProps) {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [searchOpen, mobileOpen]);
 
-  const allItems = NAV_GROUPS.flatMap((g) => g.items);
-  const filteredItems = searchQuery.trim()
-    ? allItems.filter((item) => item.label.toLowerCase().includes(searchQuery.trim().toLowerCase()))
-    : allItems;
+  useEffect(() => {
+    if (!searchOpen) return;
+    const handle = window.setTimeout(async () => {
+      setSearching(true);
+      try {
+        const res = await fetch(`/api/search?q=${encodeURIComponent(searchQuery)}`, {
+          headers: { Accept: 'application/json' },
+        });
+        if (res.ok) {
+          const data = (await res.json()) as { features: SearchHit[]; records: SearchHit[] };
+          setSearchResults({ features: data.features ?? [], records: data.records ?? [] });
+        }
+      } finally {
+        setSearching(false);
+      }
+    }, 180);
+    return () => window.clearTimeout(handle);
+  }, [searchQuery, searchOpen]);
 
   const isActive = (href: string) => url === href || url.startsWith(`${href}/`);
 
-  const handleLogout = () => {
-    router.post('/logout');
+  const handleModeChange = (mode: WorkspaceMode) => {
+    router.post('/workspace/mode', { workspace_mode: mode }, { preserveScroll: true });
   };
 
   return (
-    <div className="min-h-dvh bg-[var(--color-bg)] text-[var(--color-text)] flex">
-      <a href="#main-content" className="skip-link">
-        Skip to main content
+    <div className="min-h-screen flex bg-[var(--color-bg)] text-[var(--color-text)]">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:px-3 focus:py-2 focus:rounded-[6px] focus:bg-[var(--color-accent)] focus:text-white focus:text-[13px] focus:font-medium"
+      >
+        Skip to content
       </a>
 
-      {/* Desktop Left Sidebar */}
+      {/* Desktop Sidebar */}
       <aside
         aria-label="Primary navigation"
         className={cn(
-          'hidden lg:flex flex-col shrink-0 bg-[var(--color-sidebar-bg)] text-[var(--color-sidebar-text)] border-r border-black/10 transition-[width] duration-150',
+          'hidden lg:flex flex-col shrink-0 bg-[var(--color-sidebar-bg)] text-[var(--color-sidebar-text)] border-r border-[var(--color-border)] transition-[width] duration-150',
           collapsed ? 'w-16' : 'w-60',
         )}
       >
-        <div className="h-[52px] px-4 flex items-center justify-between border-b border-white/10">
-          {!collapsed ? (
-            <Link href="/dashboard" className="flex items-center min-w-0" aria-label="ApnaExim dashboard">
-              <LogoMark
-                variant="full"
-                tone="on-dark"
-                className="h-8 w-auto max-w-[160px] object-contain"
-              />
-            </Link>
-          ) : (
-            <Link
-              href="/dashboard"
-              aria-label="ApnaExim dashboard"
-              className="mx-auto flex items-center justify-center"
-            >
-              <LogoMark variant="icon" tone="on-dark" className="h-9 w-9 object-contain" alt="ApnaExim" />
-            </Link>
-          )}
+        <div className="h-[52px] px-3 flex items-center justify-between border-b border-white/10">
+          <Link href="/dashboard" className={cn('flex items-center min-w-0', collapsed && 'justify-center w-full')}>
+            {collapsed ? (
+              <LogoMark variant="icon" tone="on-dark" className="h-7 w-7 shrink-0 object-contain" />
+            ) : (
+              <LogoMark variant="full" tone="on-dark" className="h-8 w-auto max-w-[172px] object-contain" />
+            )}
+          </Link>
         </div>
 
-        <nav className="flex-1 overflow-y-auto py-3 space-y-5">
-          {NAV_GROUPS.map((group) => (
-            <div key={group.label} className="space-y-1">
-              {!collapsed ? (
-                <div className="px-4 pb-1 text-[11px] font-medium tracking-wide uppercase text-[var(--color-sidebar-muted)]">
-                  {group.label}
-                </div>
-              ) : null}
-              <ul className="space-y-0.5 px-2">
-                {group.items.map((item) => {
-                  const active = isActive(item.href);
+        <nav className="flex-1 overflow-y-auto py-3 space-y-4">
+          <ul className="space-y-0.5 px-2">
+            {visiblePrimary.map((item) => {
+              const active = isActive(item.href);
+              const Icon = item.icon;
+              return (
+                <li key={item.href}>
+                  <Link
+                    href={item.href}
+                    aria-current={active ? 'page' : undefined}
+                    title={collapsed ? item.label : undefined}
+                    className={cn(
+                      'flex items-center gap-2.5 rounded-[6px] px-2.5 h-9 text-[13px] font-medium transition-colors',
+                      active
+                        ? 'bg-[var(--color-sidebar-active)] text-white'
+                        : 'text-[var(--color-sidebar-text)] hover:bg-white/5 hover:text-white',
+                      collapsed && 'justify-center px-0',
+                    )}
+                  >
+                    <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    {!collapsed ? <span className="truncate">{item.label}</span> : null}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+
+          {!collapsed && (
+            <div className="px-2 space-y-1 border-t border-white/10 pt-3">
+              <button
+                type="button"
+                onClick={() => setMoreOpen((v) => !v)}
+                className="w-full flex items-center justify-between px-2.5 h-8 rounded-[6px] text-[12px] font-medium text-[var(--color-sidebar-muted)] hover:bg-white/5 hover:text-white"
+              >
+                <span>More Tools</span>
+                <ChevronDown className={cn('h-3.5 w-3.5 transition-transform', moreOpen && 'rotate-180')} />
+              </button>
+              {moreOpen && (
+                <ul className="space-y-0.5 pl-1">
+                  {MORE_TOOLS_NAV.map((item) => {
+                    const Icon = item.icon;
+                    return (
+                      <li key={item.href}>
+                        <Link
+                          href={item.href}
+                          className={cn(
+                            'flex items-center gap-2 rounded-[6px] px-2.5 h-8 text-[12px] transition-colors',
+                            isActive(item.href)
+                              ? 'bg-[var(--color-sidebar-active)] text-white'
+                              : 'text-[var(--color-sidebar-text)] hover:bg-white/5 hover:text-white',
+                          )}
+                        >
+                          <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                          <span className="truncate">{item.label}</span>
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+
+              <button
+                type="button"
+                onClick={() => setSettingsOpen((v) => !v)}
+                className="w-full flex items-center justify-between px-2.5 h-8 rounded-[6px] text-[12px] font-medium text-[var(--color-sidebar-muted)] hover:bg-white/5 hover:text-white"
+              >
+                <span>Settings</span>
+                <ChevronDown className={cn('h-3.5 w-3.5 transition-transform', settingsOpen && 'rotate-180')} />
+              </button>
+              {settingsOpen && (
+                <ul className="space-y-0.5 pl-1">
+                  {SETTINGS_NAV.map((item) => {
+                    const Icon = item.icon;
+                    return (
+                      <li key={item.href}>
+                        <Link
+                          href={item.href}
+                          className={cn(
+                            'flex items-center gap-2 rounded-[6px] px-2.5 h-8 text-[12px] transition-colors',
+                            isActive(item.href)
+                              ? 'bg-[var(--color-sidebar-active)] text-white'
+                              : 'text-[var(--color-sidebar-text)] hover:bg-white/5 hover:text-white',
+                          )}
+                        >
+                          <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                          <span className="truncate">{item.label}</span>
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+
+              <div className="pt-1">
+                {HELP_NAV.map((item) => {
                   const Icon = item.icon;
                   return (
-                    <li key={item.href}>
-                      <Link
-                        href={item.href}
-                        aria-current={active ? 'page' : undefined}
-                        title={collapsed ? item.label : undefined}
-                        className={cn(
-                          'flex items-center gap-2.5 rounded-[6px] px-2.5 h-9 text-[13px] transition-colors',
-                          active
-                            ? 'bg-[var(--color-sidebar-active)] text-white'
-                            : 'text-[var(--color-sidebar-text)] hover:bg-white/5 hover:text-white',
-                          collapsed && 'justify-center px-0',
-                        )}
-                      >
-                        <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-                        {!collapsed ? <span className="truncate">{item.label}</span> : null}
-                      </Link>
-                    </li>
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      className="flex items-center gap-2 rounded-[6px] px-2.5 h-8 text-[12px] text-[var(--color-sidebar-muted)] hover:bg-white/5 hover:text-white"
+                    >
+                      <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                      <span>{item.label}</span>
+                    </Link>
                   );
                 })}
-              </ul>
+              </div>
             </div>
-          ))}
+          )}
         </nav>
 
-        <div className="p-2 border-t border-white/10">
+        <div className="p-2 border-t border-white/10 space-y-2">
+          {!collapsed && props.auth.user && (
+            <div className="px-2 py-1">
+              <label htmlFor="workspace-mode" className="block text-[10px] uppercase tracking-wider text-[var(--color-sidebar-muted)] mb-1">
+                Workspace Mode
+              </label>
+              <select
+                id="workspace-mode"
+                value={currentMode}
+                onChange={(e) => handleModeChange(e.target.value as WorkspaceMode)}
+                className="w-full h-8 px-2 rounded-[6px] bg-white/10 text-white text-[12px] border border-white/15 focus:outline-none"
+              >
+                <option value="essential" className="text-slate-900">Essential (Simple)</option>
+                <option value="business" className="text-slate-900">Business (Growth)</option>
+                <option value="enterprise" className="text-slate-900">Enterprise (Full ERP)</option>
+              </select>
+            </div>
+          )}
+
           <button
             type="button"
             onClick={() => setCollapsed((p) => !p)}
@@ -243,7 +371,7 @@ export function AppShell({ title, breadcrumbs = [], children }: AppShellProps) {
             }}
           />
           <aside
-            aria-label="Primary navigation"
+            aria-label="Mobile navigation"
             className="relative z-10 flex w-72 max-w-[85vw] flex-col bg-[var(--color-sidebar-bg)] text-[var(--color-sidebar-text)]"
           >
             <div className="h-[52px] px-4 flex items-center justify-between border-b border-white/10">
@@ -262,44 +390,32 @@ export function AppShell({ title, breadcrumbs = [], children }: AppShellProps) {
                 <X className="h-5 w-5" aria-hidden="true" />
               </button>
             </div>
-            <nav className="flex-1 overflow-y-auto py-3 space-y-5">
-              {NAV_GROUPS.map((group) => (
-                <div key={group.label} className="space-y-1">
-                  <div className="px-4 pb-1 text-[11px] font-medium tracking-wide uppercase text-[var(--color-sidebar-muted)]">
-                    {group.label}
-                  </div>
-                  <ul className="space-y-0.5 px-2">
-                    {group.items.map((item) => {
-                      const active = isActive(item.href);
-                      const Icon = item.icon;
-                      return (
-                        <li key={item.href}>
-                          <Link
-                            href={item.href}
-                            aria-current={active ? 'page' : undefined}
-                            onClick={() => setMobileOpen(false)}
-                            className={cn(
-                              'flex items-center gap-2.5 rounded-[6px] px-2.5 h-10 text-[13px]',
-                              active
-                                ? 'bg-[var(--color-sidebar-active)] text-white'
-                                : 'text-[var(--color-sidebar-text)] hover:bg-white/5 hover:text-white',
-                            )}
-                          >
-                            <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-                            <span>{item.label}</span>
-                          </Link>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </div>
-              ))}
+            <nav className="flex-1 overflow-y-auto py-3 px-2 space-y-1">
+              {[...visiblePrimary, ...MORE_TOOLS_NAV, ...SETTINGS_NAV, ...HELP_NAV].map((item) => {
+                const Icon = item.icon;
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    onClick={() => setMobileOpen(false)}
+                    className={cn(
+                      'flex items-center gap-2.5 rounded-[6px] px-3 h-10 text-[13px]',
+                      isActive(item.href)
+                        ? 'bg-[var(--color-sidebar-active)] text-white'
+                        : 'text-[var(--color-sidebar-text)] hover:bg-white/5',
+                    )}
+                  >
+                    <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span>{item.label}</span>
+                  </Link>
+                );
+              })}
             </nav>
           </aside>
         </div>
       ) : null}
 
-      {/* Main column */}
+      {/* Main Column */}
       <div className="flex-1 min-w-0 flex flex-col">
         <header className="sticky top-0 z-20 h-[52px] bg-[var(--color-surface)] border-b border-[var(--color-border)] flex items-center gap-3 px-4 md:px-6">
           <button
@@ -339,6 +455,32 @@ export function AppShell({ title, breadcrumbs = [], children }: AppShellProps) {
           </div>
 
           <div className="flex items-center gap-1.5 md:gap-2 shrink-0">
+            {/* Quick Create Dropdown */}
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => setQuickCreateOpen((v) => !v)}
+                className="inline-flex h-9 items-center gap-1.5 rounded-[6px] bg-[var(--color-accent)] text-white px-3 text-[13px] font-medium hover:bg-[var(--color-accent-hover)]"
+              >
+                <Plus className="h-4 w-4" aria-hidden="true" />
+                <span className="hidden sm:inline">Create New</span>
+              </button>
+              {quickCreateOpen && (
+                <div className="absolute right-0 mt-1.5 w-56 rounded-[8px] border border-[var(--color-border)] bg-[var(--color-surface)] shadow-lg py-1.5 z-40">
+                  {QUICK_CREATE_ITEMS.map((item) => (
+                    <Link
+                      key={item.label}
+                      href={item.href}
+                      onClick={() => setQuickCreateOpen(false)}
+                      className="block px-3.5 py-2 text-[13px] text-[var(--color-text)] hover:bg-[var(--color-surface-subtle)]"
+                    >
+                      {item.label}
+                    </Link>
+                  ))}
+                </div>
+              )}
+            </div>
+
             <button
               type="button"
               title="Open global search (Ctrl+K)"
@@ -347,7 +489,7 @@ export function AppShell({ title, breadcrumbs = [], children }: AppShellProps) {
             >
               <Search className="h-4 w-4" aria-hidden="true" />
               <span>Search</span>
-              <kbd aria-hidden="true" className="ml-2 text-[11px] text-[var(--color-text-muted)]">Ctrl K</kbd>
+              <kbd aria-hidden="true" className="ml-1 text-[11px] text-[var(--color-text-muted)]">Ctrl K</kbd>
             </button>
             <button
               type="button"
@@ -358,56 +500,43 @@ export function AppShell({ title, breadcrumbs = [], children }: AppShellProps) {
               <Search className="h-4 w-4" aria-hidden="true" />
             </button>
 
-            <Link
-              href="/operations/reports"
-              aria-label="Operational reminders and reports"
-              title="Operational reminders and reports"
-              className="inline-flex h-11 w-11 md:h-9 md:w-9 items-center justify-center rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text)] hover:bg-[var(--color-surface-subtle)]"
-            >
-              <Bell className="h-4 w-4" aria-hidden="true" />
-            </Link>
-
             <ThemeToggle />
+
+            {props.user_tenants && props.user_tenants.length > 1 ? (
+              <select
+                aria-label="Switch organization"
+                value={props.tenant?.id ?? ''}
+                onChange={(e) => router.post('/workspace/switch-tenant', { tenant_id: e.target.value })}
+                className="hidden md:block h-9 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)] px-2 text-[12px] text-[var(--color-text)]"
+              >
+                {props.user_tenants.map((t) => (
+                  <option key={t.tenant_id} value={t.tenant_id}>
+                    {t.trade_name || t.legal_name || t.slug}
+                  </option>
+                ))}
+              </select>
+            ) : null}
 
             <button
               type="button"
-              onClick={handleLogout}
-              title="Sign out"
               aria-label="Sign out"
-              className="inline-flex h-11 w-11 md:h-9 md:w-9 items-center justify-center rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text)] hover:bg-[var(--color-surface-subtle)]"
+              title="Sign out"
+              onClick={() => router.post('/logout')}
+              className="inline-flex h-9 w-9 items-center justify-center rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text)] hover:bg-[var(--color-surface-subtle)]"
             >
               <LogOut className="h-4 w-4" aria-hidden="true" />
             </button>
           </div>
         </header>
 
-        {props.tenant?.is_read_only ? (
-          <div
-            role="status"
-            className="border-b border-[var(--color-warning)] bg-[var(--color-surface)] px-4 py-2 text-[13px] text-[var(--color-warning)]"
-          >
-            Your workspace is currently in read-only mode. Renew your subscription under{' '}
-            <Link href="/settings/billing" className="underline font-medium">
-              Subscription &amp; Billing
-            </Link>{' '}
-            to resume edits.
-          </div>
-        ) : null}
-
         {props.flash?.success ? (
-          <div
-            role="status"
-            className="border-b border-[var(--color-success)] bg-[var(--color-surface)] px-4 py-2 text-[13px] text-[var(--color-success)]"
-          >
+          <div role="status" className="border-b border-[var(--color-success)] bg-[var(--color-surface)] px-4 py-2 text-[13px] text-[var(--color-success)]">
             {props.flash.success}
           </div>
         ) : null}
 
         {props.flash?.error ? (
-          <div
-            role="alert"
-            className="border-b border-[var(--color-error)] bg-[var(--color-surface)] px-4 py-2 text-[13px] text-[var(--color-error)]"
-          >
+          <div role="alert" className="border-b border-[var(--color-error)] bg-[var(--color-surface)] px-4 py-2 text-[13px] text-[var(--color-error)]">
             {props.flash.error}
           </div>
         ) : null}
@@ -419,7 +548,8 @@ export function AppShell({ title, breadcrumbs = [], children }: AppShellProps) {
             </h1>
             {props.auth.user ? (
               <span className="text-[12px] text-[var(--color-text-muted-canvas)]">
-                Signed in as {props.auth.user.name}
+                {props.tenant?.name ? `${props.tenant.name} · ` : ''}
+                {props.auth.user.name}
               </span>
             ) : null}
           </div>
@@ -427,17 +557,17 @@ export function AppShell({ title, breadcrumbs = [], children }: AppShellProps) {
         </main>
       </div>
 
-      {/* Command Search Dialog */}
+      {/* Universal Global Search Dialog (Ctrl+K) */}
       {searchOpen ? (
         <div
-          className="fixed inset-0 z-50 flex items-start justify-center pt-[12vh] px-4 bg-black/40"
+          className="fixed inset-0 z-50 flex items-start justify-center pt-[10vh] px-4 bg-black/40"
           role="dialog"
           aria-modal="true"
           aria-label="Global search"
           onClick={() => setSearchOpen(false)}
         >
           <div
-            className="w-full max-w-lg rounded-[8px] border border-[var(--color-border)] bg-[var(--color-surface)] shadow-lg overflow-hidden"
+            className="w-full max-w-xl rounded-[8px] border border-[var(--color-border)] bg-[var(--color-surface)] shadow-xl overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center gap-2 px-3 border-b border-[var(--color-border)]">
@@ -447,7 +577,7 @@ export function AppShell({ title, breadcrumbs = [], children }: AppShellProps) {
                 autoFocus
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Jump to a workspace page..."
+                placeholder="Search invoices, customers, products, shipments, or type an action..."
                 className="h-12 w-full bg-transparent text-[14px] text-[var(--color-text)] placeholder:text-[var(--color-text-muted)] focus:outline-none"
               />
               <button
@@ -459,35 +589,54 @@ export function AppShell({ title, breadcrumbs = [], children }: AppShellProps) {
                 Esc
               </button>
             </div>
-            <ul className="max-h-72 overflow-y-auto py-1">
-              {filteredItems.map((item) => {
-                const Icon = item.icon;
-                return (
-                  <li key={item.href}>
+            <div className="max-h-96 overflow-y-auto divide-y divide-[var(--color-border)]">
+              {searchResults.features.length > 0 && (
+                <div className="py-1.5">
+                  <div className="px-4 py-1 text-[11px] font-semibold uppercase tracking-wider text-[var(--color-text-muted)]">
+                    Actions &amp; Pages
+                  </div>
+                  {searchResults.features.map((hit) => (
                     <Link
-                      href={item.href}
-                      onClick={() => {
-                        setSearchOpen(false);
-                        setSearchQuery('');
-                      }}
-                      className="flex items-center gap-2.5 px-4 py-2.5 text-[13px] text-[var(--color-text)] hover:bg-[var(--color-surface-subtle)]"
+                      key={`${hit.href}-${hit.title}`}
+                      href={hit.href}
+                      onClick={() => setSearchOpen(false)}
+                      className="flex items-center justify-between px-4 py-2 text-[13px] hover:bg-[var(--color-surface-subtle)]"
                     >
-                      <Icon className="h-4 w-4 text-[var(--color-text-muted)]" aria-hidden="true" />
-                      <span>{item.label}</span>
+                      <span className="font-medium">{hit.title}</span>
+                      <span className="text-[11px] text-[var(--color-text-muted)]">{hit.category}</span>
                     </Link>
-                  </li>
-                );
-              })}
-              {filteredItems.length === 0 ? (
-                <li className="px-4 py-6 text-center text-[13px] text-[var(--color-text-muted)]">
-                  No matching pages found.
-                </li>
-              ) : null}
-            </ul>
+                  ))}
+                </div>
+              )}
+
+              {searchResults.records.length > 0 && (
+                <div className="py-1.5">
+                  <div className="px-4 py-1 text-[11px] font-semibold uppercase tracking-wider text-[var(--color-text-muted)]">
+                    Matching Records
+                  </div>
+                  {searchResults.records.map((hit) => (
+                    <Link
+                      key={`${hit.href}-${hit.title}`}
+                      href={hit.href}
+                      onClick={() => setSearchOpen(false)}
+                      className="flex items-center justify-between px-4 py-2 text-[13px] hover:bg-[var(--color-surface-subtle)]"
+                    >
+                      <span>{hit.title}</span>
+                      <span className="text-[11px] text-[var(--color-text-muted)]">{hit.category} · {hit.subtitle}</span>
+                    </Link>
+                  ))}
+                </div>
+              )}
+
+              {!searching && searchResults.features.length === 0 && searchResults.records.length === 0 && (
+                <div className="px-4 py-6 text-center text-[13px] text-[var(--color-text-muted)]">
+                  No matching features or records found.
+                </div>
+              )}
+            </div>
           </div>
         </div>
       ) : null}
     </div>
   );
 }
-

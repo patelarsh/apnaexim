@@ -5,6 +5,7 @@ export interface AuthUser {
   is_platform_staff: boolean;
   mfa_enabled: boolean;
   email_verified: boolean;
+  workspace_mode?: 'essential' | 'business' | 'enterprise';
 }
 
 export interface TenantInfo {

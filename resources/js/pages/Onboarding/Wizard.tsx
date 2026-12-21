@@ -1,4 +1,4 @@
-import { Head, useForm } from '@inertiajs/react';
+import { Head, Link, useForm } from '@inertiajs/react';
 import type { FormEvent } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Field, Input, Select } from '@/components/ui/Field';
@@ -67,9 +67,14 @@ export default function OnboardingWizard({
       breadcrumbs={[{ label: 'Onboarding' }]}
     >
       <Head title="Organization Onboarding" />
-      <p className="text-[13px] text-[var(--color-text-muted-canvas)] border-l-2 border-[var(--color-border-control)] pl-3">
-        {verification_notice} You may leave non-essential registration fields blank and update them later.
-      </p>
+      <div className="flex flex-wrap items-center justify-between gap-3 border-l-2 border-[var(--color-border-control)] pl-3">
+        <p className="text-[13px] text-[var(--color-text-muted-canvas)]">
+          {verification_notice} You may leave non-essential registration fields blank and update them later.
+        </p>
+        <Link href="/dashboard" className="text-[13px] font-medium text-[var(--color-accent)] hover:underline">
+          Skip &amp; explore workspace →
+        </Link>
+      </div>
 
       <form onSubmit={submit} className="space-y-8 max-w-4xl" noValidate>
         <section className="space-y-4">

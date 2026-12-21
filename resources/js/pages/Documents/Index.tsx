@@ -1,6 +1,6 @@
-import { Head, router, useForm } from '@inertiajs/react';
-import { Download, FileText, Link2, ShieldOff } from 'lucide-react';
-import { useState } from 'react';
+import { Head, Link, router, useForm } from '@inertiajs/react';
+import { Download, FileText, Link2, Plus, Search, ShieldOff } from 'lucide-react';
+import { useMemo, useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Field, Input } from '@/components/ui/Field';
 import { StatusTag } from '@/components/ui/StatusTag';
@@ -39,7 +39,37 @@ interface Props {
 
 export default function DocumentsIndex({ documents, shares, templates }: Props) {
   const [shareDocId, setShareDocId] = useState<string | null>(null);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [categoryFilter, setCategoryFilter] = useState('all');
   const shareForm = useForm({ recipient_label: '', hours: '72' });
+
+  const categories = useMemo(() => {
+    const set = new Set<string>();
+    Object.values(templates).forEach((t) => {
+      if (t.category) set.add(t.category);
+    });
+    return ['all', ...Array.from(set).sort()];
+  }, [templates]);
+
+  const filteredDocuments = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return documents;
+    return documents.filter(
+      (d) =>
+        d.document_number.toLowerCase().includes(q) ||
+        d.template_code.toLowerCase().includes(q) ||
+        (templates[d.template_code]?.name ?? '').toLowerCase().includes(q),
+    );
+  }, [documents, searchQuery, templates]);
+
+  const filteredTemplates = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return Object.entries(templates).filter(([code, tpl]) => {
+      const catOk = categoryFilter === 'all' || tpl.category === categoryFilter;
+      const qOk = !q || tpl.name.toLowerCase().includes(q) || code.toLowerCase().includes(q) || tpl.category.toLowerCase().includes(q);
+      return catOk && qOk;
+    });
+  }, [templates, categoryFilter, searchQuery]);
 
   const submitShare = (e: React.FormEvent) => {
     e.preventDefault();
@@ -53,14 +83,53 @@ export default function DocumentsIndex({ documents, shares, templates }: Props) 
   };
 
   return (
-    <AppShell title="Document vault" breadcrumbs={[{ label: 'Documents' }]}>
-      <Head title="Document Vault" />
+    <AppShell title="Documents" breadcrumbs={[{ label: 'Documents' }]}>
+      <Head title="Documents" />
 
       <div className="space-y-5">
+        <div className="flex flex-wrap items-center justify-between gap-3 border border-[var(--color-border)] bg-[var(--color-surface)] rounded-[8px] px-4 py-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <Link
+              href="/documents/create?type=commercial_invoice"
+              className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-[6px] bg-[var(--color-accent)] text-white text-[13px] font-medium hover:opacity-95"
+            >
+              <Plus className="h-4 w-4" /> Create Invoice
+            </Link>
+            <Link
+              href="/documents/create?type=quotation"
+              className="inline-flex items-center gap-1.5 h-9 px-3 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] text-[13px] font-medium hover:bg-[var(--color-surface-subtle)]"
+            >
+              + Quotation
+            </Link>
+            <Link
+              href="/documents/create?type=proforma_invoice"
+              className="inline-flex items-center gap-1.5 h-9 px-3 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] text-[13px] font-medium hover:bg-[var(--color-surface-subtle)]"
+            >
+              + Proforma Invoice
+            </Link>
+            <Link
+              href="/documents/create?type=packing_list"
+              className="inline-flex items-center gap-1.5 h-9 px-3 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] text-[13px] font-medium hover:bg-[var(--color-surface-subtle)]"
+            >
+              + Packing List
+            </Link>
+          </div>
+          <div className="relative w-full sm:w-64">
+            <Search className="h-3.5 w-3.5 absolute left-2.5 top-2.5 text-[var(--color-text-muted)]" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search documents or templates..."
+              className="w-full h-9 pl-8 pr-3 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] text-[13px]"
+            />
+          </div>
+        </div>
+
         <div className="overflow-x-auto border border-[var(--color-border)] bg-[var(--color-surface)] rounded-[8px]">
           <div className="px-4 py-3 border-b border-[var(--color-border)] flex items-center justify-between">
             <h2 className="text-[14px] font-semibold flex items-center gap-1.5">
-              <FileText className="h-4 w-4 text-[var(--color-accent)]" /> Generated PDFs ({documents.length})
+              <FileText className="h-4 w-4 text-[var(--color-accent)]" /> Generated PDFs ({filteredDocuments.length})
             </h2>
             <span className="text-[12px] text-[var(--color-text-muted)]">Stored privately in tenant-isolated object storage</span>
           </div>
@@ -76,14 +145,14 @@ export default function DocumentsIndex({ documents, shares, templates }: Props) 
               </tr>
             </thead>
             <tbody className="divide-y divide-[var(--color-border)]">
-              {documents.length === 0 ? (
+              {filteredDocuments.length === 0 ? (
                 <tr>
                   <td colSpan={6} className="py-10 px-4 text-center text-[var(--color-text-muted)]">
-                    No PDFs generated yet. Open a commercial quotation, order, invoice, or packing list to generate documents.
+                    No matching PDFs found. Click &ldquo;Create Invoice&rdquo; above to generate a document directly.
                   </td>
                 </tr>
               ) : (
-                documents.map((d) => (
+                filteredDocuments.map((d) => (
                   <tr key={d.id}>
                     <td className="py-2.5 px-4 font-mono font-medium">
                       {d.document_number} <span className="text-[11px] text-[var(--color-text-muted)]">rev {d.revision}</span>
@@ -211,10 +280,30 @@ export default function DocumentsIndex({ documents, shares, templates }: Props) 
           </table>
         </div>
 
-        <div className="border border-[var(--color-border)] bg-[var(--color-surface)] rounded-[8px] p-4 space-y-2">
-          <h2 className="text-[14px] font-semibold">Supported print templates (15)</h2>
+        <div className="border border-[var(--color-border)] bg-[var(--color-surface)] rounded-[8px] p-4 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-[14px] font-semibold">
+              Supported print templates ({Object.keys(templates).length})
+            </h2>
+            <div className="flex flex-wrap gap-1.5">
+              {categories.map((cat) => (
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => setCategoryFilter(cat)}
+                  className={`px-2.5 py-1 rounded-[5px] text-[11px] font-medium capitalize border ${
+                    categoryFilter === cat
+                      ? 'bg-[var(--color-accent)] text-white border-[var(--color-accent)]'
+                      : 'bg-[var(--color-bg)] border-[var(--color-border)] text-[var(--color-text-muted)] hover:text-[var(--color-text)]'
+                  }`}
+                >
+                  {cat.replace('_', ' ')}
+                </button>
+              ))}
+            </div>
+          </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 text-[12px]">
-            {Object.entries(templates).map(([code, tpl]) => (
+            {filteredTemplates.map(([code, tpl]) => (
               <div key={code} className="p-2 border border-[var(--color-border)] rounded-[6px] flex items-center justify-between gap-2">
                 <span className="font-medium">{tpl.name}</span>
                 <span className="text-[11px] font-mono text-[var(--color-text-muted)]">

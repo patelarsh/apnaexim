@@ -6,6 +6,13 @@ All notable changes to ApnaExim will be documented in this file. Format follows 
 
 ## [Unreleased]
 
+### Added & Verified (Phase 6.2: UI/UX Transformation, Direct Workflows, Global Search & Performance) - 2026-12-21
+- **9-Item Primary Navigation & Workspace Modes:** Rebuilt `AppShell.tsx` with 9 primary links (`Home`, `Sales`, `Documents`, `Shipments`, `Purchases`, `Inventory`, `Payments`, `Reports`, `Contacts`), collapsible `More Tools` / `Settings`, `+ Create New` Quick Create menu, and persisted `Essential` / `Business` / `Enterprise` workspace modes (`users.workspace_mode`).
+- **Universal Global Search (`Ctrl+K`):** Added `GlobalSearchController` (`GET /api/search`) with synonym-aware feature/action + tenant/permission-scoped record search.
+- **Direct Document & Invoice Editor (`/documents/create`):** Added `DirectDocumentController` and `Documents/Create.tsx` for single-screen Commercial Invoice, Quotation, Proforma Invoice, and Packing List creation with inline customer/product creation and `BigDecimal` arithmetic, plus categorized 41-template filtering in `Documents/Index.tsx`.
+- **Performance & Demo Auth Fixes:** Added 15s Inertia shared-props caching (`HandleInertiaRequests.php`), composite tenant indexes (`2026_12_25_000002`), and fixed `OrigintraPilotSeeder` / `OwnerReviewSeeder` to use `Hash::make()` (Argon2id).
+- **Verified Results:** Full Pest suite (`66 passed, 717 assertions`), Pint (`181 files PASS`), PHPStan Level 6 (`0 errors`), `tsc --noEmit` (`0 errors`), ESLint (`0 errors`), Vite (`4.08s`), Playwright `verify-phase6-2.mjs` (`sidebarLinks=9`, Direct Invoice flow `3,933 ms`, `0` console/page/HTTP errors, `0` mobile overflow at `375x812`).
+
 ### Added & Verified (Phase 6.1: Owner Acceptance Package, 41-Template PDF Inventory, Linux DR & SBOM) - 2026-12-21
 - **Owner Review Environment:** Added `OwnerReviewSeeder` (11 isolated role accounts), `docs/OWNER_ACCEPTANCE_GUIDE.md`, and `docs/OWNER_DECISIONS_REQUIRED.md`.
 - **41-Template PDF Audit:** Rendered all 41 templates + 3-page Unicode stress test (`_multipage-unicode-35-items.pdf`) into `docs/samples/phase6-1/`, fixed defensive `trade_document.blade.php` fallbacks, and generated `docs/DOCUMENT_TEMPLATE_INVENTORY.md`.

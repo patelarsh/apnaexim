@@ -13,6 +13,7 @@ use App\Modules\Commercial\Controllers\CommercialController;
 use App\Modules\Compliance\Controllers\ComplianceController;
 use App\Modules\Costing\Controllers\CostingController;
 use App\Modules\Crm\Controllers\PartnerController;
+use App\Modules\Documents\Controllers\DirectDocumentController;
 use App\Modules\Documents\Controllers\DocumentController;
 use App\Modules\Finance\Controllers\BankingAndLcController;
 use App\Modules\Finance\Controllers\FinanceController;
@@ -23,6 +24,7 @@ use App\Modules\Integrations\Controllers\IntegrationsController;
 use App\Modules\Inventory\Controllers\InventoryController;
 use App\Modules\MasterData\Controllers\MasterDataController;
 use App\Modules\Platform\Controllers\ExecutiveReportController;
+use App\Modules\Platform\Controllers\GlobalSearchController;
 use App\Modules\Platform\Controllers\OperationsReportController;
 use App\Modules\Platform\Controllers\PublicController;
 use App\Modules\Platform\Controllers\SupportAccessController;
@@ -86,6 +88,9 @@ Route::middleware(['auth'])->group(function (): void {
         ->name('verification.send');
 
     Route::post('/workspace/switch-tenant', [WorkspaceController::class, 'switchTenant'])->name('workspace.switch-tenant');
+    Route::post('/workspace/mode', [GlobalSearchController::class, 'updateWorkspaceMode'])->name('workspace.mode');
+    Route::get('/api/search', [GlobalSearchController::class, 'search'])->middleware('throttle:120,1')->name('api.search');
+    Route::get('/invoices/create', [DirectDocumentController::class, 'create'])->name('invoices.create');
 
     Route::get('/mfa/setup', [AuthController::class, 'showMfaSetup'])->name('mfa.setup');
     Route::post('/mfa/setup', [AuthController::class, 'confirmMfaSetup'])->name('mfa.setup.confirm');
@@ -210,6 +215,10 @@ Route::middleware(['auth'])->group(function (): void {
 
     Route::prefix('documents')->name('documents.')->group(function (): void {
         Route::get('/', [DocumentController::class, 'index'])->name('index');
+        Route::get('/create', [DirectDocumentController::class, 'create'])->name('create');
+        Route::post('/direct', [DirectDocumentController::class, 'store'])->name('direct.store');
+        Route::post('/quick-partner', [DirectDocumentController::class, 'quickPartner'])->name('quick-partner');
+        Route::post('/quick-product', [DirectDocumentController::class, 'quickProduct'])->name('quick-product');
         Route::post('/generate', [DocumentController::class, 'generate'])->name('generate');
         Route::get('/{id}/download', [DocumentController::class, 'download'])->name('download');
         Route::post('/{id}/shares', [DocumentController::class, 'createShare'])->name('shares.store');
@@ -273,8 +282,13 @@ Route::middleware(['auth'])->group(function (): void {
             'members' => 0,
             'audit_events' => 0,
             'pending_approvals' => 0,
+            'open_orders' => 0,
+            'active_shipments' => 0,
+            'pending_payments' => 0,
+            'upcoming_deadlines' => 0,
         ];
         $recentAudit = [];
+        $recentInvoices = [];
 
         if ($context->isResolved()) {
             $tenantId = $context->tenantId();
@@ -283,13 +297,25 @@ Route::middleware(['auth'])->group(function (): void {
                 'members' => DB::table('memberships')->where('tenant_id', $tenantId)->where('status', 'active')->count(),
                 'audit_events' => DB::table('audit_logs')->where('tenant_id', $tenantId)->count(),
                 'pending_approvals' => DB::table('approval_requests')->where('tenant_id', $tenantId)->where('status', 'pending')->count(),
+                'open_orders' => DB::table('export_orders')->where('tenant_id', $tenantId)->whereNotIn('status', ['cancelled', 'closed'])->count(),
+                'active_shipments' => DB::table('shipments')->where('tenant_id', $tenantId)->whereNotIn('status', ['closed', 'cancelled'])->count(),
+                'pending_payments' => DB::table('finance_payments')->where('tenant_id', $tenantId)->where('status', 'pending_approval')->count(),
+                'upcoming_deadlines' => DB::table('compliance_calendar_items')->where('tenant_id', $tenantId)->where('status', 'open')->count(),
             ];
 
             $recentAudit = DB::table('audit_logs')
                 ->where('tenant_id', $tenantId)
                 ->select(['id', 'action', 'resource_type', 'occurred_at'])
                 ->orderByDesc('occurred_at')
-                ->limit(10)
+                ->limit(6)
+                ->get()
+                ->all();
+
+            $recentInvoices = DB::table('commercial_invoices')
+                ->where('tenant_id', $tenantId)
+                ->select(['id', 'invoice_number', 'currency_code', 'total_amount', 'status'])
+                ->orderByDesc('created_at')
+                ->limit(6)
                 ->get()
                 ->all();
         }
@@ -297,6 +323,7 @@ Route::middleware(['auth'])->group(function (): void {
         return Inertia::render('Dashboard/Index', [
             'stats' => $stats,
             'recent_audit' => $recentAudit,
+            'recent_invoices' => $recentInvoices,
         ]);
     })->name('dashboard');
 

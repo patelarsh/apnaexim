@@ -6,6 +6,7 @@ namespace App\Http\Middleware;
 
 use App\Support\TenantContext;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Inertia\Middleware;
 
@@ -27,13 +28,15 @@ final class HandleInertiaRequests extends Middleware
         $unreadNotifications = 0;
 
         if ($user !== null) {
-            if (DB::connection()->getDriverName() === 'pgsql') {
-                $userTenants = DB::select(
-                    'SELECT tenant_id, slug, legal_name, trade_name, status FROM public.fn_list_user_tenants(?)',
-                    [(string) $user->id],
-                );
-            } else {
-                $userTenants = DB::table('memberships')
+            $userTenants = Cache::remember("inertia:user_tenants:{$user->id}", 15, static function () use ($user): array {
+                if (DB::connection()->getDriverName() === 'pgsql') {
+                    return DB::select(
+                        'SELECT tenant_id, slug, legal_name, trade_name, status FROM public.fn_list_user_tenants(?)',
+                        [(string) $user->id],
+                    );
+                }
+
+                return DB::table('memberships')
                     ->join('tenants', 'tenants.id', '=', 'memberships.tenant_id')
                     ->leftJoin('organizations', 'organizations.tenant_id', '=', 'tenants.id')
                     ->where('memberships.user_id', $user->id)
@@ -47,13 +50,14 @@ final class HandleInertiaRequests extends Middleware
                     ])
                     ->get()
                     ->all();
-            }
+            });
         }
 
         if ($context->isResolved()) {
-            $tenant = DB::table('tenants')
+            $tenantId = $context->tenantId();
+            $tenant = Cache::remember("inertia:tenant:{$tenantId}", 15, static fn () => DB::table('tenants')
                 ->leftJoin('organizations', 'organizations.tenant_id', '=', 'tenants.id')
-                ->where('tenants.id', $context->tenantId())
+                ->where('tenants.id', $tenantId)
                 ->select([
                     'tenants.id',
                     'tenants.slug',
@@ -62,21 +66,21 @@ final class HandleInertiaRequests extends Middleware
                     'organizations.trade_name',
                     'organizations.default_currency',
                 ])
-                ->first();
+                ->first());
 
-            $branches = DB::table('branches')
-                ->where('tenant_id', $context->tenantId())
+            $branches = Cache::remember("inertia:branches:{$tenantId}", 15, static fn () => DB::table('branches')
+                ->where('tenant_id', $tenantId)
                 ->select(['id', 'code', 'name', 'is_head_office'])
                 ->orderByDesc('is_head_office')
                 ->orderBy('name')
                 ->get()
-                ->all();
+                ->all());
 
-            $unreadNotifications = DB::table('notifications')
-                ->where('tenant_id', $context->tenantId())
+            $unreadNotifications = Cache::remember("inertia:unread:{$tenantId}:{$user?->id}", 15, static fn () => DB::table('notifications')
+                ->where('tenant_id', $tenantId)
                 ->where('notifiable_id', (string) $user?->id)
                 ->whereNull('read_at')
-                ->count();
+                ->count());
         }
 
         return [
@@ -89,6 +93,7 @@ final class HandleInertiaRequests extends Middleware
                     'is_platform_staff' => (bool) $user->is_platform_staff,
                     'mfa_enabled' => $user->totp_confirmed_at !== null,
                     'email_verified' => $user->email_verified_at !== null,
+                    'workspace_mode' => (string) ($user->workspace_mode ?? 'essential'),
                 ] : null,
             ],
             'tenant' => $tenant ? [

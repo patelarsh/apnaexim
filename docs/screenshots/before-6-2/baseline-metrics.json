@@ -1,0 +1,38 @@
+[
+  {
+    "name": "Dashboard",
+    "path": "/dashboard",
+    "loadMs": 9553,
+    "sidebarLinks": 0
+  },
+  {
+    "name": "Commercial",
+    "path": "/commercial",
+    "loadMs": 13779,
+    "sidebarLinks": 0
+  },
+  {
+    "name": "Documents",
+    "path": "/documents",
+    "loadMs": 6365,
+    "sidebarLinks": 0
+  },
+  {
+    "name": "Partners",
+    "path": "/partners",
+    "loadMs": 5861,
+    "sidebarLinks": 0
+  },
+  {
+    "name": "Shipments",
+    "path": "/shipments",
+    "loadMs": 3004,
+    "sidebarLinks": 0
+  },
+  {
+    "name": "Finance",
+    "path": "/finance",
+    "loadMs": 5988,
+    "sidebarLinks": 0
+  }
+]

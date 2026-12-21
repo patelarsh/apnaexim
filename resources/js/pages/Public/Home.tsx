@@ -33,7 +33,7 @@ export default function PublicHome({
             Global Trade. Simplified.
           </h1>
           <p className="text-[16px] leading-[1.6] text-[var(--color-text-muted)]">
-            An integrated export-import workspace covering master data, Incoterms 2020 costing, 41 commercial and shipping document templates, container logistics, batch traceability, operational finance, and configurable Indian EXIM compliance.
+            Create export documents, manage shipments and track payments — all in one place. Easy enough for a first-time exporter, powerful enough for an enterprise EXIM department.
           </p>
           <div className="flex flex-wrap gap-3 pt-2">
             <Link

@@ -6,6 +6,7 @@ namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 
 /**
@@ -18,7 +19,7 @@ final class OwnerReviewSeeder extends Seeder
     public function run(): void
     {
         $now = now('UTC');
-        $passwordHash = bcrypt('OwnerReview!2026');
+        $passwordHash = Hash::make('OwnerReview!2026');
 
         // 1. Ensure Origintra Exim Pilot tenant exists
         $this->call(OrigintraPilotSeeder::class);

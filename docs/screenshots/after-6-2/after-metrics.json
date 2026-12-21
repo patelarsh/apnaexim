@@ -1,0 +1,57 @@
+{
+  "metrics": [
+    {
+      "name": "Dashboard",
+      "path": "/dashboard",
+      "loadMs": 5809,
+      "sidebarLinks": 9
+    },
+    {
+      "name": "Commercial",
+      "path": "/commercial",
+      "loadMs": 4620,
+      "sidebarLinks": 9
+    },
+    {
+      "name": "Documents",
+      "path": "/documents",
+      "loadMs": 4272,
+      "sidebarLinks": 9
+    },
+    {
+      "name": "Partners",
+      "path": "/partners",
+      "loadMs": 2939,
+      "sidebarLinks": 9
+    },
+    {
+      "name": "Shipments",
+      "path": "/shipments",
+      "loadMs": 2877,
+      "sidebarLinks": 9
+    },
+    {
+      "name": "Finance",
+      "path": "/finance",
+      "loadMs": 2865,
+      "sidebarLinks": 9
+    },
+    {
+      "name": "DirectCreate",
+      "path": "/documents/create",
+      "loadMs": 5480,
+      "sidebarLinks": 9
+    }
+  ],
+  "directInvoiceFlowMs": 3933,
+  "mobileOverflow": {
+    "dashboard": false,
+    "create": false
+  },
+  "axeSummary": {
+    "available": false,
+    "violations": []
+  },
+  "consoleErrors": [],
+  "pageErrors": []
+}
