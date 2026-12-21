@@ -72,7 +72,8 @@ flowchart LR
   - Financial rounding test suite verifies `bcmath`/`brick/math` precision across USD/EUR/INR conversions.
   - Subscription expiration/grace test enforces `423 SUBSCRIPTION_READ_ONLY` while allowing billing and data export.
 
-### Phase 3: Operational ERP
+### Phase 3: Operational ERP — **ACCEPTED (2026-12-21)**
+- **Verification:** `docs/PHASE_3_VERIFICATION_REPORT.md` (45/45 Pest tests, 0 PHPStan L6 errors, Pint 128 files PASS, `axe-core` 0 serious/critical violations, `Phase3DemoSeeder` export/import/traceability verified).
 - **Scope:**
   - Shipment & Logistics management (sea/air/road/rail/multimodal/courier, multi-container, milestones, delay alerts, doc readiness checklist, manual vs carrier-verified flag).
   - Container & Packaging Calculator (CBM, palletization, volumetric & chargeable air weight, container utilization with payload warnings).
@@ -88,7 +89,7 @@ flowchart LR
   - Partial/split shipment test links accurately to export orders, invoices, packing lists, and remaining open quantities.
   - Staging load test executed with synthetic multi-tenant dataset; actual p95 latencies and query counts recorded (N+1 checks clean).
 
-### Phase 4: Compliance, External Portals, and Integrations
+### Phase 4: Operational Finance, International Trade Payments, Indian EXIM Compliance & Reporting — **IN PROGRESS (2026-12-21)**
 - **Scope:**
   - Configurable Indian Export-Import Compliance Engine (effective-dated rule catalog covering DGFT/IEC/LUT/RCMC/AD code/RoDTEP/Drawback/Advance Auth/EPCG/FSSAI/APEDA/Spices Board/Plant Quarantine/SCOMET checklists with source citations).
   - Compliance Calendar & multi-channel reminders (in-app, email, delivery status + retry history).

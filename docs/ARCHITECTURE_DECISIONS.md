@@ -86,6 +86,10 @@
   - Production deployment to OCI, DNS, live payments, and paid cloud services remain **strictly blocked** until the complete local application is reviewed and explicitly authorized.
 - **Reason:** Eliminates premature cloud risk, ensures end-to-end quality across every module before launch, and keeps the architecture ready for single-server 12 GB OCI deployment.
 
+### ADR-012: Phase 4 Operational Finance & Indian EXIM Compliance Architecture
+- **Status:** Approved (2026-12-21)
+- **Decision:** Phase 4 implements operational trade finance (AR/AP, multi-currency FX snapshots & realized G/L, bank reconciliation, LC tracking, export realization/e-BRC, import settlement/IDPMS, expense allocation, shipment/order profitability, cash flow projections) and configurable Indian EXIM compliance (registrations, effective-dated rules with official source references, GST/LUT records, customs tracking, RoDTEP/Drawback incentives, compliance calendar, trade screening). Posted financial transactions are immutable at the PostgreSQL trigger level and reversed only via controlled reversal entries with maker-checker approval and `BigDecimal` arithmetic.
+
 ---
 
 ## 2. Requirements Traceability Matrix (`docs/MASTER_SPEC.md` Sections 1 to 41)
