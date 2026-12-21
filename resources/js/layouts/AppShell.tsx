@@ -61,6 +61,7 @@ const NAV_GROUPS: NavGroup[] = [
       { label: 'Quality & Processing', href: '/quality', icon: FlaskConical },
       { label: 'Shipments & Docs', href: '/shipments', icon: Ship },
       { label: 'Operational Finance', href: '/finance', icon: Landmark },
+      { label: 'Banking, FX & LC', href: '/finance/banking', icon: CreditCard },
       { label: 'Operations & Reports', href: '/operations/reports', icon: BarChart3 },
       { label: 'Document Vault', href: '/documents', icon: FileText },
       { label: 'Container Calc', href: '/calculators/container', icon: Box },

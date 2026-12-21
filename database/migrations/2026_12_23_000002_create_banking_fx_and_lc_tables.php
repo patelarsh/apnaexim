@@ -99,7 +99,7 @@ return new class extends Migration
             $table->string('reason', 255)->nullable();
             $table->timestampsTz();
 
-            $table->index(['tenant_id', 'from_currency', 'to_currency', 'effective_date'], 'idx_fx_lookup');
+            $table->index(['tenant_id', 'from_currency', 'to_currency', 'effective_date'], 'idx_fx_snap_lookup');
         });
 
         if (DB::connection()->getDriverName() === 'pgsql') {
