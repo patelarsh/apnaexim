@@ -1,10 +1,11 @@
 import { Head, Link, router, useForm } from '@inertiajs/react';
-import { Download, Search } from 'lucide-react';
-import type { FormEvent } from 'react';
+import { Download, Kanban, List, Search } from 'lucide-react';
+import { type FormEvent, useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Field, Input, Select } from '@/components/ui/Field';
 import { StatusTag } from '@/components/ui/StatusTag';
 import { AppShell } from '@/layouts/AppShell';
+import { handleEnterNextField } from '@/lib/keyboard';
 
 interface PartnerRow {
   id: string;
@@ -33,6 +34,7 @@ export default function PartnersIndex({
   countries: { code: string; name: string }[];
   currencies: { code: string; name: string }[];
 }) {
+  const [viewMode, setViewMode] = useState<'list' | 'pipeline'>('list');
   const form = useForm<{
     company_name: string;
     legal_name: string;
@@ -87,15 +89,67 @@ export default function PartnersIndex({
             <span>Filter</span>
           </Button>
         </form>
-        <a
-          href="/partners/export"
-          className="inline-flex min-h-[36px] items-center gap-1.5 rounded-[6px] border border-[var(--color-border-control)] bg-[var(--color-surface)] px-3 text-[13px] font-medium hover:bg-[var(--color-surface-subtle)]"
-        >
-          <Download className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>Export CSV</span>
-        </a>
+        <div className="flex items-center gap-2">
+          <div className="inline-flex rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)] p-0.5 text-[12px]">
+            <button
+              type="button"
+              onClick={() => setViewMode('list')}
+              className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-[4px] ${viewMode === 'list' ? 'bg-[var(--color-accent)] text-white' : 'text-[var(--color-text-muted)]'}`}
+            >
+              <List className="h-3.5 w-3.5" /> List
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode('pipeline')}
+              className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-[4px] ${viewMode === 'pipeline' ? 'bg-[var(--color-accent)] text-white' : 'text-[var(--color-text-muted)]'}`}
+            >
+              <Kanban className="h-3.5 w-3.5" /> Pipeline
+            </button>
+          </div>
+          <a
+            href="/partners/export"
+            className="inline-flex min-h-[36px] items-center gap-1.5 rounded-[6px] border border-[var(--color-border-control)] bg-[var(--color-surface)] px-3 text-[13px] font-medium hover:bg-[var(--color-surface-subtle)]"
+          >
+            <Download className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Export CSV</span>
+          </a>
+        </div>
       </div>
 
+      {viewMode === 'pipeline' ? (
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
+          {(['lead', 'qualified', 'active', 'inactive'] as const).map((stage) => {
+            const stageRows = partners.data.filter((p) => (p.lead_status || 'active') === stage);
+            return (
+              <div key={stage} className="border border-[var(--color-border)] bg-[var(--color-surface)] rounded-[8px] p-3 space-y-2">
+                <div className="flex items-center justify-between text-[12px] font-semibold uppercase tracking-wide text-[var(--color-text-muted)]">
+                  <span>{stage}</span>
+                  <span className="font-mono">{stageRows.length}</span>
+                </div>
+                <div className="space-y-2">
+                  {stageRows.map((p) => (
+                    <div key={p.id} className="border border-[var(--color-border)] bg-[var(--color-bg)] rounded-[6px] p-2.5 space-y-1.5">
+                      <Link href={`/partners/${p.id}`} className="text-[13px] font-semibold text-[var(--color-accent)] hover:underline block">
+                        {p.company_name}
+                      </Link>
+                      <div className="text-[11px] text-[var(--color-text-muted)]">
+                        {p.country_code} · {p.preferred_currency}
+                      </div>
+                      <div className="flex gap-2 pt-1 text-[11px]">
+                        <Link href="/documents/create?type=commercial_invoice" className="text-[var(--color-accent)] hover:underline">+ Invoice</Link>
+                        <Link href="/documents/create?type=quotation" className="text-[var(--color-text-muted)] hover:underline">+ Quote</Link>
+                      </div>
+                    </div>
+                  ))}
+                  {stageRows.length === 0 && (
+                    <div className="text-[11px] text-[var(--color-text-muted)] py-3 text-center">No contacts</div>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      ) : (
       <div className="overflow-x-auto border border-[var(--color-border)] bg-[var(--color-surface)] rounded-[8px]">
         <table className="w-full text-left border-collapse text-[13px]">
           <thead className="border-b border-[var(--color-border)] bg-[var(--color-bg)]">
@@ -105,12 +159,13 @@ export default function PartnersIndex({
               <th className="py-2.5 px-4 font-medium text-[var(--color-text-muted-canvas)]">Country</th>
               <th className="py-2.5 px-4 font-medium text-[var(--color-text-muted-canvas)]">Currency</th>
               <th className="py-2.5 px-4 font-medium text-[var(--color-text-muted-canvas)]">Status</th>
+              <th className="py-2.5 px-4 font-medium text-[var(--color-text-muted-canvas)] text-right">Quick Actions</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-[var(--color-border)]">
             {partners.data.length === 0 ? (
               <tr>
-                <td colSpan={5} className="py-8 px-4 text-center text-[var(--color-text-muted)]">
+                <td colSpan={6} className="py-8 px-4 text-center text-[var(--color-text-muted)]">
                   No business partners added yet. Create your first buyer, supplier, or forwarder below.
                 </td>
               </tr>
@@ -126,16 +181,22 @@ export default function PartnersIndex({
                   <td className="py-2.5 px-4 font-mono">{p.country_code}</td>
                   <td className="py-2.5 px-4 font-mono">{p.preferred_currency}</td>
                   <td className="py-2.5 px-4"><StatusTag tone={p.lead_status === 'active' ? 'success' : 'neutral'} label={p.lead_status} /></td>
+                  <td className="py-2.5 px-4 text-right whitespace-nowrap space-x-2 text-[12px]">
+                    <Link href="/documents/create?type=commercial_invoice" className="text-[var(--color-accent)] hover:underline">+ Invoice</Link>
+                    <Link href="/documents/create?type=quotation" className="text-[var(--color-text-muted)] hover:underline">+ Quote</Link>
+                  </td>
                 </tr>
               ))
             )}
           </tbody>
         </table>
       </div>
+      )}
 
       <section className="space-y-4 max-w-4xl pt-2">
         <h2 className="text-[15px] font-semibold pb-2 border-b border-[var(--color-border)]">Add business partner</h2>
         <form
+          onKeyDown={handleEnterNextField}
           onSubmit={(e) => {
             e.preventDefault();
             form.post('/partners');

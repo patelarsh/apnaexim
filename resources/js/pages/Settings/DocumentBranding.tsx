@@ -1,6 +1,6 @@
 import { Head, router, useForm } from '@inertiajs/react';
 import { Eye, RotateCcw, Save } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Field, Input } from '@/components/ui/Field';
 import { AppShell } from '@/layouts/AppShell';
@@ -43,6 +43,7 @@ interface Props {
 
 export default function DocumentBranding({ branding, families }: Props) {
   const [previewTemplate, setPreviewTemplate] = useState('commercial_invoice');
+  const [previewHtml, setPreviewHtml] = useState('');
   const form = useForm<{
     document_template_family: BrandingConfig['template_family'];
     brand_primary_color: string;
@@ -91,6 +92,19 @@ export default function DocumentBranding({ branding, families }: Props) {
   };
 
   const previewUrl = `/settings/document-branding/preview?family=${form.data.document_template_family}&template=${previewTemplate}`;
+
+  useEffect(() => {
+    let active = true;
+    fetch(previewUrl, { headers: { Accept: 'text/html' } })
+      .then((res) => (res.ok ? res.text() : ''))
+      .then((html) => {
+        if (active && html) setPreviewHtml(html);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [previewUrl]);
 
   return (
     <AppShell
@@ -359,9 +373,9 @@ export default function DocumentBranding({ branding, families }: Props) {
           </div>
           <div className="border border-[var(--color-border)] rounded-[6px] overflow-hidden bg-white">
             <iframe
-              key={`${form.data.document_template_family}-${previewTemplate}`}
               title="Document Branding Preview"
-              src={previewUrl}
+              srcDoc={previewHtml}
+              sandbox=""
               className="w-full h-[680px] border-0"
             />
           </div>
