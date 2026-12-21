@@ -11,6 +11,7 @@ use App\Modules\Commercial\Controllers\CommercialController;
 use App\Modules\Costing\Controllers\CostingController;
 use App\Modules\Crm\Controllers\PartnerController;
 use App\Modules\Documents\Controllers\DocumentController;
+use App\Modules\Finance\Controllers\FinanceController;
 use App\Modules\Identity\Controllers\AuthController;
 use App\Modules\Identity\Controllers\SecurityController;
 use App\Modules\Inventory\Controllers\InventoryController;
@@ -155,6 +156,13 @@ Route::middleware(['auth'])->group(function (): void {
         Route::post('/inspections', [QualityController::class, 'storeInspection'])->name('inspections.store');
         Route::post('/batches/{batchId}/status', [QualityController::class, 'releaseBatch'])->name('batches.status');
         Route::post('/processing', [QualityController::class, 'storeProcessing'])->name('processing.store');
+    });
+
+    Route::prefix('finance')->name('finance.')->group(function (): void {
+        Route::get('/', [FinanceController::class, 'index'])->name('index');
+        Route::post('/payments', [FinanceController::class, 'storePayment'])->name('payments.store');
+        Route::post('/payments/{id}/approve', [FinanceController::class, 'approvePayment'])->name('payments.approve');
+        Route::post('/payments/{id}/reverse', [FinanceController::class, 'reversePayment'])->name('payments.reverse');
     });
 
     Route::prefix('operations')->name('operations.')->group(function (): void {
