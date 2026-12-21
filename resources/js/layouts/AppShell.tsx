@@ -3,6 +3,7 @@ import {
   Bell,
   Building2,
   CreditCard,
+  Database,
   GitBranch,
   History,
   KeyRound,
@@ -39,6 +40,7 @@ const NAV_GROUPS: NavGroup[] = [
     label: 'Workspace',
     items: [
       { label: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
+      { label: 'Master Data', href: '/masters', icon: Database },
       { label: 'Onboarding', href: '/onboarding', icon: Building2 },
     ],
   },

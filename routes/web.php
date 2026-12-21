@@ -7,6 +7,7 @@ use App\Modules\AccessControl\Controllers\RoleController;
 use App\Modules\AccessControl\Controllers\TeamController;
 use App\Modules\Identity\Controllers\AuthController;
 use App\Modules\Identity\Controllers\SecurityController;
+use App\Modules\MasterData\Controllers\MasterDataController;
 use App\Modules\Platform\Controllers\SupportAccessController;
 use App\Modules\Tenancy\Controllers\BranchController;
 use App\Modules\Tenancy\Controllers\OnboardingController;
@@ -59,6 +60,14 @@ Route::middleware(['auth'])->group(function (): void {
 
     Route::get('/onboarding', [OnboardingController::class, 'show'])->name('onboarding.show');
     Route::post('/onboarding', [OnboardingController::class, 'store'])->name('onboarding.store');
+
+    Route::prefix('masters')->name('masters.')->group(function (): void {
+        Route::get('/', [MasterDataController::class, 'index'])->name('index');
+        Route::get('/export', [MasterDataController::class, 'exportCsv'])->name('export');
+        Route::post('/exchange-rates', [MasterDataController::class, 'storeExchangeRate'])->name('fx.store');
+        Route::post('/hs-codes', [MasterDataController::class, 'storeHsCode'])->name('hs.store');
+        Route::post('/records', [MasterDataController::class, 'storeCustomRecord'])->name('records.store');
+    });
 
     Route::get('/dashboard', function (TenantContext $context) {
         $stats = [

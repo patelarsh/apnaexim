@@ -92,6 +92,10 @@ Legend: `Planned` | `In Progress` | `Implemented` | `Tested` | `Blocked` | `Exte
 6. Verbatim 41-section spec archived in `docs/MASTER_SPEC.md` and mapped via traceability matrix in `docs/ARCHITECTURE_DECISIONS.md`.
 7. Commercial priority ordering confirmed (ADR-009), with billing architecture, security checks, and deployment readiness pulled forward before customer onboarding.
 
+### Mandatory Outstanding Verification Items (Carried from Phase 1.1)
+1. **MFA-verified administrator browser screenshots** (`Admin/Overview`, `Organizations`, `Subscriptions`, `AuditLogs` rendered under an authenticated MFA-verified platform staff session in Playwright).
+2. **Invitation acceptance & multi-organization switching Playwright E2E** (full browser flow reading Mailpit token, accepting invite, switching tenants via top-bar dropdown, confirming cross-tenant isolation in UI).
+
 ### Pending Approvals / Future Dependencies
 1. **OCI server authorization & inspection:** Explicit authorization required before connecting to, inspecting (CPU ARM64 vs x86-64, OS, cores, disk, network), modifying, or deploying to the existing 12 GB Oracle Cloud server.
 2. **Paid services:** Zero paid services or extra infrastructure purchased without approval.
