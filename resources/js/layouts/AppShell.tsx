@@ -323,13 +323,13 @@ export function AppShell({ title, breadcrumbs = [], children }: AppShellProps) {
           <div className="flex items-center gap-1.5 md:gap-2 shrink-0">
             <button
               type="button"
-              aria-label="Open global search (Ctrl+K)"
+              title="Open global search (Ctrl+K)"
               onClick={() => setSearchOpen(true)}
               className="hidden md:inline-flex h-9 items-center gap-2 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)] px-3 text-[13px] text-[var(--color-text-muted)] hover:bg-[var(--color-surface-subtle)]"
             >
               <Search className="h-4 w-4" aria-hidden="true" />
               <span>Search</span>
-              <kbd className="ml-2 text-[11px] text-[var(--color-text-muted)]">Ctrl K</kbd>
+              <kbd aria-hidden="true" className="ml-2 text-[11px] text-[var(--color-text-muted)]">Ctrl K</kbd>
             </button>
             <button
               type="button"

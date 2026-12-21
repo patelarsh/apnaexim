@@ -6,6 +6,15 @@ All notable changes to ApnaExim will be documented in this file. Format follows 
 
 ## [Unreleased]
 
+### Added & Verified (Phase 3 Complete: Operations, Logistics, Procurement, Inventory, Quality & Brand Identity) - 2026-12-21
+- **Brand Identity & Typography:** Added theme-aware ApnaExim logo & transparent AE icon (`LogoMark.tsx`, `public/brand/`), PNG favicon, self-hosted `@fontsource/montserrat`, and WCAG-verified `#0A2D5C` navy / `#FF6A00` orange palette in `resources/css/app.css`.
+- **Work Package A (Phase 3.1–3.4):** Fixed shipments migration (`2026_12_22_000001`), added `2026_12_22_000002` (VGM, D&D, freight quotes/contracts/expenses) and `2026_12_22_000003` (`shipment_document_checklists`), rebuilt `ShipmentController` & `ShipmentService` (ISO 6346 check-digit validation, payload limits, VGM, milestones), added `ShipmentDocumentService` + `Shipments/Index.tsx` & `Shipments/Show.tsx`, and verified 27 Document Engine templates (honest draft vs official external distinction).
+- **Work Package B (Phase 3.5–3.7):** Added `2026_12_22_000004` + `ProcurementService`, `LandedCostService`, `ProcurementController`, and `Procurement/Index.tsx` (requisitions, POs with maker-checker approval, partial GRNs with over-receipt guard, import orders + duty components, and exact `BigDecimal` landed cost allocation with remainder reconciliation).
+- **Work Package C (Phase 3.8–3.10):** Added `2026_12_22_000005` + `InventoryService`, `InventoryController`, and `Inventory/Index.tsx` (warehouses, locations, PostgreSQL `trg_immutable_stock_movements` immutability trigger, idempotent receipts, QC-hold & negative-stock guards, FEFO/FIFO picking, and valuation logs).
+- **Work Package D (Phase 3.11–3.12):** Added `2026_12_22_000006` + `QualityAndProcessingService`, `QualityController`, and `Quality/Index.tsx` (configurable quality parameters, COA inspections, quarantine/release inventory updates, and cleaning/grading/packing with yield/wastage & parent-child batch traceability).
+- **Work Package E & F (Phase 3.13–3.20):** Added `OperationsReportController`, `OperationalReminderService`, `Operations/Reports.tsx`, `Phase3DemoSeeder.php`, and `docs/PHASE_3_VERIFICATION_REPORT.md`.
+- **Verified Results:** Pint (`128 files PASS`), PHPStan Level 6 (`0 errors`), Pest (`45 passed, 451 assertions`), `tsc --noEmit` (`0 errors`), ESLint (`0 errors`), Vite build (`3.82s`), `composer audit` (0), `npm audit` (0), and Playwright + `axe-core` (`0` serious/critical violations, `0` console/page errors).
+
 ### Added & Verified (Phase 1.1 Foundation Completion & Local-First Strategy) - 2026-12-21
 - Recorded local-first development strategy (`ADR-011`) across `AGENTS.md`, `docs/ARCHITECTURE_DECISIONS.md`, `ROADMAP.md` (added Phase 1.1 and Phase 6), `PROJECT_STATUS.md`, and `README.md` (all localhost URLs, ports, and start/stop/restart commands).
 - Added migration `2026_12_21_000007_add_multi_tenant_switcher_and_session_helpers.php` (`user_sessions`, `fn_list_user_tenants`, `fn_find_invitation_by_token`).
