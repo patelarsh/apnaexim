@@ -5,6 +5,8 @@ declare(strict_types=1);
 use App\Http\Controllers\HealthController;
 use App\Modules\AccessControl\Controllers\RoleController;
 use App\Modules\AccessControl\Controllers\TeamController;
+use App\Modules\Catalog\Controllers\ProductController;
+use App\Modules\Crm\Controllers\PartnerController;
 use App\Modules\Identity\Controllers\AuthController;
 use App\Modules\Identity\Controllers\SecurityController;
 use App\Modules\MasterData\Controllers\MasterDataController;
@@ -67,6 +69,23 @@ Route::middleware(['auth'])->group(function (): void {
         Route::post('/exchange-rates', [MasterDataController::class, 'storeExchangeRate'])->name('fx.store');
         Route::post('/hs-codes', [MasterDataController::class, 'storeHsCode'])->name('hs.store');
         Route::post('/records', [MasterDataController::class, 'storeCustomRecord'])->name('records.store');
+    });
+
+    Route::prefix('partners')->name('partners.')->group(function (): void {
+        Route::get('/', [PartnerController::class, 'index'])->name('index');
+        Route::get('/export', [PartnerController::class, 'exportCsv'])->name('export');
+        Route::post('/', [PartnerController::class, 'store'])->name('store');
+        Route::get('/{id}', [PartnerController::class, 'show'])->name('show');
+        Route::post('/{id}/contacts', [PartnerController::class, 'addContact'])->name('contacts.store');
+        Route::post('/{id}/addresses', [PartnerController::class, 'addAddress'])->name('addresses.store');
+        Route::post('/{id}/activities', [PartnerController::class, 'addActivity'])->name('activities.store');
+    });
+
+    Route::prefix('products')->name('products.')->group(function (): void {
+        Route::get('/', [ProductController::class, 'index'])->name('index');
+        Route::post('/', [ProductController::class, 'store'])->name('store');
+        Route::get('/{id}', [ProductController::class, 'show'])->name('show');
+        Route::post('/{id}/packagings', [ProductController::class, 'addPackaging'])->name('packagings.store');
     });
 
     Route::get('/dashboard', function (TenantContext $context) {

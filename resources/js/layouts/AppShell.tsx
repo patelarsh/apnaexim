@@ -10,6 +10,7 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
+  Package,
   PanelLeftClose,
   PanelLeftOpen,
   Search,
@@ -40,6 +41,8 @@ const NAV_GROUPS: NavGroup[] = [
     label: 'Workspace',
     items: [
       { label: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
+      { label: 'Partners (CRM)', href: '/partners', icon: Users },
+      { label: 'Products', href: '/products', icon: Package },
       { label: 'Master Data', href: '/masters', icon: Database },
       { label: 'Onboarding', href: '/onboarding', icon: Building2 },
     ],
