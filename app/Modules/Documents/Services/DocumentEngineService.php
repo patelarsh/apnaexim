@@ -33,17 +33,18 @@ final class DocumentEngineService
         'debit_note' => ['name' => 'Debit Note', 'category' => 'adjustment', 'issuer' => 'exporter_issued', 'heading' => 'DEBIT NOTE', 'subtitle' => 'Controlled adjustment increasing receivable balance'],
         'credit_note' => ['name' => 'Credit Note', 'category' => 'adjustment', 'issuer' => 'exporter_issued', 'heading' => 'CREDIT NOTE', 'subtitle' => 'Controlled adjustment decreasing receivable balance'],
         /* Phase 3.4 Shipping & Customs Documentation */
-        'bill_of_lading' => ['name' => 'Bill of Lading', 'category' => 'shipping', 'issuer' => 'carrier_issued', 'heading' => 'BILL OF LADING', 'subtitle' => 'Carrier-issued sea waybill for cargo shipment. Official externally issued document.'],
-        'air_waybill' => ['name' => 'Air Waybill', 'category' => 'shipping', 'issuer' => 'carrier_issued', 'heading' => 'AIR WAYBILL', 'subtitle' => 'Carrier-issued air waybill for air cargo shipment. Official externally issued document.'],
-        'shipping_bill' => ['name' => 'Shipping Bill', 'category' => 'customs', 'issuer' => 'government_issued', 'heading' => 'SHIPPING BILL', 'subtitle' => 'Customs export documentation for export cargo. Officially issued by customs authority.'],
-        'bill_of_entry' => ['name' => 'Bill of Entry', 'category' => 'customs', 'issuer' => 'government_issued', 'heading' => 'BILL OF ENTRY', 'subtitle' => 'Customs import documentation for import cargo. Officially issued by customs authority.'],
-        'certificate_of_origin' => ['name' => 'Certificate of Origin', 'category' => 'customs', 'issuer' => 'government_issued', 'heading' => 'CERTIFICATE OF ORIGIN', 'subtitle' => 'Government-issued document certifying country of origin for spice exports.'],
-        'phytosanitary_certificate' => ['name' => 'Phytosanitary Certificate', 'category' => 'customs', 'issuer' => 'government_issued', 'heading' => 'PHYTOSANITARY CERTIFICATE', 'subtitle' => 'Government-issued document certifying spices are free from pests and diseases.'],
-        'fumigation_certificate' => ['name' => 'Fumigation Certificate', 'category' => 'customs', 'issuer' => 'government_issued', 'heading' => 'FUMIGATION CERTIFICATE', 'subtitle' => 'Government-issued document certifying pest treatment for exported cargo.'],
-        'insurance_certificate' => ['name' => 'Insurance Certificate', 'category' => 'shipping', 'issuer' => 'private_issued', 'heading' => 'INSURANCE CERTIFICATE', 'subtitle' => 'Marine cargo insurance policy certificate. Privately issued by insurer.'],
-        'inspection_certificate' => ['name' => 'Inspection Certificate', 'category' => 'quality', 'issuer' => 'draft_application', 'heading' => 'INSPECTION CERTIFICATE', 'subtitle' => 'Quality verification document. Internal draft for exporter review prior to final inspection.'],
+        'bill_of_lading' => ['name' => 'Bill of Lading (Draft)', 'category' => 'shipping', 'issuer' => 'draft_application', 'heading' => 'BILL OF LADING — DRAFT FOR CARRIER REVIEW', 'subtitle' => 'Internal draft prepared by exporter for carrier/forwarder BL verification. Not a carrier-issued Bill of Lading.'],
+        'air_waybill' => ['name' => 'Air Waybill (Draft)', 'category' => 'shipping', 'issuer' => 'draft_application', 'heading' => 'AIR WAYBILL — DRAFT FOR FORWARDER REVIEW', 'subtitle' => 'Internal draft prepared by exporter for air forwarder verification. Not a carrier-issued Air Waybill.'],
+        'shipping_bill' => ['name' => 'Shipping Bill (Draft Worksheet)', 'category' => 'customs', 'issuer' => 'draft_application', 'heading' => 'SHIPPING BILL — PREPARATION WORKSHEET', 'subtitle' => 'Internal customs preparation worksheet for CHA/ICEGATE filing. Not an official customs-issued Shipping Bill.'],
+        'bill_of_entry' => ['name' => 'Bill of Entry (Draft Worksheet)', 'category' => 'customs', 'issuer' => 'draft_application', 'heading' => 'BILL OF ENTRY — PREPARATION WORKSHEET', 'subtitle' => 'Internal import customs preparation worksheet. Not an official customs-issued Bill of Entry.'],
+        'certificate_of_origin' => ['name' => 'Certificate of Origin (Application Draft)', 'category' => 'customs', 'issuer' => 'draft_application', 'heading' => 'CERTIFICATE OF ORIGIN — APPLICATION DRAFT', 'subtitle' => 'Exporter application draft for Chamber of Commerce / authority issuance. Not an officially issued Certificate of Origin.'],
+        'phytosanitary_certificate' => ['name' => 'Phytosanitary Certificate (Application Draft)', 'category' => 'customs', 'issuer' => 'draft_application', 'heading' => 'PHYTOSANITARY CERTIFICATE — APPLICATION DRAFT', 'subtitle' => 'Exporter application draft for NPPO inspection. Not an officially issued Phytosanitary Certificate.'],
+        'fumigation_certificate' => ['name' => 'Fumigation Certificate (Request Draft)', 'category' => 'customs', 'issuer' => 'draft_application', 'heading' => 'FUMIGATION CERTIFICATE — TREATMENT REQUEST DRAFT', 'subtitle' => 'Internal treatment request draft. Official certificate must be issued by an accredited fumigation agency.'],
+        'insurance_certificate' => ['name' => 'Insurance Declaration (Draft)', 'category' => 'shipping', 'issuer' => 'draft_application', 'heading' => 'MARINE INSURANCE DECLARATION — DRAFT', 'subtitle' => 'Exporter cargo declaration draft for insurer policy issuance. Not an insurer-issued policy certificate.'],
+        'inspection_certificate' => ['name' => 'Inspection Certificate (Draft)', 'category' => 'quality', 'issuer' => 'draft_application', 'heading' => 'INSPECTION REQUEST / DRAFT WORKSHEET', 'subtitle' => 'Internal pre-shipment inspection worksheet. Official inspection/lab results must come from an authorized agency.'],
         'document_checklist' => ['name' => 'Document Checklist', 'category' => 'shipping', 'issuer' => 'draft_application', 'heading' => 'SHIPMENT DOCUMENT CHECKLIST', 'subtitle' => 'Per-shipment required documents tracking. Distinguishes collected vs pending items.'],
         'vgm_worksheet' => ['name' => 'VGM Worksheet', 'category' => 'shipping', 'issuer' => 'draft_application', 'heading' => 'VGM PREPARATION WORKSHEET', 'subtitle' => 'SOLAS Verified Gross Mass internal worksheet. Not a carrier-issued VGM certificate.'],
+        'cargo_manifest' => ['name' => 'Internal Cargo Manifest', 'category' => 'shipping', 'issuer' => 'draft_application', 'heading' => 'INTERNAL CARGO MANIFEST', 'subtitle' => 'Internal consolidation and container cargo summary for operations & forwarder coordination.'],
     ];
 
     public function __construct(
@@ -104,6 +105,55 @@ final class DocumentEngineService
         };
 
         $recArr = (array) $record;
+
+        // Enrich shipment source records with linked export order, organization, container, and checklist context
+        if ($sourceType === 'shipment') {
+            $recArr['port_of_loading'] = $recArr['port_of_loading'] ?? ($recArr['pol_code'] ?? null);
+            $recArr['port_of_discharge'] = $recArr['port_of_discharge'] ?? ($recArr['pod_code'] ?? null);
+            $recArr['shipment_mode'] = $recArr['shipment_mode'] ?? ($recArr['transport_mode'] ?? null);
+            $recArr['bl_awb_number'] = $recArr['bl_awb_number'] ?? ($recArr['bl_awb_ref'] ?? null);
+            $recArr['shipment_reference'] = $recArr['shipment_reference'] ?? ($recArr['booking_ref'] ?? ($recArr['shipment_number'] ?? null));
+            $recArr['vessel_flight'] = trim(($recArr['vessel_name'] ?? '').' '.($recArr['voyage_number'] ?? ($recArr['flight_number'] ?? ''))) ?: null;
+
+            if (! empty($recArr['export_order_id'])) {
+                $eo = DB::table('export_orders')
+                    ->where('tenant_id', $tenantId)
+                    ->where('id', $recArr['export_order_id'])
+                    ->first();
+                if ($eo !== null) {
+                    $eoArr = (array) $eo;
+                    foreach (['currency_code', 'incoterm', 'named_place', 'payment_terms', 'buyer_po_reference', 'country_of_origin', 'country_of_destination', 'exporter_snapshot', 'buyer_snapshot', 'consignee_snapshot'] as $k) {
+                        $recArr[$k] = $recArr[$k] ?? ($eoArr[$k] ?? null);
+                    }
+                    if ($items === []) {
+                        $items = DB::table('export_order_items')
+                            ->where('tenant_id', $tenantId)
+                            ->where('export_order_id', $recArr['export_order_id'])
+                            ->orderBy('sort_order')
+                            ->get()
+                            ->map(static fn (object $r): array => (array) $r)
+                            ->all();
+                    }
+                }
+            }
+
+            if (empty($recArr['exporter_snapshot'])) {
+                $org = DB::table('organizations')->where('tenant_id', $tenantId)->first();
+                if ($org !== null) {
+                    $recArr['exporter_snapshot'] = json_encode((array) $org);
+                }
+            }
+
+            $containers = DB::table('containers')
+                ->where('tenant_id', $tenantId)
+                ->where('shipment_id', $sourceId)
+                ->get(['container_number', 'seal_number', 'cargo_weight_kg', 'verified_gross_mass_kg', 'cbm']);
+            if ($containers->isNotEmpty()) {
+                $recArr['container_numbers'] = $containers->pluck('container_number')->implode(', ');
+                $recArr['seal_number'] = $containers->pluck('seal_number')->filter()->implode(', ');
+            }
+        }
+
         $currency = (string) ($recArr['currency_code'] ?? 'USD');
         $totalAmount = (string) ($recArr['total_amount'] ?? '0.0000');
 

@@ -77,9 +77,12 @@
   <table class="header-table">
     <tr>
       <td style="width: 58%;">
-        @php($logoPath = public_path('brand/apnaexim-logo.png'))
-        @if(is_file($logoPath))
-          <div style="margin-bottom: 6px;"><img src="{{ $logoPath }}" alt="ApnaExim" style="height: 28px; width: auto;"></div>
+        @php
+          $logoPath = public_path('brand/apnaexim-logo.png');
+          $logoDataUri = is_file($logoPath) ? 'data:image/png;base64,'.base64_encode((string) file_get_contents($logoPath)) : null;
+        @endphp
+        @if($logoDataUri)
+          <div style="margin-bottom: 6px;"><img src="{{ $logoDataUri }}" alt="ApnaExim" style="height: 24px; width: auto;"></div>
         @endif
         <div class="brand-name">{{ $doc['exporter']['legal_name'] ?? 'Exporter Organization' }}</div>
         @if(!empty($doc['exporter']['registered_address']))
