@@ -6,6 +6,17 @@ All notable changes to ApnaExim will be documented in this file. Format follows 
 
 ## [Unreleased]
 
+### Added & Verified (Phase 5 Complete: Commercial SaaS, Portals, Integrations, Automation & Optional AI) - 2026-12-21
+- **Work Package A (5.1–5.6):** Added `2026_12_24_000001`, `UsageMeteringService` (atomic usage counters, add-ons, hard/soft limits), extended `SubscriptionBillingController` (billing GSTIN/address, reactivation, data export/closure portability rights), `BillingWebhookController` (replay window guard), and `SupportAccessController` (MRR/ARR, org suspend/reactivate, plan versioning).
+- **Work Package B (5.7–5.13):** Added `2026_12_24_000002`, `PortalAndCommsService`, `PortalController`, `CommunicationsController`, and `Portals/Manage|Buyer|Supplier|Partner.tsx` + `Communications/Index.tsx` (strict partner-isolated portals, internal review queue, Mailpit email & opt-out consent guard).
+- **Work Package C (5.14–5.21):** Added `2026_12_24_000003`, `IntegrationHubService`, `IntegrationsController`, `ApiV1Controller` (`/api/v1/openapi.json`, `/partners`, `/orders`), and `Integrations/Index.tsx` (Tally XML export with dedup, scoped API keys, SSRF-protected HMAC webhooks, disabled-without-credentials Zoho/FX/tracking/gov contracts).
+- **Work Package D (5.22–5.24):** Added `2026_12_24_000004`, `MigrationAutomationTaskService`, `OperationsAutomationController`, and `Automation/Index.tsx` (formula-injection-safe bulk import dry-run/approval, loop-guarded whitelisted automation engine, team tasks).
+- **Work Package E & F (5.25–5.36):** Added `2026_12_24_000005` & `000006`, `AiAndOcrService`, `AiAssistantController`, `SupportCenterController`, `Ai/Index.tsx`, `Support/Index.tsx`, `Help/Index.tsx`, `Phase5DemoSeeder`, `PostgresRlsIsolationTest` coverage for all 28 new Phase 5 tables, `verify-phase5.mjs`, and `docs/PHASE_5_VERIFICATION_REPORT.md`.
+- **Verified Results:** Pint (`171 files PASS`), PHPStan Level 6 (`0 errors`), Pest (`60 passed, 680 assertions`), `tsc --noEmit` (`0 errors`), ESLint (`0 errors`), Vite build (`10.53s`), `composer audit` (0), `npm audit` (0), and Playwright + `axe-core` (`0` violations across all 8 Phase 5 routes, `0` console/page errors).
+
+### Phase 4 Accepted & Phase 5 Initiated - 2026-12-21
+- **Phase 4 Acceptance:** Phase 4 (Operational Finance, Banking/LC, Realization & Indian EXIM Compliance) conditionally accepted; manual screen-reader/keyboard accessibility walkthroughs remain mandatory before Phase 6 commercial launch.
+
 ### Added & Verified (Phase 4 Complete: Operational Finance, Banking/LC, Realization & Indian EXIM Compliance) - 2026-12-21
 - **Work Package A (4.1–4.3):** Added `2026_12_23_000001` (with `trg_immutable_finance_payments`), `OperationalFinanceService`, `FinanceController`, `Finance/Index.tsx`, and `Phase4FinanceArApTest` (maker-checker payment approvals, idempotent receipts, multi-invoice/partial allocations, over-allocation guard, FX gain/loss, controlled reversals, 3-way PO/GRN/invoice match, AR/AP aging buckets).
 - **Work Package B (4.4–4.7):** Added `2026_12_23_000002`, `BankingAndLcService`, `BankingAndLcController`, `Finance/BankingAndLc.tsx`, and `Phase4BankingFxAndLcTest` (SHA-256 deduplicated bank statement import, reconciliation approval, FX rate snapshots, UCP 600 LC tolerance tracking).

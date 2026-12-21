@@ -117,14 +117,14 @@
 | 19 | Quality management & COA workflows | P3 | `Quality` | `DATABASE.md` | Agri/spice params configurable, never fabricates lab results |
 | 20 | Trade finance & accounting strategy | P2-P3 (GL deferred) | `Finance` | `ADR-007`, `DATABASE.md` | Operational AR/AP/profitability + Tally/Zoho priority; GL-ready extension points |
 | 21 | International payment management (TT/LC/DP/DA/eBRC) | P3 | `Finance` | `DATABASE.md` | Payment schedules, LC expiry alerts, realization tracking, no unlicensed intermediation |
-| 22 | Indian export-import compliance engine | P4 | `Compliance` | `ARCHITECTURE.md` | Effective-dated rules with citations; qualified compliance review before launch |
-| 23 | Compliance calendar & reminders | P4 | `Compliance` | `ARCHITECTURE.md` | In-app + email reminders with delivery & retry log |
+| 22 | Indian export-import compliance engine | P4 (Accepted) | `Compliance` | `ARCHITECTURE.md` | Effective-dated rules with citations; qualified compliance review before launch |
+| 23 | Compliance calendar & reminders | P4 (Accepted) | `Compliance` | `ARCHITECTURE.md` | In-app + email reminders with delivery & retry log |
 | 24 | Reporting and analytics | P3 | `Reporting` | `ROADMAP.md` | Tenant/RBAC scoped, saved reports, async PDF/XLSX export |
 | 25 | Customer operational dashboard | P2 (grows P3) | `Reporting` | `DESIGN_SYSTEM.md` | Real DB queries only; zero fabricated metrics or deltas |
-| 26 | Buyer and supplier external portal | P4 | `Portal` | `PERMISSIONS.md` | Strict `partner_id` + `shared_with_partner` isolation, expiring links |
-| 27 | Subscription & SaaS billing (Razorpay-first) | P1 arch / P2 MVP | `Billing` | `ADR-006`, `API.md` | Interface decoupled, configurable plans, idempotent webhooks, grace/read-only |
-| 28 | AI & intelligent automation (optional) | P5 | `AiAssistance` | `SECURITY.md`, `ADR-010` | Untrusted input boundary, human confirmation, org kill-switch |
-| 29 | Modular integration framework | P2-P4 | `Integrations` | `ARCHITECTURE.md` | Encrypted creds, retries, signed webhooks, honest disabled states |
+| 26 | Buyer and supplier external portal | P5 (Verified) | `Portal` | `PERMISSIONS.md` | Strict `partner_id` + `portal_accounts` isolation, internal review queue |
+| 27 | Subscription & SaaS billing (Razorpay-first) | P5 (Verified) | `Billing` | `ADR-006`, `API.md` | Atomic usage metering, plan versioning, replay-protected webhooks, portability |
+| 28 | AI & intelligent automation (optional) | P5 (Verified) | `AiAssistance` | `SECURITY.md`, `ADR-010` | Opt-in consent, PII redaction, prompt-injection guard, human review |
+| 29 | Modular integration framework | P5 (Verified) | `Integrations` | `ARCHITECTURE.md` | Tally XML, scoped API v1, SSRF-safe webhooks, honest disabled states |
 | 30 | Enterprise security (OWASP ASVS Level 2) | P1-Launch | All | `SECURITY.md` | SAST/DAST/audit clean, zero-egress PDF, external pen-test zero Crit/High |
 | 31 | Tamper-resistant audit logs | P1 | `Governance` | `DATABASE.md`, `SECURITY.md` | `apnaexim_app` INSERT/SELECT only, redacted diffs, request ID |
 | 32 | Privacy & data governance (DPDP / GDPR) | P4 | `Governance` | `SECURITY.md` | Consent, DSR export/deletion, retention, legal holds; legal review |

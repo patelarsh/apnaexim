@@ -73,6 +73,18 @@ const NAV_GROUPS: NavGroup[] = [
     ],
   },
   {
+    label: 'Portals & Integrations',
+    items: [
+      { label: 'Partner Portals', href: '/portals', icon: Users },
+      { label: 'Communications', href: '/communications', icon: FileText },
+      { label: 'Integrations & API', href: '/integrations', icon: Database },
+      { label: 'Automation & Tasks', href: '/automation', icon: FileText },
+      { label: 'AI & OCR (Optional)', href: '/ai', icon: ShieldCheck },
+      { label: 'Support Tickets', href: '/support', icon: UserCheck },
+      { label: 'Help Center', href: '/help', icon: FileText },
+    ],
+  },
+  {
     label: 'Administration',
     items: [
       { label: 'Organization', href: '/settings/organization', icon: Building2 },

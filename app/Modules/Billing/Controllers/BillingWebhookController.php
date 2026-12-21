@@ -27,6 +27,12 @@ final class BillingWebhookController
     {
         $rawBody = $request->getContent();
         $signature = (string) $request->header('X-Razorpay-Signature', '');
+        $timestampHeader = $request->header('X-Razorpay-Timestamp');
+        if ($timestampHeader !== null && ctype_digit((string) $timestampHeader)) {
+            if (abs(now('UTC')->timestamp - (int) $timestampHeader) > 300) {
+                return response()->json(['error' => 'replay_window_exceeded'], 401);
+            }
+        }
 
         if (! $this->gateway->verifyWebhookSignature($rawBody, $signature)) {
             return response()->json(['error' => 'invalid_signature'], 401);
@@ -88,7 +94,15 @@ final class BillingWebhookController
                             'grace_ends_at' => now('UTC')->addDays((int) config('billing.grace_period_days', 7)),
                             'updated_at' => now('UTC'),
                         ]);
-                } elseif (in_array($event, ['subscription.charged', 'subscription.activated', 'payment.captured'], true)) {
+                } elseif ($event === 'subscription.cancelled') {
+                    DB::table('subscriptions')
+                        ->where('tenant_id', $tenantId)
+                        ->update([
+                            'status' => 'cancelled',
+                            'cancelled_at' => now('UTC'),
+                            'updated_at' => now('UTC'),
+                        ]);
+                } elseif (in_array($event, ['subscription.charged', 'subscription.activated', 'payment.captured', 'invoice.paid'], true)) {
                     DB::table('subscriptions')
                         ->where('tenant_id', $tenantId)
                         ->update([

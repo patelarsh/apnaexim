@@ -5,6 +5,8 @@ declare(strict_types=1);
 use App\Http\Controllers\HealthController;
 use App\Modules\AccessControl\Controllers\RoleController;
 use App\Modules\AccessControl\Controllers\TeamController;
+use App\Modules\AiAssistance\Controllers\AiAssistantController;
+use App\Modules\Automation\Controllers\OperationsAutomationController;
 use App\Modules\Billing\Controllers\SubscriptionBillingController;
 use App\Modules\Catalog\Controllers\ProductController;
 use App\Modules\Commercial\Controllers\CommercialController;
@@ -17,11 +19,15 @@ use App\Modules\Finance\Controllers\FinanceController;
 use App\Modules\Finance\Controllers\ProfitabilityController;
 use App\Modules\Identity\Controllers\AuthController;
 use App\Modules\Identity\Controllers\SecurityController;
+use App\Modules\Integrations\Controllers\IntegrationsController;
 use App\Modules\Inventory\Controllers\InventoryController;
 use App\Modules\MasterData\Controllers\MasterDataController;
 use App\Modules\Platform\Controllers\ExecutiveReportController;
 use App\Modules\Platform\Controllers\OperationsReportController;
 use App\Modules\Platform\Controllers\SupportAccessController;
+use App\Modules\Platform\Controllers\SupportCenterController;
+use App\Modules\Portal\Controllers\CommunicationsController;
+use App\Modules\Portal\Controllers\PortalController;
 use App\Modules\Procurement\Controllers\ProcurementController;
 use App\Modules\Quality\Controllers\QualityController;
 use App\Modules\Shipments\Http\Controllers\ShipmentController;
@@ -203,6 +209,57 @@ Route::middleware(['auth'])->group(function (): void {
         Route::delete('/shares/{shareId}', [DocumentController::class, 'revokeShare'])->name('shares.revoke');
     });
 
+    Route::prefix('portals')->name('portals.')->group(function (): void {
+        Route::get('/', [PortalController::class, 'manage'])->name('manage');
+        Route::post('/invite', [PortalController::class, 'invite'])->name('invite');
+        Route::post('/submissions/{id}/review', [PortalController::class, 'reviewSubmission'])->name('submissions.review');
+    });
+
+    Route::prefix('portal')->name('portal.')->group(function (): void {
+        Route::get('/invitations/{token}', [PortalController::class, 'acceptInvitation'])->name('accept');
+        Route::get('/buyer', [PortalController::class, 'buyer'])->name('buyer');
+        Route::get('/supplier', [PortalController::class, 'supplier'])->name('supplier');
+        Route::get('/partner', [PortalController::class, 'partner'])->name('partner');
+        Route::post('/{portalType}/submit', [PortalController::class, 'submit'])->name('submit');
+    });
+
+    Route::prefix('communications')->name('communications.')->group(function (): void {
+        Route::get('/', [CommunicationsController::class, 'index'])->name('index');
+        Route::post('/email', [CommunicationsController::class, 'sendEmail'])->name('email');
+        Route::post('/consent', [CommunicationsController::class, 'recordConsent'])->name('consent');
+    });
+
+    Route::prefix('integrations')->name('integrations.')->group(function (): void {
+        Route::get('/', [IntegrationsController::class, 'index'])->name('index');
+        Route::post('/mappings', [IntegrationsController::class, 'saveMapping'])->name('mappings.save');
+        Route::get('/tally/export', [IntegrationsController::class, 'exportTallyXml'])->name('tally.export');
+        Route::post('/api-keys', [IntegrationsController::class, 'issueApiKey'])->name('api-keys.issue');
+        Route::delete('/api-keys/{id}', [IntegrationsController::class, 'revokeApiKey'])->name('api-keys.revoke');
+        Route::post('/webhooks', [IntegrationsController::class, 'registerWebhook'])->name('webhooks.register');
+    });
+
+    Route::prefix('automation')->name('automation.')->group(function (): void {
+        Route::get('/', [OperationsAutomationController::class, 'index'])->name('index');
+        Route::post('/rules', [OperationsAutomationController::class, 'storeRule'])->name('rules.store');
+        Route::post('/tasks', [OperationsAutomationController::class, 'storeTask'])->name('tasks.store');
+        Route::post('/tasks/{id}/complete', [OperationsAutomationController::class, 'completeTask'])->name('tasks.complete');
+    });
+
+    Route::prefix('ai')->name('ai.')->group(function (): void {
+        Route::get('/', [AiAssistantController::class, 'index'])->name('index');
+        Route::post('/config', [AiAssistantController::class, 'updateConfig'])->name('config');
+        Route::post('/suggest', [AiAssistantController::class, 'suggest'])->name('suggest');
+        Route::post('/extractions/{id}/review', [AiAssistantController::class, 'reviewExtraction'])->name('extractions.review');
+    });
+
+    Route::prefix('support')->name('support.')->group(function (): void {
+        Route::get('/', [SupportCenterController::class, 'index'])->name('index');
+        Route::post('/', [SupportCenterController::class, 'store'])->name('store');
+        Route::post('/{id}/resolve', [SupportCenterController::class, 'resolve'])->name('resolve');
+    });
+
+    Route::get('/help', [SupportCenterController::class, 'helpCenter'])->name('help');
+
     Route::get('/dashboard', function (TenantContext $context) {
         $stats = [
             'branches' => 0,
@@ -253,8 +310,11 @@ Route::middleware(['auth'])->group(function (): void {
         Route::delete('/roles/{id}', [RoleController::class, 'destroy'])->name('roles.destroy');
 
         Route::get('/billing', [SubscriptionBillingController::class, 'index'])->name('billing');
+        Route::post('/billing/profile', [SubscriptionBillingController::class, 'updateProfile'])->name('billing.profile');
         Route::post('/billing/cancel', [SubscriptionBillingController::class, 'cancel'])->name('billing.cancel');
+        Route::post('/billing/reactivate', [SubscriptionBillingController::class, 'reactivate'])->name('billing.reactivate');
         Route::post('/billing/change-plan', [SubscriptionBillingController::class, 'changePlan'])->name('billing.change-plan');
+        Route::post('/billing/portability', [SubscriptionBillingController::class, 'requestPortability'])->name('billing.portability');
 
         Route::get('/security', [SecurityController::class, 'index'])->name('security');
         Route::delete('/security/sessions/{id}', [SecurityController::class, 'revokeSession'])->name('security.sessions.revoke');
@@ -284,6 +344,8 @@ Route::middleware(['auth'])->group(function (): void {
 Route::middleware(['auth', 'platform.mfa'])->prefix('admin')->name('admin.')->group(function (): void {
     Route::get('/', [SupportAccessController::class, 'adminOverview'])->name('overview');
     Route::get('/organizations', [SupportAccessController::class, 'adminOrganizations'])->name('organizations');
+    Route::post('/organizations/{tenantId}/suspend', [SupportAccessController::class, 'suspendOrganization'])->name('organizations.suspend');
+    Route::post('/organizations/{tenantId}/reactivate', [SupportAccessController::class, 'reactivateOrganization'])->name('organizations.reactivate');
     Route::get('/subscriptions', [SupportAccessController::class, 'adminSubscriptions'])->name('subscriptions');
     Route::patch('/subscriptions/plans/{id}', [SupportAccessController::class, 'updatePlan'])->name('subscriptions.plans.update');
     Route::get('/audit-logs', [SupportAccessController::class, 'adminAuditLogs'])->name('audit-logs');

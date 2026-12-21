@@ -70,6 +70,15 @@ it('enables and forces RLS on all required tenant-owned tables', function (): vo
         'export_realizations', 'import_settlements', 'operational_expenses',
         'compliance_registrations', 'regulatory_rules', 'gst_tax_records',
         'export_incentive_claims', 'compliance_calendar_items', 'trade_screening_records',
+        // Phase 5 tenant-owned tables
+        'tenant_addons', 'usage_meters', 'subscription_refunds', 'data_portability_requests',
+        'portal_invitations', 'portal_accounts', 'portal_submissions', 'document_comments',
+        'notification_preferences', 'communication_logs', 'messaging_consents', 'shipment_partner_assignments',
+        'integration_connections', 'accounting_mappings', 'accounting_exports', 'api_credentials',
+        'webhook_endpoints', 'webhook_deliveries', 'carrier_tracking_events',
+        'import_jobs', 'automation_rules', 'automation_executions', 'operational_tasks', 'operational_task_comments',
+        'ai_configurations', 'document_extractions', 'ai_audit_logs',
+        'support_tickets', 'support_ticket_replies',
     ];
 
     $rows = DB::select(

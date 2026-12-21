@@ -1,18 +1,42 @@
-import { Head, router, usePage } from '@inertiajs/react';
+import { Head, router, useForm, usePage } from '@inertiajs/react';
 import { Button } from '@/components/ui/Button';
 import { StatusTag } from '@/components/ui/StatusTag';
 import { AppShell } from '@/layouts/AppShell';
 import type { SharedProps, SubscriptionPlanRow } from '@/types';
+
+interface UsageMeterRow {
+  metric_key: string;
+  entitlement_key: string;
+  period_key: string;
+  used: number;
+  limit: string;
+  utilization_pct: number;
+  upgrade_recommended: boolean;
+}
+
+interface PortabilityRow {
+  id: string;
+  request_type: string;
+  status: string;
+  legal_hold: boolean;
+  created_at: string;
+}
 
 interface ActiveSubscription {
   id: string;
   status: string;
   billing_cycle: string;
   gateway_provider: string;
+  plan_version?: number;
+  frozen_monthly_price?: string | null;
+  frozen_annual_price?: string | null;
+  billing_gstin?: string | null;
+  billing_address?: string | null;
   trial_ends_at: string | null;
   current_period_end: string | null;
   grace_ends_at: string | null;
   cancelled_at: string | null;
+  suspended_at?: string | null;
   plan_code: string;
   plan_name: string;
   monthly_price: string | null;
@@ -46,6 +70,8 @@ export default function SettingsBilling({
   subscription = null,
   invoices = [],
   payments = [],
+  usage = [],
+  portability_requests = [],
 }: {
   gateway_configured: boolean;
   gateway_name: string;
@@ -53,8 +79,14 @@ export default function SettingsBilling({
   subscription?: ActiveSubscription | null;
   invoices?: SubInvoice[];
   payments?: SubPayment[];
+  usage?: UsageMeterRow[];
+  portability_requests?: PortabilityRow[];
 }) {
   const { errors } = usePage<SharedProps>().props;
+  const profileForm = useForm({
+    billing_gstin: subscription?.billing_gstin ?? '',
+    billing_address: subscription?.billing_address ?? '',
+  });
 
   return (
     <AppShell
@@ -101,16 +133,134 @@ export default function SettingsBilling({
                 {subscription.trial_ends_at && ` | Trial ends: ${subscription.trial_ends_at.slice(0, 10)}`}
               </div>
             </div>
-            {subscription.status !== 'cancelled' && (
-              <Button
-                variant="secondary"
-                size="sm"
-                onClick={() => router.post('/settings/billing/cancel')}
-              >
-                Cancel subscription
-              </Button>
-            )}
+            <div className="flex items-center gap-2">
+              {subscription.status !== 'cancelled' && subscription.status !== 'suspended' ? (
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => router.post('/settings/billing/cancel')}
+                >
+                  Cancel subscription
+                </Button>
+              ) : (
+                <Button
+                  variant="primary"
+                  size="sm"
+                  onClick={() => router.post('/settings/billing/reactivate')}
+                >
+                  Reactivate subscription
+                </Button>
+              )}
+            </div>
           </div>
+        )}
+
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <section className="border border-[var(--color-border)] bg-[var(--color-surface)] rounded-[8px] p-4 space-y-3">
+            <h2 className="text-[14px] font-semibold">Billing profile &amp; GSTIN</h2>
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                profileForm.post('/settings/billing/profile');
+              }}
+              className="space-y-3 text-[13px]"
+            >
+              <div>
+                <label htmlFor="billing-gstin" className="block text-[12px] text-[var(--color-text-muted)] mb-1">
+                  Organization GSTIN (optional)
+                </label>
+                <input
+                  id="billing-gstin"
+                  type="text"
+                  value={profileForm.data.billing_gstin}
+                  onChange={(e) => profileForm.setData('billing_gstin', e.target.value.toUpperCase())}
+                  placeholder="24AABCU9603R1ZM"
+                  className="w-full h-9 px-3 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] font-mono"
+                />
+              </div>
+              <div>
+                <label htmlFor="billing-address" className="block text-[12px] text-[var(--color-text-muted)] mb-1">
+                  Billing address
+                </label>
+                <input
+                  id="billing-address"
+                  type="text"
+                  value={profileForm.data.billing_address}
+                  onChange={(e) => profileForm.setData('billing_address', e.target.value)}
+                  className="w-full h-9 px-3 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)]"
+                />
+              </div>
+              <Button type="submit" size="sm" variant="secondary" disabled={profileForm.processing}>
+                Save billing profile
+              </Button>
+            </form>
+          </section>
+
+          <section className="border border-[var(--color-border)] bg-[var(--color-surface)] rounded-[8px] p-4 space-y-3">
+            <h2 className="text-[14px] font-semibold">Data portability &amp; account closure</h2>
+            <p className="text-[12px] text-[var(--color-text-muted)]">
+              Organization data export and account closure rights remain available regardless of subscription status.
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <Button
+                size="sm"
+                variant="secondary"
+                onClick={() => router.post('/settings/billing/portability', { request_type: 'export' })}
+              >
+                Request full data export
+              </Button>
+              <Button
+                size="sm"
+                variant="secondary"
+                onClick={() => router.post('/settings/billing/portability', { request_type: 'account_closure', reason: 'Requested from billing center' })}
+              >
+                Request account closure
+              </Button>
+            </div>
+            {portability_requests.length > 0 && (
+              <ul className="divide-y divide-[var(--color-border)] text-[12px] pt-1">
+                {portability_requests.slice(0, 3).map((req) => (
+                  <li key={req.id} className="py-1.5 flex items-center justify-between">
+                    <span className="font-mono">{req.request_type}</span>
+                    <StatusTag tone="neutral" label={req.status} />
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        </div>
+
+        {usage.length > 0 && (
+          <section className="border border-[var(--color-border)] bg-[var(--color-surface)] rounded-[8px] overflow-hidden">
+            <div className="px-4 py-3 border-b border-[var(--color-border)]">
+              <h2 className="text-[14px] font-semibold">Current billing period usage</h2>
+            </div>
+            <table className="w-full text-left border-collapse text-[12px]">
+              <thead className="border-b border-[var(--color-border)] bg-[var(--color-bg)]">
+                <tr>
+                  <th className="py-2 px-3">Metric</th>
+                  <th className="py-2 px-3">Used</th>
+                  <th className="py-2 px-3">Entitlement limit</th>
+                  <th className="py-2 px-3">Status</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[var(--color-border)]">
+                {usage.map((u) => (
+                  <tr key={u.metric_key}>
+                    <td className="py-2 px-3 font-mono">{u.metric_key}</td>
+                    <td className="py-2 px-3 tabular-nums">{u.used}</td>
+                    <td className="py-2 px-3 tabular-nums">{u.limit}</td>
+                    <td className="py-2 px-3">
+                      <StatusTag
+                        tone={u.upgrade_recommended ? 'warning' : 'success'}
+                        label={u.upgrade_recommended ? 'Near limit' : 'Within limit'}
+                      />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </section>
         )}
 
         <section className="space-y-3">
