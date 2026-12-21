@@ -10,12 +10,14 @@ use App\Modules\Automation\Controllers\OperationsAutomationController;
 use App\Modules\Billing\Controllers\SubscriptionBillingController;
 use App\Modules\Catalog\Controllers\ProductController;
 use App\Modules\Commercial\Controllers\CommercialController;
+use App\Modules\Commercial\Controllers\ConnectedWorkspaceController;
 use App\Modules\Compliance\Controllers\ComplianceController;
 use App\Modules\Costing\Controllers\CostingController;
 use App\Modules\Crm\Controllers\PartnerController;
 use App\Modules\Documents\Controllers\DirectDocumentController;
 use App\Modules\Documents\Controllers\DocumentBrandingController;
 use App\Modules\Documents\Controllers\DocumentController;
+use App\Modules\Documents\Controllers\ShipmentDocumentPackController;
 use App\Modules\Finance\Controllers\BankingAndLcController;
 use App\Modules\Finance\Controllers\FinanceController;
 use App\Modules\Finance\Controllers\ProfitabilityController;
@@ -138,6 +140,7 @@ Route::middleware(['auth'])->group(function (): void {
         Route::post('/inquiries', [CommercialController::class, 'storeInquiry'])->name('inquiries.store');
         Route::post('/quotations', [CommercialController::class, 'storeQuotation'])->name('quotations.store');
         Route::post('/adjustment-notes', [CommercialController::class, 'storeAdjustmentNote'])->name('adjustment-notes.store');
+        Route::get('/workspace/{type}/{id}', [ConnectedWorkspaceController::class, 'show'])->name('workspace');
         Route::get('/{type}/{id}', [CommercialController::class, 'show'])->name('show');
         Route::post('/{type}/{id}/convert', [CommercialController::class, 'convert'])->name('convert');
     });
@@ -216,6 +219,8 @@ Route::middleware(['auth'])->group(function (): void {
 
     Route::prefix('documents')->name('documents.')->group(function (): void {
         Route::get('/', [DocumentController::class, 'index'])->name('index');
+        Route::get('/shipment-pack', [ShipmentDocumentPackController::class, 'index'])->name('shipment-pack');
+        Route::post('/shipment-pack/generate', [ShipmentDocumentPackController::class, 'generate'])->name('shipment-pack.generate');
         Route::get('/create', [DirectDocumentController::class, 'create'])->name('create');
         Route::post('/direct', [DirectDocumentController::class, 'store'])->name('direct.store');
         Route::post('/quick-partner', [DirectDocumentController::class, 'quickPartner'])->name('quick-partner');

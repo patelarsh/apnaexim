@@ -113,6 +113,12 @@ export default function DocumentsIndex({ documents, shares, templates }: Props) 
             >
               + Packing List
             </Link>
+            <Link
+              href="/documents/shipment-pack"
+              className="inline-flex items-center gap-1.5 h-9 px-3 rounded-[6px] border border-[var(--color-accent)] text-[var(--color-accent)] bg-[var(--color-bg)] text-[13px] font-medium hover:bg-[var(--color-surface-subtle)]"
+            >
+              Prepare Shipping Docs
+            </Link>
           </div>
           <div className="relative w-full sm:w-64">
             <Search className="h-3.5 w-3.5 absolute left-2.5 top-2.5 text-[var(--color-text-muted)]" />

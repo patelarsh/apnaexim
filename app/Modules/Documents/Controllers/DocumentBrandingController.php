@@ -31,7 +31,7 @@ final class DocumentBrandingController
     {
         $tenantId = $this->context->tenantId();
         $userId = (string) $request->user()?->id;
-        $this->permissions->assertOrgPermission($tenantId, $userId, 'org.manage');
+        $this->permissions->assertOrgPermission($tenantId, $userId, 'organization.manage');
 
         return Inertia::render('Settings/DocumentBranding', [
             'branding' => $this->branding->getForTenant($tenantId),
@@ -47,7 +47,7 @@ final class DocumentBrandingController
     {
         $tenantId = $this->context->tenantId();
         $userId = (string) $request->user()?->id;
-        $this->permissions->assertOrgPermission($tenantId, $userId, 'org.manage');
+        $this->permissions->assertOrgPermission($tenantId, $userId, 'organization.manage');
 
         $validated = $request->validate([
             'document_template_family' => ['required', Rule::in(DocumentBrandingService::TEMPLATE_FAMILIES)],
@@ -109,7 +109,7 @@ final class DocumentBrandingController
     {
         $tenantId = $this->context->tenantId();
         $userId = (string) $request->user()?->id;
-        $this->permissions->assertOrgPermission($tenantId, $userId, 'org.manage');
+        $this->permissions->assertOrgPermission($tenantId, $userId, 'organization.manage');
 
         DB::table('organizations')
             ->where('tenant_id', $tenantId)
@@ -133,7 +133,7 @@ final class DocumentBrandingController
     {
         $tenantId = $this->context->tenantId();
         $userId = (string) $request->user()?->id;
-        $this->permissions->assertOrgPermission($tenantId, $userId, 'org.manage');
+        $this->permissions->assertOrgPermission($tenantId, $userId, 'organization.manage');
 
         $family = (string) $request->query('family', '');
         $templateCode = (string) $request->query('template', 'commercial_invoice');

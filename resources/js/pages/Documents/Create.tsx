@@ -3,6 +3,7 @@ import { ChevronDown, Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { AppShell } from '@/layouts/AppShell';
+import { handleEnterNextField } from '@/lib/keyboard';
 
 interface PartnerOpt {
   id: string;
@@ -191,7 +192,7 @@ export default function DirectDocumentCreate({
     >
       <Head title="Create Document — ApnaExim" />
 
-      <div className="space-y-4 max-w-5xl">
+      <form onSubmit={(e) => e.preventDefault()} onKeyDown={handleEnterNextField} className="space-y-4 max-w-5xl">
         {/* Document Type Selector */}
         <div className="flex flex-wrap gap-2">
           {DOC_TYPES.map((dt) => (
@@ -469,7 +470,7 @@ export default function DirectDocumentCreate({
             </div>
           </div>
         </section>
-      </div>
+      </form>
     </AppShell>
   );
 }

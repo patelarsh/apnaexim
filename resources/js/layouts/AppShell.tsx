@@ -32,6 +32,7 @@ import {
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { LogoMark } from '@/components/ui/LogoMark';
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
+import { APP_SHORTCUTS, isTypingTarget } from '@/lib/keyboard';
 import { cn } from '@/lib/utils';
 import type { SharedProps } from '@/types';
 
@@ -102,6 +103,7 @@ const QUICK_CREATE_ITEMS = [
   { label: 'Quotation', href: '/documents/create?type=quotation' },
   { label: 'Proforma Invoice', href: '/documents/create?type=proforma_invoice' },
   { label: 'Packing List', href: '/documents/create?type=packing_list' },
+  { label: 'Prepare Shipping Docs (Pack)', href: '/documents/shipment-pack' },
   { label: 'Customer / Supplier', href: '/partners' },
   { label: 'Product / SKU', href: '/products' },
   { label: 'Export Shipment', href: '/shipments' },
@@ -129,6 +131,8 @@ export function AppShell({ title, breadcrumbs = [], children }: AppShellProps) {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [quickCreateOpen, setQuickCreateOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [shortcutsOpen, setShortcutsOpen] = useState(false);
+  const gPrefixRef = useRef<number>(0);
   const [searchQuery, setSearchQuery] = useState('');
   const [searchResults, setSearchResults] = useState<{ features: SearchHit[]; records: SearchHit[] }>({
     features: [],
@@ -146,18 +150,66 @@ export function AppShell({ title, breadcrumbs = [], children }: AppShellProps) {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         setSearchOpen((prev) => !prev);
-      } else if (e.key === 'Escape') {
+        return;
+      }
+      if (e.key === 'Escape') {
         setQuickCreateOpen(false);
+        setShortcutsOpen(false);
         if (searchOpen) setSearchOpen(false);
         if (mobileOpen) {
           setMobileOpen(false);
           menuButtonRef.current?.focus();
         }
+        return;
+      }
+      if (e.altKey && !e.ctrlKey && !e.metaKey) {
+        const k = e.key.toLowerCase();
+        if (k === 'n') {
+          e.preventDefault();
+          setQuickCreateOpen((prev) => !prev);
+        } else if (k === 'i') {
+          e.preventDefault();
+          router.visit('/documents/create?type=commercial_invoice');
+        } else if (k === 'm') {
+          e.preventDefault();
+          router.visit('/documents/shipment-pack');
+        }
+        return;
+      }
+      if (isTypingTarget(e.target) || e.ctrlKey || e.metaKey || e.altKey) return;
+
+      if (e.key === '?') {
+        e.preventDefault();
+        setShortcutsOpen((prev) => !prev);
+        return;
+      }
+
+      const keyLower = e.key.toLowerCase();
+      const now = Date.now();
+      if (keyLower === 'g') {
+        gPrefixRef.current = now;
+        return;
+      }
+      if (now - gPrefixRef.current < 900) {
+        gPrefixRef.current = 0;
+        const routeMap: Record<string, string> = {
+          h: '/dashboard',
+          s: '/commercial',
+          d: '/documents',
+          l: '/shipments',
+          p: '/finance',
+          c: '/partners',
+        };
+        const targetRoute = routeMap[keyLower];
+        if (targetRoute) {
+          e.preventDefault();
+          router.visit(targetRoute);
+        }
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [searchOpen, mobileOpen]);
+  }, [searchOpen, mobileOpen, shortcutsOpen]);
 
   useEffect(() => {
     if (!searchOpen) return;
@@ -634,6 +686,51 @@ export function AppShell({ title, breadcrumbs = [], children }: AppShellProps) {
                   No matching features or records found.
                 </div>
               )}
+            </div>
+          </div>
+        </div>
+      ) : null}
+
+      {shortcutsOpen ? (
+        <div
+          className="fixed inset-0 z-50 bg-black/50 flex items-start justify-center pt-20 px-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Keyboard shortcuts"
+          onClick={() => setShortcutsOpen(false)}
+        >
+          <div
+            className="w-full max-w-lg bg-[var(--color-surface)] border border-[var(--color-border)] rounded-[8px] shadow-xl overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between px-4 py-3 border-b border-[var(--color-border)]">
+              <h2 className="text-[14px] font-semibold">Keyboard Shortcuts (Tally-Inspired Mode)</h2>
+              <button
+                type="button"
+                onClick={() => setShortcutsOpen(false)}
+                className="text-[11px] px-1.5 py-0.5 border border-[var(--color-border)] rounded text-[var(--color-text-muted)]"
+              >
+                Esc
+              </button>
+            </div>
+            <div className="p-4 max-h-[65vh] overflow-y-auto space-y-3 text-[13px]">
+              {(['Navigation', 'Quick Create', 'Transaction Entry'] as const).map((cat) => (
+                <div key={cat}>
+                  <div className="text-[11px] font-semibold uppercase tracking-wider text-[var(--color-text-muted)] mb-1.5">
+                    {cat}
+                  </div>
+                  <div className="divide-y divide-[var(--color-border)] border border-[var(--color-border)] rounded-[6px]">
+                    {APP_SHORTCUTS.filter((s) => s.category === cat).map((s) => (
+                      <div key={s.keys} className="flex items-center justify-between px-3 py-1.5">
+                        <span>{s.label}</span>
+                        <kbd className="text-[11px] font-mono px-2 py-0.5 rounded bg-[var(--color-bg)] border border-[var(--color-border)]">
+                          {s.keys}
+                        </kbd>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
         </div>
