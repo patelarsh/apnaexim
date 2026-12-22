@@ -102,6 +102,7 @@ export default function PublicHome({
   plans?: PlanPreview[];
 }) {
   const [scrollY, setScrollY] = useState(0);
+  const [scrollPercent, setScrollPercent] = useState(0);
   const [activeStage, setActiveStage] = useState(0);
   const [stageProgress, setStageProgress] = useState(0);
   const [selectedFamily, setSelectedFamily] = useState<'international_trade' | 'classic_corporate' | 'premium_minimal'>('international_trade');
@@ -115,7 +116,10 @@ export default function PublicHome({
     const onScroll = () => {
       cancelAnimationFrame(rafId);
       rafId = requestAnimationFrame(() => {
-        setScrollY(window.scrollY);
+        const y = window.scrollY;
+        setScrollY(y);
+        const docHeight = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        setScrollPercent(Math.min(100, Math.max(0, (y / docHeight) * 100)));
         const el = storyRef.current;
         if (el) {
           const rect = el.getBoundingClientRect();
@@ -136,10 +140,11 @@ export default function PublicHome({
     };
   }, []);
 
-  // Hero 3D frame scrub (0..380px)
-  const heroRatio = Math.min(1, scrollY / 380);
-  const heroRotateX = (1 - heroRatio) * 7;
-  const heroScale = 0.96 + heroRatio * 0.04;
+  // Hero 3D frame scrub (0..420px) + subtle parallax
+  const heroRatio = Math.min(1, scrollY / 420);
+  const heroRotateX = (1 - heroRatio) * 8;
+  const heroScale = 0.95 + heroRatio * 0.05;
+  const heroTranslateY = (1 - heroRatio) * 12;
 
   const currentStage = PIPELINE_STAGES[activeStage] ?? PIPELINE_STAGES[0]!;
 
@@ -151,6 +156,13 @@ export default function PublicHome({
           content="ApnaExim is an integrated export-import SaaS platform by Spaceon for white-label trade documentation, costing, shipments, inventory, operational finance, and Indian EXIM compliance."
         />
       </Head>
+
+      {/* Scroll-Linked Reading Progress Bar */}
+      <div
+        aria-hidden="true"
+        className="fixed top-0 left-0 z-50 h-[2px] bg-[var(--color-accent)] transition-[width] duration-75"
+        style={{ width: `${scrollPercent.toFixed(1)}%` }}
+      />
 
       {/* 1. Centered Editorial Hero + Scroll-Scrubbed 3D Product Stage (breaks 50/50 split) */}
       <section className="relative overflow-hidden border-b border-[var(--color-border)] bg-[var(--color-surface)]">
@@ -190,8 +202,8 @@ export default function PublicHome({
 
         <div className="max-w-6xl mx-auto px-4 sm:px-6 pb-14" style={{ perspective: '1200px' }}>
           <div
-            className="border border-[var(--color-border)] rounded-[8px] overflow-hidden bg-[var(--color-surface)] shadow-[0_18px_50px_-15px_rgba(16,43,70,0.16)] transition-transform duration-75 ease-out will-change-transform"
-            style={{ transform: `rotateX(${heroRotateX.toFixed(2)}deg) scale(${heroScale.toFixed(4)})` }}
+            className="border border-[var(--color-border)] rounded-xl overflow-hidden bg-[var(--color-surface)] shadow-[0_22px_55px_-15px_rgba(16,43,70,0.18)] transition-transform duration-75 ease-out will-change-transform"
+            style={{ transform: `translateY(${heroTranslateY.toFixed(1)}px) rotateX(${heroRotateX.toFixed(2)}deg) scale(${heroScale.toFixed(4)})` }}
           >
             <div className="h-8 px-3 border-b border-[var(--color-border)] bg-[var(--color-bg)] flex items-center justify-between text-[11px] text-[var(--color-text-muted)]">
               <div className="flex items-center gap-1.5">
@@ -213,7 +225,7 @@ export default function PublicHome({
       </section>
 
       {/* 2. Scroll-Driven Narrative (One Continuous Trade Pipeline) */}
-      <section ref={storyRef} className="relative bg-[var(--color-bg)] lg:min-h-[175vh] border-b border-[var(--color-border)]">
+      <section ref={storyRef} className="relative bg-[var(--color-bg)] lg:min-h-[210vh] border-b border-[var(--color-border)]">
         <div className="lg:sticky lg:top-16 max-w-7xl mx-auto px-4 sm:px-6 py-14 lg:py-20">
           <div className="flex flex-wrap items-end justify-between gap-4 mb-8">
             <div>

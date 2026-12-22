@@ -15,7 +15,7 @@ const NAV_LINKS = [
 ];
 
 export function PublicLayout({ children }: { children: ReactNode }) {
-  const { props } = usePage<SharedProps>();
+  const { props, url } = usePage<SharedProps>();
   const [mobileOpen, setMobileOpen] = useState(false);
   const isAuthed = Boolean(props.auth?.user);
 
@@ -35,15 +35,23 @@ export function PublicLayout({ children }: { children: ReactNode }) {
               <LogoMark variant="full" className="h-8 w-auto" />
             </Link>
             <nav aria-label="Primary" className="hidden md:flex items-center gap-5 text-[13px] font-medium">
-              {NAV_LINKS.map((item) => (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className="text-[var(--color-text-muted)] hover:text-[var(--color-text)] transition-colors"
-                >
-                  {item.label}
-                </Link>
-              ))}
+              {NAV_LINKS.map((item) => {
+                const active = url === item.href || url.startsWith(`${item.href}/`);
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    aria-current={active ? 'page' : undefined}
+                    className={
+                      active
+                        ? 'text-[var(--color-accent)] font-semibold'
+                        : 'text-[var(--color-text-muted)] hover:text-[var(--color-text)] transition-colors'
+                    }
+                  >
+                    {item.label}
+                  </Link>
+                );
+              })}
             </nav>
           </div>
 
