@@ -52,7 +52,7 @@ export function PublicLayout({ children }: { children: ReactNode }) {
             {isAuthed ? (
               <Link
                 href="/dashboard"
-                className="inline-flex items-center justify-center h-9 px-4 rounded-[6px] text-[13px] font-medium bg-[var(--color-accent)] text-white hover:bg-[var(--color-accent-hover)]"
+                className="inline-flex items-center justify-center h-9 px-4 rounded-[6px] text-[13px] font-medium bg-[var(--color-accent)] text-[var(--color-accent-fg)] hover:bg-[var(--color-accent-hover)]"
               >
                 Open Workspace
               </Link>
@@ -66,7 +66,7 @@ export function PublicLayout({ children }: { children: ReactNode }) {
                 </Link>
                 <Link
                   href="/register"
-                  className="inline-flex items-center justify-center h-9 px-4 rounded-[6px] text-[13px] font-medium bg-[var(--color-accent)] text-white hover:bg-[var(--color-accent-hover)]"
+                  className="inline-flex items-center justify-center h-9 px-4 rounded-[6px] text-[13px] font-medium bg-[var(--color-accent)] text-[var(--color-accent-fg)] hover:bg-[var(--color-accent-hover)]"
                 >
                   Start free trial
                 </Link>

@@ -1,21 +1,21 @@
 @extends('pdf.trade_document', ['showTotals' => false, 'hideFinancials' => true])
 @section('body')
-<div class="section-box">
+<div class="info-block">
   <strong>VGM Preparation Worksheet:</strong> SOLAS Verified Gross Mass worksheet. Internal preparation document. Not a carrier-issued VGM certificate.
 </div>
 
-<table class="kv-table">
+<table class="kv-grid">
   <tr>
-    <td><div class="label">Shipment Reference</div>{{ $doc['shipment_reference'] ?? '-' }}</td>
-    <td><div class="label">Container Number</div>{{ $doc['container_numbers'] ?? '-' }}</td>
+    <td><div class="section-label">Shipment Reference</div>{{ $doc['shipment_reference'] ?? '-' }}</td>
+    <td><div class="section-label">Container Number</div>{{ $doc['container_numbers'] ?? '-' }}</td>
   </tr>
   <tr>
-    <td><div class="label">Seal Number</div>{{ $doc['seal_number'] ?? '-' }}</td>
-    <td><div class="label">Vessel/Flight</div>{{ $doc['vessel_flight'] ?? '-' }}</td>
+    <td><div class="section-label">Seal Number</div>{{ $doc['seal_number'] ?? '-' }}</td>
+    <td><div class="section-label">Vessel/Flight</div>{{ $doc['vessel_flight'] ?? '-' }}</td>
   </tr>
   <tr>
-    <td><div class="label">Port of Loading</div>{{ $doc['port_of_loading'] ?? '-' }}</td>
-    <td><div class="label">Destination</div>{{ $doc['final_destination'] ?? '-' }}</td>
+    <td><div class="section-label">Port of Loading</div>{{ $doc['port_of_loading'] ?? '-' }}</td>
+    <td><div class="section-label">Destination</div>{{ $doc['final_destination'] ?? '-' }}</td>
   </tr>
 </table>
 
@@ -44,7 +44,7 @@
   </tbody>
 </table>
 
-<div class="section-box">
+<div class="info-block">
   <strong>VGM Declaration:</strong> The Verified Gross Mass (VGM) has been determined using method {{ $doc['vgm_method'] ?? '1 (weighing)' }} as per SOLAS regulations. This worksheet is for internal preparation and recordkeeping. Final VGM submission is made to the carrier/terminal as required.
 </div>
 @endsection

@@ -1,6 +1,6 @@
 @extends('pdf.trade_document', ['showTotals' => true, 'showBank' => true, 'heading' => 'EXPORT TAX INVOICE'])
 @section('body')
-<div class="section-box" style="margin-top:0; margin-bottom:8px;">
+<div class="info-block" style="margin-top:0; margin-bottom:8px;">
   <strong>Export Declaration:</strong> Supply meant for export @if(!empty($doc['lut_reference'])) under Letter of Undertaking (LUT Ref: {{ $doc['lut_reference'] }}) without payment of integrated tax (IGST) @else with IGST status as recorded in customs filing @endif. Not a government-issued Shipping Bill.
 </div>
 <table class="items">

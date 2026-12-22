@@ -1,6 +1,6 @@
 @extends('pdf.trade_document', ['showTotals' => true, 'showBank' => true])
 @section('body')
-<div class="section-box" style="margin-top:0; margin-bottom:8px;">
+<div class="info-block" style="margin-top:0; margin-bottom:8px;">
   This International Sales Contract is made between the Seller ({{ $doc['exporter']['legal_name'] ?? 'Exporter' }}) and Buyer ({{ $doc['buyer']['company_name'] ?? 'Buyer' }}) for the goods and commercial terms listed below.
 </div>
 <table class="items">
@@ -29,7 +29,7 @@
     @endforeach
   </tbody>
 </table>
-<div class="section-box small">
+<div class="info-block small">
   <strong>Force Majeure &amp; Dispute Resolution:</strong> Standard commercial force majeure applies. Disputes shall be resolved amicably before arbitration under agreed jurisdiction. Legal counsel review recommended before execution.
 </div>
 @endsection

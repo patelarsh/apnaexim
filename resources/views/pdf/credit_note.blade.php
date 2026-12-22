@@ -1,7 +1,7 @@
 @extends('pdf.trade_document', ['showTotals' => true, 'showBank' => false, 'heading' => 'CREDIT NOTE'])
 @section('body')
-<div class="section-box" style="margin-top:0;">
-  <div class="label">Adjustment Reason</div>
+<div class="info-block" style="margin-top:0;">
+  <div class="section-label">Adjustment Reason</div>
   <div>{{ $doc['reason'] ?? 'Credit adjustment as recorded.' }}</div>
 </div>
 <table class="items">

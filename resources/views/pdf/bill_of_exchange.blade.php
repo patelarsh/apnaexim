@@ -1,6 +1,6 @@
 @extends('pdf.trade_document', ['showTotals' => false, 'hideFinancials' => true])
 @section('body')
-<div class="section-box" style="padding:14px; font-size:9.8pt; line-height:1.6;">
+<div class="info-block" style="padding:14px; font-size:9.8pt; line-height:1.6;">
   <div style="display:flex; justify-content:space-between; margin-bottom:12px;">
     <div><strong>Exchange For:</strong> <span class="mono">{{ $doc['currency_code'] }} {{ number_format((float) $doc['total_amount'], 2) }}</span></div>
     <div><strong>Date:</strong> {{ $doc['document_date'] }}</div>

@@ -1,6 +1,5 @@
 import { Head, Link } from '@inertiajs/react';
 import { FileText, Plus, Ship, CreditCard, Users, Package } from 'lucide-react';
-import { Button } from '@/components/ui/Button';
 import { AppShell } from '@/layouts/AppShell';
 import { formatTimestamp } from '@/lib/utils';
 
@@ -41,6 +40,7 @@ export default function DashboardIndex({
     { label: 'Create Invoice', href: '/documents/create?type=commercial_invoice', icon: FileText, primary: true },
     { label: 'Create Quotation', href: '/documents/create?type=quotation', icon: Plus, primary: false },
     { label: 'Create Packing List', href: '/documents/create?type=packing_list', icon: Package, primary: false },
+    { label: 'Prepare Shipping Docs', href: '/documents/shipment-pack', icon: Package, primary: false },
     { label: 'Create Shipment', href: '/shipments', icon: Ship, primary: false },
     { label: 'Record Payment', href: '/finance', icon: CreditCard, primary: false },
     { label: 'Add Customer', href: '/partners', icon: Users, primary: false },
@@ -67,11 +67,17 @@ export default function DashboardIndex({
           {quickActions.map((act) => {
             const Icon = act.icon;
             return (
-              <Link key={act.label} href={act.href}>
-                <Button size="sm" variant={act.primary ? 'primary' : 'secondary'}>
-                  <Icon className="h-3.5 w-3.5 mr-1.5" aria-hidden="true" />
-                  {act.label}
-                </Button>
+              <Link
+                key={act.label}
+                href={act.href}
+                className={
+                  act.primary
+                    ? 'inline-flex items-center justify-center gap-1.5 min-h-[32px] px-3 rounded-[6px] bg-[var(--color-accent)] text-[var(--color-accent-fg)] text-[13px] font-medium shadow-xs hover:bg-[var(--color-accent-hover)] transition-colors'
+                    : 'inline-flex items-center justify-center gap-1.5 min-h-[32px] px-3 rounded-[6px] border border-[var(--color-border-control)] bg-[var(--color-surface)] text-[var(--color-text)] text-[13px] font-medium shadow-xs hover:bg-[var(--color-surface-subtle)] transition-colors'
+                }
+              >
+                <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{act.label}</span>
               </Link>
             );
           })}
@@ -79,9 +85,9 @@ export default function DashboardIndex({
       </section>
 
       {/* Live Business Summary */}
-      <section aria-label="Business summary" className="grid grid-cols-2 lg:grid-cols-4 border border-[var(--color-border)] bg-[var(--color-surface)] rounded-[4px] divide-y lg:divide-y-0 lg:divide-x divide-[var(--color-border)]">
+      <section aria-label="Business summary" className="grid grid-cols-2 lg:grid-cols-4 gap-px border border-[var(--color-border)] bg-[var(--color-border)] rounded-[4px] overflow-hidden">
         {kpis.map((item) => (
-          <Link key={item.label} href={item.href} className="px-4 py-3 space-y-0.5 hover:bg-[var(--color-surface-subtle)] transition-colors">
+          <Link key={item.label} href={item.href} className="px-4 py-3 space-y-0.5 bg-[var(--color-surface)] hover:bg-[var(--color-surface-subtle)] transition-colors">
             <p className="text-[11px] font-medium uppercase tracking-[0.04em] text-[var(--color-text-muted)]">{item.label}</p>
             <p className="text-[22px] leading-[28px] font-semibold font-mono tabular-nums text-[var(--color-text)]">
               {item.value}

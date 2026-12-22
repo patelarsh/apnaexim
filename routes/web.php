@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Http\Controllers\HealthController;
 use App\Modules\AccessControl\Controllers\RoleController;
 use App\Modules\AccessControl\Controllers\TeamController;
+use App\Modules\AccessControl\Services\PermissionChecker;
 use App\Modules\AiAssistance\Controllers\AiAssistantController;
 use App\Modules\Automation\Controllers\OperationsAutomationController;
 use App\Modules\Billing\Controllers\SubscriptionBillingController;
@@ -41,6 +42,8 @@ use App\Modules\Tenancy\Controllers\BranchController;
 use App\Modules\Tenancy\Controllers\OnboardingController;
 use App\Modules\Tenancy\Controllers\WorkspaceController;
 use App\Support\TenantContext;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -282,7 +285,7 @@ Route::middleware(['auth'])->group(function (): void {
 
     Route::get('/help', [SupportCenterController::class, 'helpCenter'])->name('help');
 
-    Route::get('/dashboard', function (TenantContext $context) {
+    Route::get('/dashboard', function (TenantContext $context, PermissionChecker $permissions, Request $request) {
         $stats = [
             'branches' => 0,
             'members' => 0,
@@ -298,7 +301,10 @@ Route::middleware(['auth'])->group(function (): void {
 
         if ($context->isResolved()) {
             $tenantId = $context->tenantId();
-            $stats = [
+            $userId = (string) $request->user()?->id;
+            $perms = $permissions->permissionsForMembership($tenantId, $userId);
+
+            $stats = Cache::remember("tenant:{$tenantId}:dashboard_stats", 15, fn (): array => [
                 'branches' => DB::table('branches')->where('tenant_id', $tenantId)->count(),
                 'members' => DB::table('memberships')->where('tenant_id', $tenantId)->where('status', 'active')->count(),
                 'audit_events' => DB::table('audit_logs')->where('tenant_id', $tenantId)->count(),
@@ -307,23 +313,27 @@ Route::middleware(['auth'])->group(function (): void {
                 'active_shipments' => DB::table('shipments')->where('tenant_id', $tenantId)->whereNotIn('status', ['closed', 'cancelled'])->count(),
                 'pending_payments' => DB::table('finance_payments')->where('tenant_id', $tenantId)->where('status', 'pending_approval')->count(),
                 'upcoming_deadlines' => DB::table('compliance_calendar_items')->where('tenant_id', $tenantId)->where('status', 'open')->count(),
-            ];
+            ]);
 
-            $recentAudit = DB::table('audit_logs')
-                ->where('tenant_id', $tenantId)
-                ->select(['id', 'action', 'resource_type', 'occurred_at'])
-                ->orderByDesc('occurred_at')
-                ->limit(6)
-                ->get()
-                ->all();
+            if (in_array('organization.manage', $perms, true)) {
+                $recentAudit = DB::table('audit_logs')
+                    ->where('tenant_id', $tenantId)
+                    ->select(['id', 'action', 'resource_type', 'occurred_at'])
+                    ->orderByDesc('occurred_at')
+                    ->limit(6)
+                    ->get()
+                    ->all();
+            }
 
-            $recentInvoices = DB::table('commercial_invoices')
-                ->where('tenant_id', $tenantId)
-                ->select(['id', 'invoice_number', 'currency_code', 'total_amount', 'status'])
-                ->orderByDesc('created_at')
-                ->limit(6)
-                ->get()
-                ->all();
+            if (in_array('sales.view', $perms, true)) {
+                $recentInvoices = DB::table('commercial_invoices')
+                    ->where('tenant_id', $tenantId)
+                    ->select(['id', 'invoice_number', 'currency_code', 'total_amount', 'status'])
+                    ->orderByDesc('created_at')
+                    ->limit(6)
+                    ->get()
+                    ->all();
+            }
         }
 
         return Inertia::render('Dashboard/Index', [
@@ -334,7 +344,13 @@ Route::middleware(['auth'])->group(function (): void {
     })->name('dashboard');
 
     Route::prefix('settings')->name('settings.')->group(function (): void {
-        Route::get('/organization', fn () => Inertia::render('Settings/Organization'))->name('organization');
+        Route::get('/organization', function (TenantContext $context, PermissionChecker $permissions, Request $request) {
+            if ($context->isResolved()) {
+                $permissions->assertOrgPermission($context->tenantId(), (string) $request->user()?->id, 'organization.view');
+            }
+
+            return Inertia::render('Settings/Organization');
+        })->name('organization');
         Route::get('/document-branding', [DocumentBrandingController::class, 'edit'])->name('document-branding');
         Route::post('/document-branding', [DocumentBrandingController::class, 'update'])->name('document-branding.update');
         Route::post('/document-branding/reset', [DocumentBrandingController::class, 'reset'])->name('document-branding.reset');
@@ -368,16 +384,19 @@ Route::middleware(['auth'])->group(function (): void {
         Route::post('/support-access/{id}/approve', [SupportAccessController::class, 'approve'])->name('support-access.approve');
         Route::post('/support-access/{id}/revoke', [SupportAccessController::class, 'revoke'])->name('support-access.revoke');
 
-        Route::get('/audit-logs', function (TenantContext $context) {
-            $logs = $context->isResolved()
-                ? DB::table('audit_logs')
-                    ->where('tenant_id', $context->tenantId())
+        Route::get('/audit-logs', function (TenantContext $context, PermissionChecker $permissions, Request $request) {
+            $logs = [];
+            if ($context->isResolved()) {
+                $tenantId = $context->tenantId();
+                $permissions->assertOrgPermission($tenantId, (string) $request->user()?->id, 'organization.manage');
+                $logs = DB::table('audit_logs')
+                    ->where('tenant_id', $tenantId)
                     ->select(['id', 'action', 'resource_type', 'resource_id', 'ip_address', 'occurred_at'])
                     ->orderByDesc('occurred_at')
                     ->limit(100)
                     ->get()
-                    ->all()
-                : [];
+                    ->all();
+            }
 
             return Inertia::render('Settings/AuditLogs', ['logs' => $logs]);
         })->name('audit-logs');

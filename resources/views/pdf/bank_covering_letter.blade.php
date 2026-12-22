@@ -1,8 +1,8 @@
 @extends('pdf.trade_document', ['showTotals' => false, 'hideFinancials' => true, 'showParties' => false])
 @section('body')
-<div class="section-box" style="margin-top:0; font-size:9.2pt; line-height:1.55;">
+<div class="info-block" style="margin-top:0; font-size:9pt; line-height:1.55;">
   <p style="margin:0 0 8px 0;"><strong>To:</strong> The Branch Manager, Trade Finance Department<br>
-  {{ $doc['bank']['bank_name'] ?? '[Authorized Dealer Bank Name]' }} @if(!empty($doc['bank']['branch_name'])) - {{ $doc['bank']['branch_name'] }} @endif</p>
+  {{ $doc['bank']['bank_name'] ?? '[Authorized Dealer Bank Name]' }} @if(!empty($doc['bank']['branch'])) — {{ $doc['bank']['branch'] }} @endif</p>
   <p style="margin:0 0 8px 0;"><strong>Subject:</strong> Submission of export documents for collection / negotiation under Invoice No. <span class="mono">{{ $doc['document_number'] }}</span> for {{ $doc['currency_code'] }} {{ number_format((float) $doc['total_amount'], 2) }}.</p>
   <p style="margin:0 0 8px 0;">Dear Sir/Madam, we enclose the following exporter-prepared commercial records relating to our shipment to <strong>{{ $doc['buyer']['company_name'] ?? 'Buyer' }}</strong>:</p>
   <table class="items">

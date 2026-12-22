@@ -30,8 +30,13 @@
   --color-border: #E5E7EB;             /* Hairline architectural border */
   --color-border-control: #D1D5DB;
   --color-success: #15803D;
+  --color-success-bg: #ECFDF5;
   --color-warning: #B45309;
+  --color-warning-bg: #FFFBEB;
   --color-error: #B91C1C;
+  --color-error-bg: #FEF2F2;
+  --color-danger: #B91C1C;
+  --color-danger-bg: #FEF2F2;
   --color-sidebar-bg: #F9FAFB;
   --color-sidebar-text: #374151;
   --color-sidebar-muted: #6B7280;
@@ -64,12 +69,18 @@
   --color-border: #233044;
   --color-border-control: #64748B;
   --color-success: #4ADE80;
+  --color-success-bg: #052E16;
   --color-warning: #FBBF24;
+  --color-warning-bg: #451A03;
   --color-error: #F87171;
+  --color-error-bg: #450A0A;
+  --color-danger: #F87171;
+  --color-danger-bg: #450A0A;
   --color-sidebar-bg: #071321;
   --color-sidebar-text: #E5ECF3;
   --color-sidebar-muted: #8FA4BC;
   --color-sidebar-active: #122841;
+  --color-sidebar-active-text: #F1F5F9;
 }
 
 @layer base {

@@ -1,21 +1,21 @@
 @extends('pdf.trade_document', ['showTotals' => false, 'hideFinancials' => true])
 @section('body')
-<div class="section-box">
+<div class="info-block">
   <strong>Inspection Certificate:</strong> Quality verification document. Internal draft for exporter review prior to final inspection. Distinct from independently issued laboratory certificates.
 </div>
 
-<table class="kv-table">
+<table class="kv-grid">
   <tr>
-    <td><div class="label">Exporter</div>{{ $doc['exporter']['legal_name'] ?? 'Exporter Organization' }}</td>
-    <td><div class="label">Buyer</div>{{ $doc['buyer']['company_name'] ?? '-' }}</td>
+    <td><div class="section-label">Exporter</div>{{ $doc['exporter']['legal_name'] ?? 'Issuing Organization' }}</td>
+    <td><div class="section-label">Buyer</div>{{ $doc['buyer']['company_name'] ?? '-' }}</td>
   </tr>
   <tr>
-    <td><div class="label">Inspection Date</div>{{ $doc['document_date'] ?? '-' }}</td>
-    <td><div class="label">Shipment Ref</div>{{ $doc['shipment_reference'] ?? '-' }}</td>
+    <td><div class="section-label">Inspection Date</div>{{ $doc['document_date'] ?? '-' }}</td>
+    <td><div class="section-label">Shipment Ref</div>{{ $doc['shipment_reference'] ?? '-' }}</td>
   </tr>
   <tr>
-    <td><div class="label">Lot / Batch</div>{{ $doc['lot_batch'] ?? '-' }}</td>
-    <td><div class="label">Sample ID</div>{{ $doc['sample_id'] ?? '-' }}</td>
+    <td><div class="section-label">Lot / Batch</div>{{ $doc['lot_batch'] ?? '-' }}</td>
+    <td><div class="section-label">Sample ID</div>{{ $doc['sample_id'] ?? '-' }}</td>
   </tr>
 </table>
 
@@ -46,7 +46,7 @@
   </tbody>
 </table>
 
-<div class="section-box">
+<div class="info-block">
   <strong>Remark:</strong> This is an internal quality inspection record. It is not an independently issued laboratory certificate. For official lab results, refer to the external laboratory certificate attached to this shipment record.
 </div>
 @endsection

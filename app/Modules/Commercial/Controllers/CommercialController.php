@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Commercial\Controllers;
 
+use App\Modules\AccessControl\Services\PermissionChecker;
 use App\Modules\Commercial\Services\CommercialWorkflowService;
 use App\Modules\Commercial\Support\CommercialMath;
 use App\Support\TenantContext;
@@ -21,11 +22,13 @@ final class CommercialController
     public function __construct(
         private readonly TenantContext $context,
         private readonly CommercialWorkflowService $workflow,
+        private readonly PermissionChecker $permissions,
     ) {}
 
     public function index(Request $request): Response
     {
         $tenantId = $this->context->tenantId();
+        $this->permissions->assertOrgPermission($tenantId, (string) $request->user()?->id, 'sales.view');
         $tab = (string) $request->query('tab', 'quotations');
 
         $counts = [
@@ -240,9 +243,11 @@ final class CommercialController
             ->with('success', 'Quotation created.');
     }
 
-    public function show(string $type, string $id): Response
+    public function show(Request $request, string $type, string $id): Response
     {
         $tenantId = $this->context->tenantId();
+        $this->permissions->assertOrgPermission($tenantId, (string) $request->user()?->id, 'sales.view');
+        abort_if(! Str::isUuid($id), 404);
         $map = [
             'inquiries' => ['table' => 'inquiries', 'items' => 'inquiry_items', 'fk' => 'inquiry_id', 'entity' => 'inquiry'],
             'quotations' => ['table' => 'quotations', 'items' => 'quotation_items', 'fk' => 'quotation_id', 'entity' => 'quotation'],
@@ -294,6 +299,8 @@ final class CommercialController
     {
         $tenantId = $this->context->tenantId();
         $actorId = auth()->id() !== null ? (string) auth()->id() : null;
+        $this->permissions->assertOrgPermission($tenantId, (string) $actorId, 'sales.create');
+        abort_if(! Str::isUuid($id), 404);
         $action = (string) $request->input('action');
 
         if ($type === 'quotations' && $action === 'to_pi') {

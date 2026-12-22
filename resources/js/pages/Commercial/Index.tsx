@@ -214,11 +214,31 @@ export default function CommercialIndex({ tab, counts, rows, partners, products 
             ))}
           </div>
 
-          {['inquiries', 'quotations', 'adjustment_notes'].includes(tab) && (
+          {['inquiries', 'quotations', 'adjustment_notes'].includes(tab) ? (
             <Button size="sm" onClick={() => setShowCreate((v) => !v)}>
               <Plus className="h-4 w-4 mr-1.5" />
               {tab === 'inquiries' ? 'New inquiry' : tab === 'adjustment_notes' ? 'Issue note' : 'New quotation'}
             </Button>
+          ) : (
+            <Link
+              href={`/documents/create?type=${
+                tab === 'proforma_invoices'
+                  ? 'proforma_invoice'
+                  : tab === 'packing_lists'
+                    ? 'packing_list'
+                    : 'commercial_invoice'
+              }`}
+              className="inline-flex items-center gap-1.5 h-8 px-3 rounded-[6px] bg-[var(--color-accent)] text-[var(--color-accent-fg)] text-[13px] font-medium hover:bg-[var(--color-accent-hover)]"
+            >
+              <Plus className="h-4 w-4" />
+              <span>
+                {tab === 'proforma_invoices'
+                  ? 'Create Proforma'
+                  : tab === 'packing_lists'
+                    ? 'Create Packing List'
+                    : 'Create Invoice'}
+              </span>
+            </Link>
           )}
         </div>
 

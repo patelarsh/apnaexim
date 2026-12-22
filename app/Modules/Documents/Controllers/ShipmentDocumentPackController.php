@@ -11,6 +11,7 @@ use App\Support\TenantContext;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -103,7 +104,7 @@ final class ShipmentDocumentPackController
             'source_type' => ['required', 'in:shipment,export_order'],
             'source_id' => ['required', 'uuid'],
             'template_codes' => ['required', 'array', 'min:1'],
-            'template_codes.*' => ['required', 'string'],
+            'template_codes.*' => ['required', 'string', Rule::in(self::PACK_TEMPLATES)],
             'vessel_name' => ['nullable', 'string', 'max:120'],
             'port_of_loading' => ['nullable', 'string', 'max:120'],
             'port_of_discharge' => ['nullable', 'string', 'max:120'],

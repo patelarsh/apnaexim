@@ -1,25 +1,25 @@
 @extends('pdf.trade_document', ['showTotals' => false, 'hideFinancials' => true])
 @section('body')
-<div class="section-box">
+<div class="info-block">
   <strong>Insurance Certificate:</strong> Marine cargo insurance policy certificate. Privately issued by insurer. Official externally issued document.
 </div>
 
-<table class="kv-table">
+<table class="kv-grid">
   <tr>
-    <td><div class="label">Insured / Exporter</div>{{ $doc['exporter']['legal_name'] ?? 'Exporter Organization' }}</td>
-    <td><div class="label">Consignee</div>{{ $doc['consignee']['company_name'] ?? ($doc['buyer']['company_name'] ?? '-') }}</td>
+    <td><div class="section-label">Insured / Exporter</div>{{ $doc['exporter']['legal_name'] ?? 'Issuing Organization' }}</td>
+    <td><div class="section-label">Consignee</div>{{ $doc['consignee']['company_name'] ?? ($doc['buyer']['company_name'] ?? '-') }}</td>
   </tr>
   <tr>
-    <td><div class="label">Policy / Certificate No.</div>{{ $doc['document_number'] ?? '-' }}</td>
-    <td><div class="label">Date</div>{{ $doc['document_date'] ?? '-' }}</td>
+    <td><div class="section-label">Policy / Certificate No.</div>{{ $doc['document_number'] ?? '-' }}</td>
+    <td><div class="section-label">Date</div>{{ $doc['document_date'] ?? '-' }}</td>
   </tr>
   <tr>
-    <td><div class="label">Voyage From</div>{{ $doc['port_of_loading'] ?? '-' }}</td>
-    <td><div class="label">Voyage To</div>{{ $doc['final_destination'] ?? '-' }}</td>
+    <td><div class="section-label">Voyage From</div>{{ $doc['port_of_loading'] ?? '-' }}</td>
+    <td><div class="section-label">Voyage To</div>{{ $doc['final_destination'] ?? '-' }}</td>
   </tr>
   <tr>
-    <td><div class="label">Vessel/Flight</div>{{ $doc['vessel_flight'] ?? '-' }}</td>
-    <td><div class="label">BL/AWB Ref</div>{{ $doc['bl_awb_number'] ?? '-' }}</td>
+    <td><div class="section-label">Vessel/Flight</div>{{ $doc['vessel_flight'] ?? '-' }}</td>
+    <td><div class="section-label">BL/AWB Ref</div>{{ $doc['bl_awb_number'] ?? '-' }}</td>
   </tr>
 </table>
 
@@ -48,7 +48,7 @@
   </tbody>
 </table>
 
-<div class="section-box">
+<div class="info-block">
   <strong>Coverage:</strong> Marine cargo insurance as per policy terms. This is a draft record. Official Insurance Certificate is issued by the insurance company.
 </div>
 @endsection

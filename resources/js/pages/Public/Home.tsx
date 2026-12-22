@@ -174,7 +174,7 @@ export default function PublicHome({
           <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
             <Link
               href="/register"
-              className="inline-flex items-center justify-center gap-2 h-10 px-5 rounded-[6px] text-[14px] font-medium bg-[var(--color-accent)] text-white shadow-xs hover:bg-[var(--color-accent-hover)] transition-colors"
+              className="inline-flex items-center justify-center gap-2 h-10 px-5 rounded-[6px] text-[14px] font-medium bg-[var(--color-accent)] text-[var(--color-accent-fg)] shadow-xs hover:bg-[var(--color-accent-hover)] transition-colors"
             >
               <span>Start free trial</span>
               <ArrowRight className="h-4 w-4" />
@@ -195,9 +195,9 @@ export default function PublicHome({
           >
             <div className="h-8 px-3 border-b border-[var(--color-border)] bg-[var(--color-bg)] flex items-center justify-between text-[11px] text-[var(--color-text-muted)]">
               <div className="flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-full bg-slate-300" />
-                <span className="h-2.5 w-2.5 rounded-full bg-slate-300" />
-                <span className="h-2.5 w-2.5 rounded-full bg-slate-300" />
+                <span className="h-2.5 w-2.5 rounded-full bg-[var(--color-border-control)]" />
+                <span className="h-2.5 w-2.5 rounded-full bg-[var(--color-border-control)]" />
+                <span className="h-2.5 w-2.5 rounded-full bg-[var(--color-border-control)]" />
               </div>
               <span className="font-mono">app.apnaexim.com / dashboard</span>
               <span className="font-mono text-[10px]">Ctrl+K · Alt+I</span>
@@ -254,7 +254,7 @@ export default function PublicHome({
                     <div className="flex items-start gap-3">
                       <span
                         className={`inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-[4px] font-mono text-[11px] font-semibold ${
-                          active ? 'bg-[var(--color-accent)] text-white' : 'bg-[var(--color-surface-subtle)] text-[var(--color-text-muted)]'
+                          active ? 'bg-[var(--color-accent)] text-[var(--color-accent-fg)]' : 'bg-[var(--color-surface-subtle)] text-[var(--color-text-muted)]'
                         }`}
                       >
                         {st.step}
@@ -336,8 +336,14 @@ export default function PublicHome({
           </div>
 
           <div className="lg:col-span-7">
-            <div className="border border-[var(--color-border)] rounded-[8px] overflow-hidden bg-[var(--color-bg)] p-4">
-              <div className="border border-[var(--color-border)] rounded-[6px] overflow-hidden bg-white shadow-xs">
+            <div className="border border-[var(--color-border)] rounded-[8px] overflow-hidden bg-[var(--color-bg)] p-4 space-y-2.5">
+              <div className="flex items-center justify-between text-[12px]">
+                <span className="font-semibold text-[var(--color-text)]">
+                  Active Preview Family: {selectedFamily.replace('_', ' ').replace(/\b\w/g, (c) => c.toUpperCase())}
+                </span>
+                <span className="font-mono text-[11px] text-[var(--color-accent)]">IBM Plex · A4 Print-Ready</span>
+              </div>
+              <div className="border border-[var(--color-border)] rounded-[6px] overflow-hidden bg-[var(--color-surface)] shadow-xs">
                 <img
                   src="/screenshots/phase6-2-branding.png"
                   alt={`ApnaExim Document Branding preview showing ${selectedFamily} template configuration`}

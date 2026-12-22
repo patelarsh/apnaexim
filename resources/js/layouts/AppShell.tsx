@@ -427,9 +427,9 @@ export function AppShell({ title, breadcrumbs = [], children }: AppShellProps) {
             aria-label="Mobile navigation"
             className="relative z-10 flex w-72 max-w-[85vw] flex-col bg-[var(--color-sidebar-bg)] text-[var(--color-sidebar-text)]"
           >
-            <div className="h-[52px] px-4 flex items-center justify-between border-b border-white/10">
+            <div className="h-[52px] px-4 flex items-center justify-between border-b border-[var(--color-border)]">
               <Link href="/dashboard" className="flex items-center min-w-0" onClick={() => setMobileOpen(false)}>
-                <LogoMark variant="full" tone="on-dark" className="h-8 w-auto max-w-[160px] object-contain" />
+                <LogoMark variant="full" tone="default" className="h-8 w-auto max-w-[160px] object-contain" />
               </Link>
               <button
                 type="button"
@@ -438,7 +438,7 @@ export function AppShell({ title, breadcrumbs = [], children }: AppShellProps) {
                   setMobileOpen(false);
                   menuButtonRef.current?.focus();
                 }}
-                className="inline-flex h-11 w-11 items-center justify-center rounded-[6px] text-white/80 hover:bg-white/5"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-[6px] text-[var(--color-sidebar-text)] hover:bg-[var(--color-surface-subtle)]"
               >
                 <X className="h-5 w-5" aria-hidden="true" />
               </button>
@@ -454,8 +454,8 @@ export function AppShell({ title, breadcrumbs = [], children }: AppShellProps) {
                     className={cn(
                       'flex items-center gap-2.5 rounded-[6px] px-3 h-10 text-[13px]',
                       isActive(item.href)
-                        ? 'bg-[var(--color-sidebar-active)] text-white'
-                        : 'text-[var(--color-sidebar-text)] hover:bg-white/5',
+                        ? 'bg-[var(--color-sidebar-active)] text-[var(--color-sidebar-active-text)] border border-[var(--color-border)] shadow-2xs'
+                        : 'text-[var(--color-sidebar-text)] hover:bg-[var(--color-surface-subtle)]',
                     )}
                   >
                     <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -513,7 +513,7 @@ export function AppShell({ title, breadcrumbs = [], children }: AppShellProps) {
               <button
                 type="button"
                 onClick={() => setQuickCreateOpen((v) => !v)}
-                className="inline-flex h-9 items-center gap-1.5 rounded-[6px] bg-[var(--color-accent)] text-white px-3 text-[13px] font-medium hover:bg-[var(--color-accent-hover)]"
+                className="inline-flex h-9 items-center gap-1.5 rounded-[6px] bg-[var(--color-accent)] text-[var(--color-accent-fg)] px-3 text-[13px] font-medium hover:bg-[var(--color-accent-hover)]"
               >
                 <Plus className="h-4 w-4" aria-hidden="true" />
                 <span className="hidden sm:inline">Create New</span>

@@ -160,17 +160,58 @@ final class DocumentBrandingService
 
     public function sanitizeSvg(string $svg): string
     {
-        // Strip executable tags, event handlers, foreignObject, and external URLs
-        $clean = preg_replace('/<script\b[^>]*>.*?<\/script>/is', '', $svg) ?? $svg;
-        $clean = preg_replace('/<foreignObject\b[^>]*>.*?<\/foreignObject>/is', '', $clean) ?? $clean;
-        $clean = preg_replace('/\s+on[a-z]+\s*=\s*(?:"[^"]*"|\'[^\']*\'|[^\s>]+)/i', '', $clean) ?? $clean;
-        $clean = preg_replace('/(?:xlink:)?href\s*=\s*(?:"https?:[^"]*"|\'https?:[^\']*\'|"javascript:[^"]*"|\'javascript:[^\']*\')/i', '', $clean) ?? $clean;
+        $dom = new \DOMDocument;
+        $prev = libxml_use_internal_errors(true);
+        $loaded = $dom->loadXML($svg, LIBXML_NONET | LIBXML_NOERROR | LIBXML_NOWARNING);
+        libxml_clear_errors();
+        libxml_use_internal_errors($prev);
 
-        if (! str_contains(strtolower($clean), '<svg')) {
+        if (! $loaded || $dom->documentElement === null || strtolower($dom->documentElement->localName) !== 'svg') {
             throw new InvalidArgumentException('Invalid SVG file.');
         }
 
-        return $clean;
+        $allowedTags = [
+            'svg', 'g', 'path', 'rect', 'circle', 'ellipse', 'line',
+            'polyline', 'polygon', 'text', 'tspan', 'defs', 'lineargradient',
+            'radialgradient', 'stop', 'clippath', 'title',
+        ];
+
+        $walk = static function (\DOMElement $el) use (&$walk, $allowedTags): void {
+            $children = [];
+            foreach ($el->childNodes as $child) {
+                if ($child instanceof \DOMElement) {
+                    $children[] = $child;
+                }
+            }
+            foreach ($children as $child) {
+                if (! in_array(strtolower($child->localName), $allowedTags, true)) {
+                    $el->removeChild($child);
+
+                    continue;
+                }
+                $walk($child);
+            }
+
+            $removeAttrs = [];
+            if ($el->hasAttributes()) {
+                foreach ($el->attributes as $attr) {
+                    $name = strtolower($attr->nodeName);
+                    $val = trim($attr->nodeValue ?? '');
+                    if (str_starts_with($name, 'on') || $name === 'style' && str_contains(strtolower($val), 'url(')) {
+                        $removeAttrs[] = $attr->nodeName;
+                    } elseif (($name === 'href' || $name === 'xlink:href') && ! str_starts_with($val, '#')) {
+                        $removeAttrs[] = $attr->nodeName;
+                    }
+                }
+            }
+            foreach ($removeAttrs as $attrName) {
+                $el->removeAttribute($attrName);
+            }
+        };
+
+        $walk($dom->documentElement);
+
+        return (string) $dom->saveXML($dom->documentElement);
     }
 
     public function sanitizeHex(string $color, string $fallback): string

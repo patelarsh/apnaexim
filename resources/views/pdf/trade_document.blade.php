@@ -8,7 +8,9 @@
 <body>
 <div class="page-wrap family-{{ $family ?? 'international_trade' }}">
   @include('pdf.partials.header')
-  @include('pdf.partials.parties')
+  @if($showParties ?? true)
+    @include('pdf.partials.parties')
+  @endif
   @include('pdf.partials.shipment_grid')
 
   @hasSection('body')

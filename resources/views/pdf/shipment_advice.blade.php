@@ -1,6 +1,6 @@
 @extends('pdf.trade_document', ['showTotals' => false, 'hideFinancials' => true])
 @section('body')
-<div class="section-box" style="margin-top:0; margin-bottom:8px;">
+<div class="info-block" style="margin-top:0; margin-bottom:8px;">
   Dear Sir/Madam, we advise dispatch of the consignment detailed below. Please arrange clearance and receipt upon arrival.
 </div>
 <table class="items">

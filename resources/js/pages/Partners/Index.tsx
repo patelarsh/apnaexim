@@ -94,14 +94,14 @@ export default function PartnersIndex({
             <button
               type="button"
               onClick={() => setViewMode('list')}
-              className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-[4px] ${viewMode === 'list' ? 'bg-[var(--color-accent)] text-white' : 'text-[var(--color-text-muted)]'}`}
+              className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-[4px] ${viewMode === 'list' ? 'bg-[var(--color-accent)] text-[var(--color-accent-fg)]' : 'text-[var(--color-text-muted)]'}`}
             >
               <List className="h-3.5 w-3.5" /> List
             </button>
             <button
               type="button"
               onClick={() => setViewMode('pipeline')}
-              className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-[4px] ${viewMode === 'pipeline' ? 'bg-[var(--color-accent)] text-white' : 'text-[var(--color-text-muted)]'}`}
+              className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-[4px] ${viewMode === 'pipeline' ? 'bg-[var(--color-accent)] text-[var(--color-accent-fg)]' : 'text-[var(--color-text-muted)]'}`}
             >
               <Kanban className="h-3.5 w-3.5" /> Pipeline
             </button>

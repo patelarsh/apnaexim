@@ -8,6 +8,7 @@ use App\Modules\AccessControl\Services\PermissionChecker;
 use App\Support\TenantContext;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -29,7 +30,7 @@ final class ConnectedWorkspaceController
         $this->permissions->assertOrgPermission($tenantId, $userId, 'sales.view');
 
         $allowed = ['quotations', 'proforma_invoices', 'export_orders'];
-        abort_if(! in_array($type, $allowed, true), 404);
+        abort_if(! in_array($type, $allowed, true) || ! Str::isUuid($id), 404);
 
         $record = DB::table($type)->where('tenant_id', $tenantId)->where('id', $id)->first();
         abort_if($record === null, 404);

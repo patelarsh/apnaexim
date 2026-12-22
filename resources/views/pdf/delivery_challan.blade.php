@@ -24,7 +24,7 @@
     @endforeach
   </tbody>
 </table>
-<div class="section-box small">
+<div class="info-block small">
   Not a tax invoice. Issued solely for movement/dispatch tracking of goods.
 </div>
 @endsection

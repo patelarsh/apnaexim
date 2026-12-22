@@ -77,7 +77,7 @@ export default function FinanceIndex({
     payment_date: new Date().toISOString().slice(0, 10),
     currency_code: 'USD',
     exchange_rate_to_base: '84.50',
-    amount: '1000',
+    amount: '',
     bank_charges: '0',
     charge_instruction: 'SHA',
     bank_reference: '',
@@ -202,19 +202,27 @@ export default function FinanceIndex({
                 </tr>
               </thead>
               <tbody className="divide-y divide-[var(--color-border)]">
-                {(activeTab === 'payables' ? supplierInvoices : commercialInvoices).map((inv) => (
-                  <tr key={inv.id}>
-                    <td className="py-2.5 px-3 font-medium">{inv.invoice_number}</td>
-                    <td className="py-2.5 px-3">{inv.partner_name || '—'}</td>
-                    <td className="py-2.5 px-3 tabular-nums">{inv.invoice_date}</td>
-                    <td className="py-2.5 px-3 text-right tabular-nums">
-                      {inv.currency_code} {inv.total_amount}
-                    </td>
-                    <td className="py-2.5 px-3">
-                      <StatusTag tone="neutral" label={inv.status} />
+                {(activeTab === 'payables' ? supplierInvoices : commercialInvoices).length === 0 ? (
+                  <tr>
+                    <td colSpan={5} className="py-8 px-3 text-center text-[var(--color-text-muted)]">
+                      No {activeTab === 'payables' ? 'supplier payables' : 'commercial invoice receivables'} found yet.
                     </td>
                   </tr>
-                ))}
+                ) : (
+                  (activeTab === 'payables' ? supplierInvoices : commercialInvoices).map((inv) => (
+                    <tr key={inv.id}>
+                      <td className="py-2.5 px-3 font-medium">{inv.invoice_number}</td>
+                      <td className="py-2.5 px-3">{inv.partner_name || '—'}</td>
+                      <td className="py-2.5 px-3 tabular-nums">{inv.invoice_date}</td>
+                      <td className="py-2.5 px-3 text-right tabular-nums">
+                        {inv.currency_code} {inv.total_amount}
+                      </td>
+                      <td className="py-2.5 px-3">
+                        <StatusTag tone="neutral" label={inv.status} />
+                      </td>
+                    </tr>
+                  ))
+                )}
               </tbody>
             </table>
           )}

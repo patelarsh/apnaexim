@@ -26,7 +26,7 @@ export default function PublicContact() {
         <div className="space-y-2">
           <h1 className="text-[30px] font-bold">Request a Demo or Contact Sales</h1>
           <p className="text-[14px] text-[var(--color-text-muted)]">
-            Submit a demo request, sales inquiry, partnership inquiry, or support question. Local inquiries are persisted to PostgreSQL and dispatched to Mailpit.
+            Submit a demo request, sales inquiry, partnership inquiry, or support question. Our team responds within 1 business day.
           </p>
         </div>
 

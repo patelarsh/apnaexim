@@ -91,7 +91,7 @@ export default function DocumentsIndex({ documents, shares, templates }: Props) 
           <div className="flex flex-wrap items-center gap-2">
             <Link
               href="/documents/create?type=commercial_invoice"
-              className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-[6px] bg-[var(--color-accent)] text-white text-[13px] font-medium hover:opacity-95"
+              className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-[6px] bg-[var(--color-accent)] text-[var(--color-accent-fg)] text-[13px] font-medium hover:opacity-95"
             >
               <Plus className="h-4 w-4" /> Create Invoice
             </Link>

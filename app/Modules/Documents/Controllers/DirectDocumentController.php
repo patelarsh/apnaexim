@@ -105,11 +105,37 @@ final readonly class DirectDocumentController
             'items.*.unit_price' => ['required', 'numeric', 'min:0'],
         ]);
 
-        $partnerExists = DB::table('business_partners')
+        $partner = DB::table('business_partners')
             ->where('tenant_id', $tenantId)
             ->where('id', $validated['partner_id'])
-            ->exists();
-        abort_if(! $partnerExists, 404, 'Customer not found.');
+            ->first(['id', 'company_name', 'legal_name', 'country_code', 'email', 'phone', 'tax_id']);
+        abort_if($partner === null, 404, 'Customer not found.');
+
+        $productIds = array_values(array_unique(array_filter(array_column($validated['items'], 'product_id'))));
+        if ($productIds !== []) {
+            $validCount = DB::table('products')->where('tenant_id', $tenantId)->whereIn('id', $productIds)->count();
+            abort_if($validCount !== count($productIds), 422, 'One or more selected products do not belong to this organization.');
+        }
+
+        $org = DB::table('organizations')->where('tenant_id', $tenantId)->first();
+        $exporterSnapshot = json_encode($org ? [
+            'legal_name' => $org->legal_name,
+            'trade_name' => $org->trade_name,
+            'registered_address' => $org->registered_address,
+            'gstin' => $org->gstin,
+            'iec' => $org->iec,
+            'pan' => $org->pan,
+            'contact_email' => $org->contact_email,
+            'contact_phone' => $org->contact_phone,
+        ] : ['legal_name' => 'Issuing Organization'], JSON_THROW_ON_ERROR);
+        $buyerSnapshot = json_encode([
+            'company_name' => $partner->company_name,
+            'legal_name' => $partner->legal_name,
+            'country_code' => $partner->country_code,
+            'contact_email' => $partner->email,
+            'contact_phone' => $partner->phone,
+            'tax_id' => $partner->tax_id,
+        ], JSON_THROW_ON_ERROR);
 
         $subtotal = BigDecimal::zero();
         $parsedItems = [];
@@ -155,6 +181,8 @@ final readonly class DirectDocumentController
             $total,
             $currency,
             $finalize,
+            $exporterSnapshot,
+            $buyerSnapshot,
             $now,
         ): string {
             $id = (string) Str::uuid7();
@@ -177,21 +205,21 @@ final readonly class DirectDocumentController
                     'additional_charges' => $charges->__toString(),
                     'total_amount' => $total->__toString(),
                     'status' => $finalize ? 'sent' : 'draft',
+                    'exporter_snapshot' => $exporterSnapshot,
+                    'buyer_snapshot' => $buyerSnapshot,
                     'customer_notes' => $validated['notes'] ?? null,
                     'created_by' => $userId,
                     'created_at' => $now,
                     'updated_at' => $now,
                 ]);
-                foreach ($parsedItems as $pi) {
-                    DB::table('quotation_items')->insert([
-                        'id' => (string) Str::uuid7(),
-                        'tenant_id' => $tenantId,
-                        'quotation_id' => $id,
-                        ...$pi,
-                        'created_at' => $now,
-                        'updated_at' => $now,
-                    ]);
-                }
+                DB::table('quotation_items')->insert(array_map(static fn (array $pi): array => [
+                    'id' => (string) Str::uuid7(),
+                    'tenant_id' => $tenantId,
+                    'quotation_id' => $id,
+                    ...$pi,
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ], $parsedItems));
             } elseif ($docType === 'proforma_invoice') {
                 $num = $this->commercial->nextDocNumber($tenantId, 'proforma_invoice', 'PI');
                 DB::table('proforma_invoices')->insert([
@@ -211,20 +239,20 @@ final readonly class DirectDocumentController
                     'total_amount' => $total->__toString(),
                     'status' => $finalize ? 'finalized' : 'draft',
                     'is_finalized' => $finalize,
+                    'exporter_snapshot' => $exporterSnapshot,
+                    'buyer_snapshot' => $buyerSnapshot,
                     'created_by' => $userId,
                     'created_at' => $now,
                     'updated_at' => $now,
                 ]);
-                foreach ($parsedItems as $pi) {
-                    DB::table('proforma_invoice_items')->insert([
-                        'id' => (string) Str::uuid7(),
-                        'tenant_id' => $tenantId,
-                        'proforma_invoice_id' => $id,
-                        ...$pi,
-                        'created_at' => $now,
-                        'updated_at' => $now,
-                    ]);
-                }
+                DB::table('proforma_invoice_items')->insert(array_map(static fn (array $pi): array => [
+                    'id' => (string) Str::uuid7(),
+                    'tenant_id' => $tenantId,
+                    'proforma_invoice_id' => $id,
+                    ...$pi,
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ], $parsedItems));
             } elseif ($docType === 'packing_list') {
                 $num = $this->commercial->nextDocNumber($tenantId, 'packing_list', 'PL');
                 DB::table('packing_lists')->insert([
@@ -238,26 +266,26 @@ final readonly class DirectDocumentController
                     'total_packages' => count($parsedItems),
                     'status' => $finalize ? 'finalized' : 'draft',
                     'is_finalized' => $finalize,
+                    'exporter_snapshot' => $exporterSnapshot,
+                    'buyer_snapshot' => $buyerSnapshot,
                     'created_by' => $userId,
                     'created_at' => $now,
                     'updated_at' => $now,
                 ]);
-                foreach ($parsedItems as $pi) {
-                    DB::table('packing_list_items')->insert([
-                        'id' => (string) Str::uuid7(),
-                        'tenant_id' => $tenantId,
-                        'packing_list_id' => $id,
-                        'sort_order' => $pi['sort_order'],
-                        'product_id' => $pi['product_id'],
-                        'description' => $pi['description'],
-                        'hs_code' => $pi['hs_code'],
-                        'quantity' => $pi['quantity'],
-                        'uom_code' => $pi['uom_code'],
-                        'package_count' => 1,
-                        'created_at' => $now,
-                        'updated_at' => $now,
-                    ]);
-                }
+                DB::table('packing_list_items')->insert(array_map(static fn (array $pi): array => [
+                    'id' => (string) Str::uuid7(),
+                    'tenant_id' => $tenantId,
+                    'packing_list_id' => $id,
+                    'sort_order' => $pi['sort_order'],
+                    'product_id' => $pi['product_id'],
+                    'description' => $pi['description'],
+                    'hs_code' => $pi['hs_code'],
+                    'quantity' => $pi['quantity'],
+                    'uom_code' => $pi['uom_code'],
+                    'package_count' => 1,
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ], $parsedItems));
             } else {
                 $num = $this->commercial->nextDocNumber($tenantId, 'commercial_invoice', 'CI');
                 DB::table('commercial_invoices')->insert([
@@ -277,20 +305,20 @@ final readonly class DirectDocumentController
                     'total_amount' => $total->__toString(),
                     'status' => $finalize ? 'finalized' : 'draft',
                     'is_finalized' => $finalize,
+                    'exporter_snapshot' => $exporterSnapshot,
+                    'buyer_snapshot' => $buyerSnapshot,
                     'created_by' => $userId,
                     'created_at' => $now,
                     'updated_at' => $now,
                 ]);
-                foreach ($parsedItems as $pi) {
-                    DB::table('commercial_invoice_items')->insert([
-                        'id' => (string) Str::uuid7(),
-                        'tenant_id' => $tenantId,
-                        'commercial_invoice_id' => $id,
-                        ...$pi,
-                        'created_at' => $now,
-                        'updated_at' => $now,
-                    ]);
-                }
+                DB::table('commercial_invoice_items')->insert(array_map(static fn (array $pi): array => [
+                    'id' => (string) Str::uuid7(),
+                    'tenant_id' => $tenantId,
+                    'commercial_invoice_id' => $id,
+                    ...$pi,
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ], $parsedItems));
             }
 
             return $id;
@@ -354,12 +382,17 @@ final readonly class DirectDocumentController
             'selling_price' => ['required', 'numeric', 'min:0'],
         ]);
 
+        $sku = strtoupper((string) $validated['sku']);
+        if (DB::table('products')->where('tenant_id', $tenantId)->where('sku', $sku)->exists()) {
+            return response()->json(['message' => 'A product with this SKU already exists.'], 422);
+        }
+
         $id = (string) Str::uuid7();
         $now = now('UTC');
         DB::table('products')->insert([
             'id' => $id,
             'tenant_id' => $tenantId,
-            'sku' => strtoupper($validated['sku']),
+            'sku' => $sku,
             'name' => $validated['name'],
             'hs_code' => $validated['hs_code'] ?? null,
             'uom_code' => strtoupper($validated['uom_code']),

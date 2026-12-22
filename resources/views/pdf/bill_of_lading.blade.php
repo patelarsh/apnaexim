@@ -1,19 +1,19 @@
 @extends('pdf.trade_document', ['showTotals' => false, 'hideFinancials' => true, 'showParties' => false])
 @section('body')
-<div class="section-box">
-  <strong>Shipping Instructions:</strong> Exporter instructions for freight forwarder/carrier Bill of Lading preparation. This is a draft document prepared by the exporter and is NOT a carrier-issued Bill of Lading. For official BL, see the carrier-issued Bill of Lading document.
+<div class="info-block" style="margin-top:0;">
+  <strong>Bill of Lading Draft:</strong> Prepared by exporter for carrier/forwarder BL verification. Not a carrier-issued Bill of Lading.
 </div>
 
 <table class="items">
   <thead>
     <tr>
       <th style="width:4%;">#</th>
-      <th style="width:35%;">Cargo Description (for BL Draft)</th>
+      <th style="width:36%;">Cargo Description (for BL Draft)</th>
       <th style="width:10%;">HS Code</th>
       <th class="num" style="width:10%;">Packages</th>
-      <th class="num" style="width:18%;">Net Wt (kg)</th>
-      <th class="num" style="width:18%;">Gross Wt (kg)</th>
-      <th class="num" style="width=15%;">CBM</th>
+      <th class="num" style="width:14%;">Net Wt (kg)</th>
+      <th class="num" style="width:14%;">Gross Wt (kg)</th>
+      <th class="num" style="width:12%;">CBM</th>
     </tr>
   </thead>
   <tbody>
@@ -31,26 +31,26 @@
   </tbody>
 </table>
 
-<div class="section-box">
-  <strong>Forwarder Instruction Note:</strong> Please prepare Bill of Lading / Air Waybill draft strictly per the consignee, notify party, marks, and cargo weights above for exporter approval prior to issuance. Official externally issued documents must remain clearly distinguished from internal drafts.
+<div class="info-block">
+  <strong>Forwarder Instruction Note:</strong> Please prepare Bill of Lading / Air Waybill draft strictly per the consignee, notify party, marks, and cargo weights above for exporter approval prior to issuance.
 </div>
 
-<div class="kv-table">
+<table class="kv-grid" style="margin-top:8px;">
   <tr>
-    <td><div class="label">Port of Loading</div>{{ $doc['port_of_loading'] ?? '-' }}</td>
-    <td><div class="label">Port of Discharge</div>{{ $doc['port_of_discharge'] ?? '-' }}</td>
+    <td><div class="section-label">Port of Loading</div>{{ $doc['port_of_loading'] ?? '-' }}</td>
+    <td><div class="section-label">Port of Discharge</div>{{ $doc['port_of_discharge'] ?? '-' }}</td>
   </tr>
   <tr>
-    <td><div class="label">Final Destination</div>{{ $doc['final_destination'] ?? '-' }}</td>
-    <td><div class="label">Shipment Mode</div>{{ $doc['shipment_mode'] ? strtoupper($doc['shipment_mode']) : '-' }}</td>
+    <td><div class="section-label">Final Destination</div>{{ $doc['final_destination'] ?? '-' }}</td>
+    <td><div class="section-label">Shipment Mode</div>{{ !empty($doc['shipment_mode']) ? strtoupper((string) $doc['shipment_mode']) : '-' }}</td>
   </tr>
   <tr>
-    <td><div class="label">Vessel / Flight</div>{{ $doc['vessel_flight'] ?? '-' }}</td>
-    <td><div class="label">BL / AWB Ref</div>{{ $doc['bl_awb_number'] ?? '-' }}</td>
+    <td><div class="section-label">Vessel / Flight</div>{{ $doc['vessel_flight'] ?? '-' }}</td>
+    <td><div class="section-label">BL / AWB Ref</div>{{ $doc['bl_awb_number'] ?? '-' }}</td>
   </tr>
   <tr>
-    <td><div class="label">Container / Seal</div>{{ $doc['container_numbers'] ?? '-' }} @if(!empty($doc['seal_number'])) / {{ $doc['seal_number'] }} @endif</td>
-    <td><div class="label">Shipping Marks</div>{{ $doc['shipping_marks'] ?? '-' }}</td>
+    <td><div class="section-label">Container / Seal</div>{{ $doc['container_numbers'] ?? '-' }} @if(!empty($doc['seal_number'])) / {{ $doc['seal_number'] }} @endif</td>
+    <td><div class="section-label">Shipping Marks</div>{{ $doc['shipping_marks'] ?? '-' }}</td>
   </tr>
-</div>
+</table>
 @endsection

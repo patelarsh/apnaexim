@@ -1,19 +1,19 @@
 @extends('pdf.trade_document', ['showTotals' => false, 'hideFinancials' => true, 'showParties' => false])
 @section('body')
-<div class="section-box">
-  <strong>Air Waybill:</strong> Carrier-issued air waybill for air cargo shipment. Official externally issued document. Distinct from internal drafts and exporter-issued documents.
+<div class="info-block" style="margin-top:0;">
+  <strong>Air Waybill Draft:</strong> Preparation draft for air freight forwarder review. Official Air Waybill is issued by the carrier.
 </div>
 
 <table class="items">
   <thead>
     <tr>
       <th style="width:5%;">#</th>
-      <th style="width:40%;">Description of Goods</th>
+      <th style="width:37%;">Description of Goods</th>
       <th style="width:10%;">HS Code</th>
-      <th class="num" style="width:10%;">Quantity</th>
-      <th class="num" style="width:14%;">Packages</th>
+      <th class="num" style="width:12%;">Quantity</th>
+      <th class="num" style="width:10%;">Packages</th>
       <th class="num" style="width:14%;">Gross Wt (kg)</th>
-      <th class="num" style="width=18%;">CBM</th>
+      <th class="num" style="width:12%;">CBM</th>
     </tr>
   </thead>
   <tbody>
@@ -31,22 +31,18 @@
   </tbody>
 </table>
 
-<div class="section-box">
-  <strong>Carrier Note:</strong> This is a carrier-issued Air Waybill. Official externally issued document. Must remain clearly distinguished from exporter-issued shipping instructions and draft documents.
-</div>
-
-<div class="kv-table">
+<table class="kv-grid" style="margin-top:8px;">
   <tr>
-    <td><div class="label">Origin Airport</div>{{ $doc['port_of_loading'] ?? '-' }}</td>
-    <td><div class="label">Destination Airport</div>{{ $doc['port_of_discharge'] ?? '-' }}</td>
+    <td><div class="section-label">Origin Airport</div>{{ $doc['port_of_loading'] ?? '-' }}</td>
+    <td><div class="section-label">Destination Airport</div>{{ $doc['port_of_discharge'] ?? '-' }}</td>
   </tr>
   <tr>
-    <td><div class="label">Flight Number</div>{{ $doc['vessel_flight'] ?? '-' }}</td>
-    <td><div class="label">AWB Reference</div>{{ $doc['bl_awb_number'] ?? '-' }}</td>
+    <td><div class="section-label">Flight Number</div>{{ $doc['vessel_flight'] ?? '-' }}</td>
+    <td><div class="section-label">AWB Reference</div>{{ $doc['bl_awb_number'] ?? '-' }}</td>
   </tr>
   <tr>
-    <td><div class="label">Total Gross Weight</div>{{ number_format((float) ($doc['total_gross_weight_kg'] ?? 0), 2) }} kg</td>
-    <td><div class="label">Total CBM</div>{{ number_format((float) ($doc['total_cbm'] ?? 0), 3) }} CBM</td>
+    <td><div class="section-label">Total Gross Weight</div>{{ number_format((float) ($doc['total_gross_weight_kg'] ?? 0), 2) }} kg</td>
+    <td><div class="section-label">Total CBM</div>{{ number_format((float) ($doc['total_cbm'] ?? 0), 3) }} CBM</td>
   </tr>
-</div>
+</table>
 @endsection

@@ -105,6 +105,22 @@ export default function ShipmentPack({ shipments, orders, templates, generated }
             </div>
           </div>
 
+          {shipments.length === 0 && orders.length === 0 && (
+            <div className="border border-[var(--color-warning)]/40 bg-[var(--color-warning-bg)] text-[var(--color-warning)] rounded-[6px] p-3 text-[12.5px] space-y-1.5">
+              <div className="font-semibold">No shipments or export orders found yet</div>
+              <div>
+                Create a shipment or export order first, or{' '}
+                <Link href="/documents/create?type=commercial_invoice" className="underline font-medium">
+                  create a standalone Commercial Invoice / Packing List directly
+                </Link>{' '}
+                or{' '}
+                <Link href="/shipments" className="underline font-medium">
+                  create a shipment →
+                </Link>
+              </div>
+            </div>
+          )}
+
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Field id="pack_source_type" label="Source Record Type">
               <select

@@ -74,40 +74,42 @@ final readonly class GlobalSearchController
 
         $records = [];
         if ($tenantId !== null && strlen($q) >= 2) {
-            $like = "%{$q}%";
+            $escaped = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $q);
+            $like = "%{$escaped}%";
+            $op = DB::getDriverName() === 'pgsql' ? 'ilike' : 'like';
 
             if (in_array('crm.view', $perms, true)) {
-                foreach (DB::table('business_partners')->where('tenant_id', $tenantId)->where('company_name', 'ilike', $like)->limit(4)->get(['id', 'company_name', 'country_code']) as $r) {
+                foreach (DB::table('business_partners')->where('tenant_id', $tenantId)->where('company_name', $op, $like)->limit(4)->get(['id', 'company_name', 'country_code']) as $r) {
                     $records[] = ['type' => 'record', 'category' => 'Contact', 'title' => $r->company_name, 'subtitle' => "Country: {$r->country_code}", 'href' => "/partners/{$r->id}"];
                 }
             }
 
-            if (in_array('catalog.view', $perms, true)) {
-                foreach (DB::table('products')->where('tenant_id', $tenantId)->where(fn ($w) => $w->where('name', 'ilike', $like)->orWhere('sku', 'ilike', $like))->limit(4)->get(['id', 'name', 'sku']) as $r) {
+            if (count($records) < 12 && in_array('catalog.view', $perms, true)) {
+                foreach (DB::table('products')->where('tenant_id', $tenantId)->where(fn ($w) => $w->where('name', $op, $like)->orWhere('sku', $op, $like))->limit(4)->get(['id', 'name', 'sku']) as $r) {
                     $records[] = ['type' => 'record', 'category' => 'Product', 'title' => $r->name, 'subtitle' => "SKU: {$r->sku}", 'href' => "/products/{$r->id}"];
                 }
             }
 
-            if (in_array('sales.view', $perms, true)) {
-                foreach (DB::table('commercial_invoices')->where('tenant_id', $tenantId)->where('invoice_number', 'ilike', $like)->limit(4)->get(['id', 'invoice_number', 'currency_code', 'total_amount']) as $r) {
-                    $records[] = ['type' => 'record', 'category' => 'Invoice', 'title' => $r->invoice_number, 'subtitle' => "{$r->currency_code} {$r->total_amount}", 'href' => "/commercial/commercial_invoice/{$r->id}"];
+            if (count($records) < 12 && in_array('sales.view', $perms, true)) {
+                foreach (DB::table('commercial_invoices')->where('tenant_id', $tenantId)->where('invoice_number', $op, $like)->limit(4)->get(['id', 'invoice_number', 'currency_code', 'total_amount']) as $r) {
+                    $records[] = ['type' => 'record', 'category' => 'Invoice', 'title' => $r->invoice_number, 'subtitle' => "{$r->currency_code} {$r->total_amount}", 'href' => "/commercial/commercial_invoices/{$r->id}"];
                 }
-                foreach (DB::table('quotations')->where('tenant_id', $tenantId)->where('quotation_number', 'ilike', $like)->limit(3)->get(['id', 'quotation_number', 'currency_code', 'total_amount']) as $r) {
-                    $records[] = ['type' => 'record', 'category' => 'Quotation', 'title' => $r->quotation_number, 'subtitle' => "{$r->currency_code} {$r->total_amount}", 'href' => "/commercial/quotation/{$r->id}"];
+                foreach (DB::table('quotations')->where('tenant_id', $tenantId)->where('quotation_number', $op, $like)->limit(3)->get(['id', 'quotation_number', 'currency_code', 'total_amount']) as $r) {
+                    $records[] = ['type' => 'record', 'category' => 'Quotation', 'title' => $r->quotation_number, 'subtitle' => "{$r->currency_code} {$r->total_amount}", 'href' => "/commercial/quotations/{$r->id}"];
                 }
-                foreach (DB::table('export_orders')->where('tenant_id', $tenantId)->where('order_number', 'ilike', $like)->limit(3)->get(['id', 'order_number', 'currency_code', 'total_amount']) as $r) {
-                    $records[] = ['type' => 'record', 'category' => 'Export Order', 'title' => $r->order_number, 'subtitle' => "{$r->currency_code} {$r->total_amount}", 'href' => "/commercial/export_order/{$r->id}"];
+                foreach (DB::table('export_orders')->where('tenant_id', $tenantId)->where('order_number', $op, $like)->limit(3)->get(['id', 'order_number', 'currency_code', 'total_amount']) as $r) {
+                    $records[] = ['type' => 'record', 'category' => 'Export Order', 'title' => $r->order_number, 'subtitle' => "{$r->currency_code} {$r->total_amount}", 'href' => "/commercial/export_orders/{$r->id}"];
                 }
             }
 
-            if (in_array('shipments.view', $perms, true)) {
-                foreach (DB::table('shipments')->where('tenant_id', $tenantId)->where('shipment_number', 'ilike', $like)->limit(3)->get(['id', 'shipment_number', 'pol_code', 'pod_code']) as $r) {
+            if (count($records) < 12 && in_array('shipments.view', $perms, true)) {
+                foreach (DB::table('shipments')->where('tenant_id', $tenantId)->where('shipment_number', $op, $like)->limit(3)->get(['id', 'shipment_number', 'pol_code', 'pod_code']) as $r) {
                     $records[] = ['type' => 'record', 'category' => 'Shipment', 'title' => $r->shipment_number, 'subtitle' => "{$r->pol_code} -> {$r->pod_code}", 'href' => "/shipments/{$r->id}"];
                 }
             }
 
-            if (in_array('finance.view', $perms, true)) {
-                foreach (DB::table('finance_payments')->where('tenant_id', $tenantId)->where('payment_number', 'ilike', $like)->limit(3)->get(['id', 'payment_number', 'currency_code', 'amount']) as $r) {
+            if (count($records) < 12 && in_array('finance.view', $perms, true)) {
+                foreach (DB::table('finance_payments')->where('tenant_id', $tenantId)->where('payment_number', $op, $like)->limit(3)->get(['id', 'payment_number', 'currency_code', 'amount']) as $r) {
                     $records[] = ['type' => 'record', 'category' => 'Payment', 'title' => $r->payment_number, 'subtitle' => "{$r->currency_code} {$r->amount}", 'href' => '/finance'];
                 }
             }

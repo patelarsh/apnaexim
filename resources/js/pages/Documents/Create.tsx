@@ -146,7 +146,10 @@ export default function DirectDocumentCreate({
     form.post('/documents/direct');
   };
 
+  const [quickError, setQuickError] = useState<string | null>(null);
+
   const createQuickCustomer = async () => {
+    setQuickError(null);
     const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') ?? '';
     const res = await fetch('/documents/quick-partner', {
       method: 'POST',
@@ -158,10 +161,14 @@ export default function DirectDocumentCreate({
       setPartners((prev) => [created, ...prev]);
       form.setData('partner_id', created.id);
       setNewCustomerOpen(false);
+    } else {
+      const err = (await res.json().catch(() => ({}))) as { message?: string };
+      setQuickError(err.message ?? 'Could not create customer. Please check required fields.');
     }
   };
 
   const createQuickProduct = async () => {
+    setQuickError(null);
     const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') ?? '';
     const res = await fetch('/documents/quick-product', {
       method: 'POST',
@@ -172,16 +179,20 @@ export default function DirectDocumentCreate({
       const created = (await res.json()) as ProductOpt;
       setProducts((prev) => [created, ...prev]);
       const next = [...form.data.items];
-      next[0] = {
+      const targetIdx = Math.max(0, next.length - 1);
+      next[targetIdx] = {
         product_id: created.id,
         product_name: created.name,
         hs_code: created.hs_code ?? '',
-        quantity: next[0]?.quantity || '100',
+        quantity: next[targetIdx]?.quantity || '100',
         uom_code: created.uom_code,
         unit_price: created.selling_price ?? '0',
       };
       form.setData('items', next);
       setNewProductOpen(false);
+    } else {
+      const err = (await res.json().catch(() => ({}))) as { message?: string };
+      setQuickError(err.message ?? 'Could not create product. Check SKU uniqueness and required fields.');
     }
   };
 
@@ -205,7 +216,7 @@ export default function DirectDocumentCreate({
               }}
               className={`h-9 px-3.5 rounded-[6px] text-[13px] font-medium border ${
                 form.data.doc_type === dt.key
-                  ? 'bg-[var(--color-accent)] text-white border-[var(--color-accent)]'
+                  ? 'bg-[var(--color-accent)] text-[var(--color-accent-fg)] border-[var(--color-accent)]'
                   : 'bg-[var(--color-surface)] border-[var(--color-border)] text-[var(--color-text)]'
               }`}
             >
@@ -215,6 +226,11 @@ export default function DirectDocumentCreate({
         </div>
 
         {/* Essential Fields */}
+        {quickError && (
+          <div role="alert" className="border border-[var(--color-error)] bg-[var(--color-error-bg)] text-[var(--color-error)] rounded-[6px] px-3 py-2 text-[12px]">
+            {quickError}
+          </div>
+        )}
         <section className="border border-[var(--color-border)] bg-[var(--color-surface)] rounded-[8px] p-4 space-y-4 text-[13px]">
           <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
             <div className="md:col-span-2">

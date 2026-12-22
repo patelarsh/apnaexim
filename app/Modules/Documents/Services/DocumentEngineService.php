@@ -408,7 +408,11 @@ final class DocumentEngineService
     public function renderHtml(string $templateCode, array $snapshot, ?string $familyOverride = null): string
     {
         $specificView = "pdf.{$templateCode}";
-        $viewName = View::exists($specificView) ? $specificView : 'pdf.trade_document';
+        $meta = self::TEMPLATES[$templateCode] ?? ['name' => 'Trade Document', 'category' => 'commercial', 'heading' => 'TRADE DOCUMENT', 'subtitle' => '', 'issuer' => 'exporter_issued'];
+        $defaultView = in_array($meta['category'], ['finance', 'banking', 'compliance'], true)
+            ? 'pdf.financial_schedule'
+            : 'pdf.trade_document';
+        $viewName = View::exists($specificView) ? $specificView : $defaultView;
         $family = $familyOverride ?? ($snapshot['branding']['template_family'] ?? 'international_trade');
         if (! in_array($family, DocumentBrandingService::TEMPLATE_FAMILIES, true)) {
             $family = 'international_trade';
@@ -419,7 +423,7 @@ final class DocumentEngineService
             'templateCode' => $templateCode,
             'family' => $family,
             'brand' => $snapshot['branding'] ?? [],
-            'meta' => self::TEMPLATES[$templateCode] ?? ['name' => 'Trade Document', 'heading' => 'TRADE DOCUMENT', 'subtitle' => '', 'issuer' => 'exporter_issued'],
+            'meta' => $meta,
         ])->render();
     }
 
