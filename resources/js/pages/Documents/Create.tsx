@@ -203,27 +203,35 @@ export default function DirectDocumentCreate({
     >
       <Head title="Create Document — ApnaExim" />
 
-      <form onSubmit={(e) => e.preventDefault()} onKeyDown={handleEnterNextField} className="space-y-4 max-w-5xl">
+      <form onSubmit={(e) => e.preventDefault()} onKeyDown={handleEnterNextField} className="space-y-4 max-w-7xl">
         {/* Document Type Selector */}
-        <div className="flex flex-wrap gap-2">
-          {DOC_TYPES.map((dt) => (
-            <button
-              key={dt.key}
-              type="button"
-              onClick={() => {
-                form.setData('doc_type', dt.key);
-                router.get('/documents/create', { type: dt.key }, { preserveState: true, replace: true });
-              }}
-              className={`h-9 px-3.5 rounded-[6px] text-[13px] font-medium border ${
-                form.data.doc_type === dt.key
-                  ? 'bg-[var(--color-accent)] text-[var(--color-accent-fg)] border-[var(--color-accent)]'
-                  : 'bg-[var(--color-surface)] border-[var(--color-border)] text-[var(--color-text)]'
-              }`}
-            >
-              {dt.label}
-            </button>
-          ))}
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="inline-flex flex-wrap gap-1.5 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] p-1 shadow-[var(--shadow-card)]">
+            {DOC_TYPES.map((dt) => (
+              <button
+                key={dt.key}
+                type="button"
+                onClick={() => {
+                  form.setData('doc_type', dt.key);
+                  router.get('/documents/create', { type: dt.key }, { preserveState: true, replace: true });
+                }}
+                className={`h-8 px-3.5 rounded-md text-[13px] font-medium transition-colors ${
+                  form.data.doc_type === dt.key
+                    ? 'bg-[var(--color-accent)] text-[var(--color-accent-fg)] shadow-2xs'
+                    : 'text-[var(--color-text-muted)] hover:text-[var(--color-text)] hover:bg-[var(--color-surface-subtle)]'
+                }`}
+              >
+                {dt.label}
+              </button>
+            ))}
+          </div>
+          <span className="text-[12px] text-[var(--color-text-muted)]">
+            Press <kbd className="font-mono px-1 py-0.5 border border-[var(--color-border)] rounded bg-[var(--color-surface)]">Enter</kbd> to jump between fields
+          </span>
         </div>
+
+        <div className="grid grid-cols-1 xl:grid-cols-4 gap-5 items-start">
+          <div className="xl:col-span-3 space-y-4">
 
         {/* Essential Fields */}
         {quickError && (
@@ -486,6 +494,50 @@ export default function DirectDocumentCreate({
             </div>
           </div>
         </section>
+          </div>
+
+          {/* Sticky Live Summary & Readiness Panel */}
+          <aside className="xl:sticky xl:top-4 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] p-4 shadow-[var(--shadow-card)] space-y-4">
+            <div>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--color-text-muted)]">Document Summary</p>
+              <h3 className="text-[15px] font-semibold text-[var(--color-text)] mt-0.5">
+                {DOC_TYPES.find((d) => d.key === form.data.doc_type)?.label ?? 'Document'}
+              </h3>
+            </div>
+
+            <dl className="space-y-2 text-[12.5px] border-t border-[var(--color-border)] pt-3">
+              <div className="flex items-center justify-between gap-2">
+                <dt className="text-[var(--color-text-muted)]">Buyer</dt>
+                <dd className="font-medium text-right truncate max-w-[160px]">
+                  {partners.find((p) => p.id === form.data.partner_id)?.company_name || 'Select buyer'}
+                </dd>
+              </div>
+              <div className="flex items-center justify-between gap-2">
+                <dt className="text-[var(--color-text-muted)]">Line items</dt>
+                <dd className="font-mono">{form.data.items.filter((i) => i.product_name.trim() !== '').length}</dd>
+              </div>
+              <div className="flex items-center justify-between gap-2">
+                <dt className="text-[var(--color-text-muted)]">Incoterm</dt>
+                <dd className="font-mono">{form.data.incoterm || '—'}</dd>
+              </div>
+              <div className="flex items-center justify-between gap-2 border-t border-[var(--color-border)] pt-2">
+                <dt className="font-semibold text-[var(--color-text)]">Grand Total</dt>
+                <dd className="font-mono text-[15px] font-semibold tabular-nums text-[var(--color-accent)]">
+                  {form.data.currency_code} {grandTotal.toFixed(2)}
+                </dd>
+              </div>
+            </dl>
+
+            <div className="space-y-2 pt-1">
+              <Button type="button" className="w-full" disabled={form.processing} onClick={() => submitForm('finalize_pdf')}>
+                Finalize &amp; Generate PDF
+              </Button>
+              <Button type="button" variant="secondary" className="w-full" disabled={form.processing} onClick={() => submitForm('save_draft')}>
+                Save Draft
+              </Button>
+            </div>
+          </aside>
+        </div>
       </form>
     </AppShell>
   );

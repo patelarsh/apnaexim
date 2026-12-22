@@ -309,6 +309,8 @@ Route::middleware(['auth'])->group(function (): void {
                 'members' => DB::table('memberships')->where('tenant_id', $tenantId)->where('status', 'active')->count(),
                 'audit_events' => DB::table('audit_logs')->where('tenant_id', $tenantId)->count(),
                 'pending_approvals' => DB::table('approval_requests')->where('tenant_id', $tenantId)->where('status', 'pending')->count(),
+                'open_quotations' => DB::table('quotations')->where('tenant_id', $tenantId)->whereNotIn('status', ['cancelled', 'rejected', 'expired', 'converted'])->count(),
+                'open_proformas' => DB::table('proforma_invoices')->where('tenant_id', $tenantId)->whereNotIn('status', ['cancelled', 'converted'])->count(),
                 'open_orders' => DB::table('export_orders')->where('tenant_id', $tenantId)->whereNotIn('status', ['cancelled', 'closed'])->count(),
                 'active_shipments' => DB::table('shipments')->where('tenant_id', $tenantId)->whereNotIn('status', ['closed', 'cancelled'])->count(),
                 'pending_payments' => DB::table('finance_payments')->where('tenant_id', $tenantId)->where('status', 'pending_approval')->count(),

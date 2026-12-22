@@ -189,8 +189,8 @@ export default function CommercialIndex({ tab, counts, rows, partners, products 
       <Head title="Commercial Sales" />
 
       <div className="space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap gap-1 border-b border-[var(--color-border)] w-full sm:w-auto">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] p-2 shadow-[var(--shadow-card)]">
+          <div className="flex flex-wrap gap-1 w-full sm:w-auto">
             {TABS.map((t) => (
               <button
                 key={t.key}
@@ -200,14 +200,19 @@ export default function CommercialIndex({ tab, counts, rows, partners, products 
                   router.get('/commercial', { tab: t.key }, { preserveScroll: true });
                 }}
                 className={cn(
-                  'px-3 py-2 text-[13px] font-medium border-b-2 -mb-px transition-colors whitespace-nowrap',
+                  'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-[12.5px] font-medium transition-colors whitespace-nowrap',
                   tab === t.key
-                    ? 'border-[var(--color-primary)] text-[var(--color-text)]'
-                    : 'border-transparent text-[var(--color-text-muted-canvas)] hover:text-[var(--color-text)]',
+                    ? 'bg-[var(--color-accent)] text-[var(--color-accent-fg)] shadow-2xs'
+                    : 'text-[var(--color-text-muted)] hover:bg-[var(--color-surface-subtle)] hover:text-[var(--color-text)]',
                 )}
               >
-                {t.label}{' '}
-                <span className="ml-1 text-[11px] font-mono tabular-nums text-[var(--color-text-muted)]">
+                <span>{t.label}</span>
+                <span
+                  className={cn(
+                    'text-[11px] font-mono tabular-nums px-1.5 py-0.2 rounded',
+                    tab === t.key ? 'bg-black/15 text-current' : 'bg-[var(--color-bg)] text-[var(--color-text-muted)]',
+                  )}
+                >
                   {counts[t.key] ?? 0}
                 </span>
               </button>
@@ -216,8 +221,8 @@ export default function CommercialIndex({ tab, counts, rows, partners, products 
 
           {['inquiries', 'quotations', 'adjustment_notes'].includes(tab) ? (
             <Button size="sm" onClick={() => setShowCreate((v) => !v)}>
-              <Plus className="h-4 w-4 mr-1.5" />
-              {tab === 'inquiries' ? 'New inquiry' : tab === 'adjustment_notes' ? 'Issue note' : 'New quotation'}
+              <Plus className="h-3.5 w-3.5" />
+              <span>{tab === 'inquiries' ? 'New inquiry' : tab === 'adjustment_notes' ? 'Issue note' : 'New quotation'}</span>
             </Button>
           ) : (
             <Link
@@ -228,9 +233,9 @@ export default function CommercialIndex({ tab, counts, rows, partners, products 
                     ? 'packing_list'
                     : 'commercial_invoice'
               }`}
-              className="inline-flex items-center gap-1.5 h-8 px-3 rounded-[6px] bg-[var(--color-accent)] text-[var(--color-accent-fg)] text-[13px] font-medium hover:bg-[var(--color-accent-hover)]"
+              className="inline-flex items-center gap-1.5 h-8 px-3 rounded-md bg-[var(--color-accent)] text-[var(--color-accent-fg)] text-[12.5px] font-medium hover:bg-[var(--color-accent-hover)]"
             >
-              <Plus className="h-4 w-4" />
+              <Plus className="h-3.5 w-3.5" />
               <span>
                 {tab === 'proforma_invoices'
                   ? 'Create Proforma'
