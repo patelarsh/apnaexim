@@ -280,18 +280,19 @@ final class DocumentEngineService
     public function buildSampleSnapshot(string $templateCode, array $brand): array
     {
         $meta = self::TEMPLATES[$templateCode] ?? self::TEMPLATES['commercial_invoice'];
+        $hasOrgName = ($brand['legal_name'] ?? '') !== '';
         $exporter = array_filter([
-            'legal_name' => ($brand['legal_name'] ?? '') !== '' ? $brand['legal_name'] : 'Origintra Exim Private Limited',
-            'trade_name' => $brand['trade_name'] ?? 'Origintra Exim',
-            'registered_address' => $brand['registered_address'] ?? 'Plot 42, Spice Park Industrial Estate, Unjha, Gujarat 384170, India',
-            'gstin' => $brand['gstin'] ?? '24AABCO1234F1Z5',
-            'iec' => $brand['iec'] ?? '0819004512',
-            'pan' => $brand['pan'] ?? 'AABCO1234F',
-            'ad_code' => $brand['ad_code'] ?? '0240018',
-            'lut_number' => $brand['lut_number'] ?? 'AD240326001122K',
-            'contact_email' => $brand['contact_email'] ?? 'exports@origintra.example.test',
-            'contact_phone' => $brand['contact_phone'] ?? '+91 2767 254100',
-            'website' => $brand['website'] ?? 'https://origintra.example.test',
+            'legal_name' => $hasOrgName ? $brand['legal_name'] : 'Sample Exports Private Limited',
+            'trade_name' => $hasOrgName ? ($brand['trade_name'] ?? null) : null,
+            'registered_address' => ($brand['registered_address'] ?? '') !== '' ? $brand['registered_address'] : 'Plot 42, Spice Park Industrial Estate, Unjha, Gujarat 384170, India',
+            'gstin' => ($brand['gstin'] ?? '') !== '' ? $brand['gstin'] : '24AABCS1234F1Z5',
+            'iec' => ($brand['iec'] ?? '') !== '' ? $brand['iec'] : '0819004512',
+            'pan' => ($brand['pan'] ?? '') !== '' ? $brand['pan'] : 'AABCS1234F',
+            'ad_code' => ($brand['ad_code'] ?? '') !== '' ? $brand['ad_code'] : '0240018',
+            'lut_number' => ($brand['lut_number'] ?? '') !== '' ? $brand['lut_number'] : 'AD240326001122K',
+            'contact_email' => ($brand['contact_email'] ?? '') !== '' ? $brand['contact_email'] : 'exports@example-company.com',
+            'contact_phone' => ($brand['contact_phone'] ?? '') !== '' ? $brand['contact_phone'] : '+91 2767 254100',
+            'website' => ($brand['website'] ?? '') !== '' ? $brand['website'] : 'https://example-company.com',
         ], static fn ($v): bool => is_string($v) && $v !== '');
 
         return [

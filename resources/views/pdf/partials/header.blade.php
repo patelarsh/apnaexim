@@ -17,9 +17,11 @@
 
 <table class="doc-header">
   <tr>
-    <td style="width: 56%; @if($logoPlace === 'center') text-align: center; @endif">
+    <td style="width: 58%; @if($logoPlace === 'center') text-align: center; @endif">
       @if($logoUri && $logoPlace !== 'right')
         <img src="{{ $logoUri }}" alt="{{ $orgName }}" class="company-logo" @if($logoPlace === 'center') style="margin-left:auto;margin-right:auto;" @endif>
+      @elseif(!$logoUri && $logoPlace !== 'right')
+        <div class="company-monogram" @if($logoPlace === 'center') style="margin-left:auto;margin-right:auto;" @endif>{{ strtoupper(mb_substr(preg_replace('/[^A-Za-z0-9]/', '', $orgName) ?: 'CO', 0, 2)) }}</div>
       @endif
       <div class="company-name">{{ $orgName }}</div>
       @if(!empty($exporter['trade_name']) && $exporter['trade_name'] !== $orgName)
@@ -50,9 +52,11 @@
         <div class="micro subtle" style="margin-top: 2px;">{{ implode('  ·  ', $contacts) }}</div>
       @endif
     </td>
-    <td style="width: 44%; text-align: right;">
+    <td style="width: 42%; text-align: right;">
       @if($logoUri && $logoPlace === 'right')
         <img src="{{ $logoUri }}" alt="{{ $orgName }}" class="company-logo" style="margin-left: auto;">
+      @elseif(!$logoUri && $logoPlace === 'right')
+        <div class="company-monogram" style="margin-left: auto;">{{ strtoupper(mb_substr(preg_replace('/[^A-Za-z0-9]/', '', $orgName) ?: 'CO', 0, 2)) }}</div>
       @endif
       <h1 class="doc-heading">{{ $meta['heading'] ?? 'COMMERCIAL DOCUMENT' }}</h1>
       @if(!empty($meta['subtitle']))

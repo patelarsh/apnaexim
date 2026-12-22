@@ -44,6 +44,16 @@
     --line-soft: #e2e8f0;
     --tint-bg: #f8fafc;
   }
+  @page {
+    size: A4 portrait;
+    margin: 12mm 14mm 14mm 14mm;
+  }
+  @media print {
+    * {
+      filter: none !important;
+      backdrop-filter: none !important;
+    }
+  }
   * { box-sizing: border-box; }
   html, body {
     margin: 0;
@@ -52,6 +62,7 @@
     font-size: 9pt;
     line-height: 1.44;
     color: var(--ink-main);
+    background: #ffffff;
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
@@ -85,7 +96,23 @@
   /* Header */
   .doc-header { width: 100%; border-collapse: collapse; margin-bottom: 12px; }
   .doc-header td { vertical-align: top; }
-  .company-logo { max-height: 42px; max-width: 170px; width: auto; height: auto; object-fit: contain; display: block; margin-bottom: 5px; }
+  .company-logo { max-height: 52px; max-width: 210px; width: auto; height: auto; object-fit: contain; display: block; margin-bottom: 6px; }
+  .company-monogram {
+    display: inline-block;
+    min-width: 34px;
+    height: 34px;
+    line-height: 32px;
+    text-align: center;
+    padding: 0 7px;
+    margin-bottom: 6px;
+    font-size: 11pt;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: #ffffff;
+    background: var(--brand-primary);
+    border-bottom: 3px solid var(--brand-accent);
+    border-radius: 3px;
+  }
   .company-name { font-size: 13.5pt; font-weight: 700; color: var(--brand-primary); line-height: 1.2; margin: 0 0 2px 0; }
   .doc-heading { font-size: 14pt; font-weight: 700; color: var(--brand-primary); letter-spacing: 0.03em; margin: 0; line-height: 1.15; }
   .doc-subheading { font-size: 7.6pt; color: var(--ink-muted); margin-top: 3px; }
@@ -243,9 +270,9 @@
      FAMILY 3: INTERNATIONAL TRADE (ICC/UN-Aligned Grid)
      ========================================================= */
   .family-international_trade .doc-header {
-    border-top: 3px solid var(--brand-primary);
-    border-bottom: 1.5px solid var(--brand-primary);
-    padding: 8px 0;
+    border-top: 3.5px solid var(--brand-primary);
+    border-bottom: 1.5px solid var(--brand-accent);
+    padding: 10px 0 8px 0;
   }
   .family-international_trade .parties-table td {
     border: 1px solid var(--line-hair);
@@ -256,12 +283,9 @@
     background: var(--tint-bg);
   }
   .family-international_trade table.items th {
-    background: #f1f5f9;
-    color: var(--brand-primary);
-    border-top: 1.5px solid var(--brand-primary);
-    border-bottom: 1.5px solid var(--brand-primary);
-    border-left: 1px solid var(--line-hair);
-    border-right: 1px solid var(--line-hair);
+    background: var(--brand-primary);
+    color: #ffffff;
+    border: 1px solid var(--brand-primary);
   }
   .family-international_trade table.items td {
     border: 1px solid var(--line-hair);

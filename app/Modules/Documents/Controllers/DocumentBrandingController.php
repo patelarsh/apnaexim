@@ -142,6 +142,41 @@ final class DocumentBrandingController
         }
 
         $brand = $this->branding->getForTenant($tenantId, $family !== '' ? $family : null);
+
+        $primaryColor = (string) $request->query('primary_color', '');
+        if (preg_match('/^#[0-9A-Fa-f]{6}$/', $primaryColor) === 1) {
+            $brand['primary_color'] = strtoupper($primaryColor);
+        }
+        $accentColor = (string) $request->query('accent_color', '');
+        if (preg_match('/^#[0-9A-Fa-f]{6}$/', $accentColor) === 1) {
+            $brand['accent_color'] = strtoupper($accentColor);
+        }
+        $logoPlacement = (string) $request->query('logo_placement', '');
+        if (in_array($logoPlacement, DocumentBrandingService::LOGO_PLACEMENTS, true)) {
+            $brand['logo_placement'] = $logoPlacement;
+        }
+        if ($request->has('signatory_name')) {
+            $brand['signatory_name'] = (string) $request->query('signatory_name', '');
+        }
+        if ($request->has('signatory_designation')) {
+            $brand['signatory_designation'] = (string) $request->query('signatory_designation', '');
+        }
+        if ($request->has('header_text')) {
+            $brand['header_text'] = (string) $request->query('header_text', '');
+        }
+        if ($request->has('footer_text')) {
+            $brand['footer_text'] = (string) $request->query('footer_text', '');
+        }
+        if ($request->has('declaration_text')) {
+            $brand['declaration_text'] = (string) $request->query('declaration_text', '');
+        }
+        if ($request->has('show_stamp')) {
+            $brand['show_stamp'] = $request->boolean('show_stamp');
+        }
+        if ($request->has('show_signature')) {
+            $brand['show_signature'] = $request->boolean('show_signature');
+        }
+
         $snapshot = $this->engine->buildSampleSnapshot($templateCode, $brand);
         $html = $this->engine->renderHtml($templateCode, $snapshot, $brand['template_family']);
 
