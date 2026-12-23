@@ -256,9 +256,9 @@ export function AppShell({ title, breadcrumbs = [], children }: AppShellProps) {
         <div className="h-[52px] px-3 flex items-center justify-between border-b border-[var(--color-border)]">
           <Link href="/dashboard" className={cn('flex items-center min-w-0', collapsed && 'justify-center w-full')}>
             {collapsed ? (
-              <LogoMark variant="icon" tone="default" className="h-7 w-7 shrink-0 object-contain" />
+              <LogoMark variant="icon" tone="on-dark" className="h-7 w-7 shrink-0 object-contain" />
             ) : (
-              <LogoMark variant="full" tone="default" className="h-8 w-auto max-w-[172px] object-contain" />
+              <LogoMark variant="full" tone="on-dark" className="h-8 w-auto max-w-[172px] object-contain" />
             )}
           </Link>
         </div>
@@ -429,7 +429,7 @@ export function AppShell({ title, breadcrumbs = [], children }: AppShellProps) {
           >
             <div className="h-[52px] px-4 flex items-center justify-between border-b border-[var(--color-border)]">
               <Link href="/dashboard" className="flex items-center min-w-0" onClick={() => setMobileOpen(false)}>
-                <LogoMark variant="full" tone="default" className="h-8 w-auto max-w-[160px] object-contain" />
+                <LogoMark variant="full" tone="on-dark" className="h-8 w-auto max-w-[160px] object-contain" />
               </Link>
               <button
                 type="button"
