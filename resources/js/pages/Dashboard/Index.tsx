@@ -5,7 +5,6 @@ import {
   Calculator,
   CheckCircle2,
   Clock,
-  CreditCard,
   Download,
   FileText,
   Info,
@@ -16,7 +15,6 @@ import {
   ShieldAlert,
   ShieldCheck,
   Ship,
-  Users,
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { StatusTag } from '@/components/ui/StatusTag';
@@ -96,7 +94,7 @@ export default function DashboardIndex({
         step: '01',
         label: 'Quotations',
         count: stats.open_quotations ?? 0,
-        color: '#3B82F6',
+        color: '#0F172A',
         href: '/commercial?tab=quotations',
       },
       {
@@ -124,7 +122,7 @@ export default function DashboardIndex({
         step: '05',
         label: 'Collections',
         count: stats.pending_payments ?? 0,
-        color: '#6366F1',
+        color: '#7C3AED',
         href: '/finance',
       },
     ],
@@ -178,17 +176,22 @@ export default function DashboardIndex({
     }));
   }, [recent_invoices]);
 
-  const areaMax = Math.max(1, ...areaSeries.map((p) => p.value));
+  const areaRawMax = Math.max(0, ...areaSeries.map((p) => p.value));
+  const areaMax = areaRawMax > 0 ? Math.ceil(areaRawMax * 1.3) : 100;
   const chartW = 360;
-  const chartH = 150;
-  const padX = 16;
-  const padY = 16;
+  const chartH = 156;
+  const padLeft = 44;
+  const padRight = 28;
+  const padTop = 14;
+  const padBottom = 26;
+  const plotW = chartW - padLeft - padRight;
+  const plotH = chartH - padTop - padBottom;
   const areaPoints = areaSeries.map((p, i) => {
     const x =
       areaSeries.length === 1
-        ? chartW / 2
-        : padX + (i / (areaSeries.length - 1)) * (chartW - padX * 2);
-    const y = chartH - padY - (p.value / areaMax) * (chartH - padY * 2);
+        ? padLeft + plotW / 2
+        : padLeft + (i / (areaSeries.length - 1)) * plotW;
+    const y = padTop + plotH - (p.value / areaMax) * plotH;
     return { ...p, x, y };
   });
 
@@ -198,10 +201,10 @@ export default function DashboardIndex({
       : '';
   const areaPath =
     areaPoints.length >= 2
-      ? `${linePath} L ${areaPoints[areaPoints.length - 1]!.x.toFixed(1)} ${(chartH - padY).toFixed(1)} L ${areaPoints[0]!.x.toFixed(1)} ${(chartH - padY).toFixed(1)} Z`
+      ? `${linePath} L ${areaPoints[areaPoints.length - 1]!.x.toFixed(1)} ${(padTop + plotH).toFixed(1)} L ${areaPoints[0]!.x.toFixed(1)} ${(padTop + plotH).toFixed(1)} Z`
       : '';
 
-  const pipelineMax = Math.max(1, ...pipelineStages.map((s) => s.count));
+  const pipelineMax = Math.max(4, ...pipelineStages.map((s) => s.count));
 
   const filterCounts = useMemo(
     () => ({
@@ -324,8 +327,6 @@ export default function DashboardIndex({
     { label: 'New Quote', href: '/documents/create?type=quotation', icon: Plus, primary: false },
     { label: 'Shipping Pack', href: '/documents/shipment-pack', icon: Package, primary: false },
     { label: 'New Shipment', href: '/shipments', icon: Ship, primary: false },
-    { label: 'Record Payment', href: '/finance', icon: CreditCard, primary: false },
-    { label: 'Add Partner', href: '/partners', icon: Users, primary: false },
   ];
 
   const filterOptions: { id: InvoiceFilter; label: string }[] = [
@@ -442,8 +443,19 @@ export default function DashboardIndex({
             </div>
           </div>
 
-          <div className="flex-1 flex flex-col justify-end min-h-[210px] rounded-lg border border-[var(--color-border)]/70 bg-[var(--color-bg)] px-4 pt-6 pb-3">
-            <div className="grid grid-cols-5 gap-3 sm:gap-5 items-end h-[155px]">
+          <div className="relative flex-1 flex flex-col justify-end min-h-[210px] rounded-lg border border-[var(--color-border)]/70 bg-[var(--color-bg)] pl-10 pr-4 pt-6 pb-3">
+            {/* Subtle horizontal Y-axis gridlines */}
+            <div aria-hidden="true" className="pointer-events-none absolute inset-x-4 top-6 bottom-10 flex flex-col justify-between">
+              {[1, 0.75, 0.5, 0.25, 0].map((t) => (
+                <div key={t} className="flex items-center gap-2 w-full">
+                  <span className="w-5 -ml-7 text-right font-mono text-[10px] text-[var(--color-text-muted)]">
+                    {Math.round(pipelineMax * t)}
+                  </span>
+                  <div className="flex-1 border-t border-dashed border-[var(--color-border)]" />
+                </div>
+              ))}
+            </div>
+            <div className="relative z-10 grid grid-cols-5 gap-3 sm:gap-5 items-end h-[155px]">
               {pipelineStages.map((stage, idx) => {
                 const heightPct = totalPipeline > 0 ? Math.max(8, Math.round((stage.count / pipelineMax) * 100)) : 6;
                 const active = hoveredBar === idx;
@@ -663,37 +675,60 @@ export default function DashboardIndex({
                     <stop offset="100%" stopColor="#FF6A00" stopOpacity="0.02" />
                   </linearGradient>
                 </defs>
-                {[0.25, 0.5, 0.75].map((tick) => {
-                  const y = chartH - padY - tick * (chartH - padY * 2);
+                {[0, 0.5, 1].map((tick) => {
+                  const y = padTop + plotH - tick * plotH;
+                  const val = Math.round(areaMax * tick);
                   return (
-                    <line
-                      key={tick}
-                      x1={padX}
-                      x2={chartW - padX}
-                      y1={y}
-                      y2={y}
-                      stroke="var(--color-border)"
-                      strokeDasharray="3 3"
-                    />
+                    <g key={tick}>
+                      <line
+                        x1={padLeft}
+                        x2={chartW - padRight}
+                        y1={y}
+                        y2={y}
+                        stroke="var(--color-border)"
+                        strokeDasharray="3 3"
+                      />
+                      <text
+                        x={padLeft - 6}
+                        y={y + 3.5}
+                        textAnchor="end"
+                        fill="var(--color-text-muted)"
+                        fontSize="10"
+                        fontFamily="var(--font-mono)"
+                      >
+                        {val}
+                      </text>
+                    </g>
                   );
                 })}
                 <path d={areaPath} fill="url(#apnaeximAreaGrad)" />
                 <path d={linePath} fill="none" stroke="#FF6A00" strokeWidth="2.5" strokeLinejoin="round" />
                 {areaPoints.map((pt, i) => (
-                  <circle
-                    key={pt.label}
-                    cx={pt.x}
-                    cy={pt.y}
-                    r={hoveredPoint === i ? '6' : '4'}
-                    fill={hoveredPoint === i ? '#FF6A00' : '#FFFFFF'}
-                    stroke="#FF6A00"
-                    strokeWidth="2"
-                    className="cursor-pointer transition-all"
-                    onMouseEnter={() => setHoveredPoint(i)}
-                    onMouseLeave={() => setHoveredPoint(null)}
-                  >
-                    <title>{`${pt.label}: ${primaryCurrency} ${pt.value}`}</title>
-                  </circle>
+                  <g key={pt.label}>
+                    <text
+                      x={pt.x}
+                      y={chartH - 6}
+                      textAnchor="middle"
+                      fill="var(--color-text-muted)"
+                      fontSize="10"
+                      fontFamily="var(--font-mono)"
+                    >
+                      {pt.label}
+                    </text>
+                    <circle
+                      cx={pt.x}
+                      cy={pt.y}
+                      r={hoveredPoint === i ? '6' : '4'}
+                      fill={hoveredPoint === i ? '#FF6A00' : '#FFFFFF'}
+                      stroke="#FF6A00"
+                      strokeWidth="2"
+                      className="cursor-pointer transition-all"
+                      onMouseEnter={() => setHoveredPoint(i)}
+                      onMouseLeave={() => setHoveredPoint(null)}
+                    >
+                      <title>{`${pt.label}: ${primaryCurrency} ${pt.value}`}</title>
+                    </circle>
+                  </g>
                 ))}
               </svg>
             ) : (
