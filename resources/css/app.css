@@ -101,6 +101,23 @@
 
   body {
     overflow-x: hidden;
+    overscroll-behavior-y: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Native-app touch responsiveness on mobile */
+  a,
+  button,
+  [role="button"],
+  [role="tab"] {
+    touch-action: manipulation;
+  }
+
+  nav,
+  nav a,
+  nav button {
+    -webkit-user-select: none;
+    user-select: none;
   }
 
   h1, h2, h3 {
