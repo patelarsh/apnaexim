@@ -1,0 +1,35 @@
+{
+  "header": {
+    "skipLink": "Skip to main content",
+    "themeLight": "Switch to light theme",
+    "themeDark": "Switch to dark theme",
+    "toggleMenu": "Toggle navigation menu"
+  },
+  "nav": {
+    "features": "Features",
+    "solutions": "Solutions",
+    "pricing": "Pricing",
+    "resources": "Resources",
+    "about": "About",
+    "contact": "Contact",
+    "signIn": "Sign in",
+    "openWorkspace": "Open Workspace",
+    "startTrial": "Start free trial"
+  },
+  "hero": {
+    "title": "Global Trade. Simplified.",
+    "subtitle": "Create white-label export documents, manage shipments and track international payments in one workspace — simple for first-time exporters, complete for enterprise EXIM teams."
+  },
+  "cta": {
+    "register": "Start free trial",
+    "contact": "Request a demo"
+  },
+  "pipeline": {
+    "eyebrow": "Connected Export Lifecycle",
+    "heading": "From inquiry to realization — without re-typing data",
+    "stage1": "Direct Quote, Costing & Margin Floor",
+    "stage2": "41 White-Label Enterprise PDFs",
+    "stage3": "One Shipment, Multiple Documents",
+    "stage4": "Realization, e-BRC & Tally XML"
+  }
+}

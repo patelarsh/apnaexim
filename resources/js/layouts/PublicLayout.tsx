@@ -3,19 +3,21 @@ import { type ReactNode, useState } from 'react';
 import { Menu, X } from 'lucide-react';
 import { LogoMark } from '@/components/ui/LogoMark';
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
+import { useLanguage } from '@/lib/i18n';
 import type { SharedProps } from '@/types';
 
 const NAV_LINKS = [
-  { label: 'Features', href: '/features' },
-  { label: 'Solutions', href: '/solutions' },
-  { label: 'Pricing', href: '/pricing' },
-  { label: 'Resources', href: '/resources' },
-  { label: 'About', href: '/about' },
-  { label: 'Contact', href: '/contact' },
+  { key: 'nav.features', href: '/features' },
+  { key: 'nav.solutions', href: '/solutions' },
+  { key: 'nav.pricing', href: '/pricing' },
+  { key: 'nav.resources', href: '/resources' },
+  { key: 'nav.about', href: '/about' },
+  { key: 'nav.contact', href: '/contact' },
 ];
 
 export function PublicLayout({ children }: { children: ReactNode }) {
   const { props, url } = usePage<SharedProps>();
+  const { t } = useLanguage();
   const [mobileOpen, setMobileOpen] = useState(false);
   const isAuthed = Boolean(props.auth?.user);
 
@@ -25,7 +27,7 @@ export function PublicLayout({ children }: { children: ReactNode }) {
         href="#main-content"
         className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:px-3 focus:py-2 focus:rounded-[6px] focus:bg-[var(--color-accent)] focus:text-white"
       >
-        Skip to main content
+        {t('header.skipLink')}
       </a>
 
       <header className="sticky top-0 z-30 border-b border-[var(--color-border)] bg-[var(--color-surface)]/95 backdrop-blur">
@@ -36,7 +38,7 @@ export function PublicLayout({ children }: { children: ReactNode }) {
             </Link>
             <nav aria-label="Primary" className="hidden md:flex items-center gap-5 text-[13px] font-medium">
               {NAV_LINKS.map((item) => {
-                const active = url === item.href || url.startsWith(`${item.href}/`);
+                const active = url === item.href || (url.startsWith(`${item.href}/`) && url !== item.href);
                 return (
                   <Link
                     key={item.href}
@@ -48,7 +50,7 @@ export function PublicLayout({ children }: { children: ReactNode }) {
                         : 'text-[var(--color-text-muted)] hover:text-[var(--color-text)] transition-colors'
                     }
                   >
-                    {item.label}
+                    {t(item.key)}
                   </Link>
                 );
               })}
@@ -62,7 +64,7 @@ export function PublicLayout({ children }: { children: ReactNode }) {
                 href="/dashboard"
                 className="inline-flex items-center justify-center h-9 px-4 rounded-[6px] text-[13px] font-medium bg-[var(--color-accent)] text-[var(--color-accent-fg)] hover:bg-[var(--color-accent-hover)]"
               >
-                Open Workspace
+                {t('nav.openWorkspace')}
               </Link>
             ) : (
               <>
@@ -70,19 +72,19 @@ export function PublicLayout({ children }: { children: ReactNode }) {
                   href="/login"
                   className="hidden sm:inline-flex items-center justify-center h-9 px-3.5 rounded-[6px] text-[13px] font-medium border border-[var(--color-border)] hover:bg-[var(--color-bg)]"
                 >
-                  Sign in
+                  {t('nav.signIn')}
                 </Link>
                 <Link
                   href="/register"
                   className="inline-flex items-center justify-center h-9 px-4 rounded-[6px] text-[13px] font-medium bg-[var(--color-accent)] text-[var(--color-accent-fg)] hover:bg-[var(--color-accent-hover)]"
                 >
-                  Start free trial
+                  {t('nav.startTrial')}
                 </Link>
               </>
             )}
             <button
               type="button"
-              aria-label="Toggle navigation menu"
+              aria-label={t('header.toggleMenu')}
               className="md:hidden p-2 rounded-[6px] border border-[var(--color-border)]"
               onClick={() => setMobileOpen((v) => !v)}
             >
@@ -95,12 +97,12 @@ export function PublicLayout({ children }: { children: ReactNode }) {
           <nav aria-label="Mobile" className="md:hidden border-t border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-3 space-y-2 text-[14px]">
             {NAV_LINKS.map((item) => (
               <Link key={item.href} href={item.href} className="block py-1.5 text-[var(--color-text)]" onClick={() => setMobileOpen(false)}>
-                {item.label}
+                {t(item.key)}
               </Link>
             ))}
             {!isAuthed && (
               <Link href="/login" className="block py-1.5 font-medium text-[var(--color-accent)]" onClick={() => setMobileOpen(false)}>
-                Sign in
+                {t('nav.signIn')}
               </Link>
             )}
           </nav>

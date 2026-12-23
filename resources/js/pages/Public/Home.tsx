@@ -10,7 +10,9 @@ import {
   Ship,
 } from 'lucide-react';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
+import { LanguageSwitcher } from '@/components/ui/LanguageSwitcher';
 import { PublicLayout } from '@/layouts/PublicLayout';
+import { useLanguage } from '@/lib/i18n';
 
 interface PlanPreview {
   code: string;
@@ -106,6 +108,7 @@ export default function PublicHome({
   const [activeStage, setActiveStage] = useState(0);
   const [stageProgress, setStageProgress] = useState(0);
   const [selectedFamily, setSelectedFamily] = useState<'international_trade' | 'classic_corporate' | 'premium_minimal'>('international_trade');
+  const { t } = useLanguage();
   const storyRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -140,11 +143,11 @@ export default function PublicHome({
     };
   }, []);
 
-  // Hero 3D frame scrub (0..420px) + subtle parallax
   const heroRatio = Math.min(1, scrollY / 420);
-  const heroRotateX = (1 - heroRatio) * 8;
-  const heroScale = 0.95 + heroRatio * 0.05;
-  const heroTranslateY = (1 - heroRatio) * 12;
+  const heroEased = heroRatio * heroRatio * (3 - 2 * heroRatio);
+  const heroTranslateY = (1 - heroEased) * 18;
+  const heroRotateX = (1 - heroEased) * 4;
+  const heroScale = 0.96 + heroEased * 0.04;
 
   const currentStage = PIPELINE_STAGES[activeStage] ?? PIPELINE_STAGES[0]!;
 
@@ -176,11 +179,11 @@ export default function PublicHome({
             className="text-[40px] sm:text-[54px] leading-[1.08] font-semibold tracking-tight text-[var(--color-text)]"
             style={{ fontFamily: 'var(--font-serif)' }}
           >
-            Global Trade. Simplified.
+            {t('hero.title')}
           </h1>
 
           <p className="max-w-2xl mx-auto text-[16px] sm:text-[17px] leading-[1.6] text-[var(--color-text-muted)]">
-            Create white-label export documents, manage shipments and track international payments in one workspace — simple for first-time exporters, complete for enterprise EXIM teams.
+            {t('hero.subtitle')}
           </p>
 
           <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
@@ -188,15 +191,16 @@ export default function PublicHome({
               href="/register"
               className="inline-flex items-center justify-center gap-2 h-10 px-5 rounded-[6px] text-[14px] font-medium bg-[var(--color-accent)] text-[var(--color-accent-fg)] shadow-xs hover:bg-[var(--color-accent-hover)] transition-colors"
             >
-              <span>Start free trial</span>
+              <span>{t('cta.register')}</span>
               <ArrowRight className="h-4 w-4" />
             </Link>
             <Link
               href="/contact"
               className="inline-flex items-center justify-center h-10 px-5 rounded-[6px] text-[14px] font-medium border border-[var(--color-border-control)] bg-[var(--color-surface)] text-[var(--color-text)] hover:bg-[var(--color-surface-subtle)] transition-colors"
             >
-              Request a demo
+              {t('cta.contact')}
             </Link>
+            <LanguageSwitcher />
           </div>
         </div>
 
@@ -230,10 +234,10 @@ export default function PublicHome({
           <div className="flex flex-wrap items-end justify-between gap-4 mb-8">
             <div>
               <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--color-accent)]">
-                Connected Export Lifecycle
+                {t('pipeline.eyebrow')}
               </p>
               <h2 className="text-[26px] sm:text-[30px] font-semibold tracking-tight mt-1" style={{ fontFamily: 'var(--font-serif)' }}>
-                From inquiry to realization — without re-typing data
+                {t('pipeline.heading')}
               </h2>
             </div>
             <div className="hidden sm:flex items-center gap-2 text-[12px] font-mono text-[var(--color-text-muted)]">
@@ -274,7 +278,7 @@ export default function PublicHome({
                       <div className="space-y-1">
                         <div className="flex items-center gap-2 text-[14px] font-semibold text-[var(--color-text)]">
                           <Icon className="h-3.5 w-3.5 text-[var(--color-accent)]" />
-                          <span>{st.title}</span>
+                          <span>{t(`pipeline.stage${idx + 1}`)}</span>
                         </div>
                         <p className="text-[13px] text-[var(--color-text-muted)] leading-[1.5]">{st.summary}</p>
                         {active && (
