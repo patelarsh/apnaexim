@@ -4,8 +4,9 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta name="theme-color" content="#011D44">
     <link rel="icon" type="image/png" href="/brand/apnaexim-favicon.png">
-    <link rel="apple-touch-icon" href="/brand/apnaexim-favicon.png">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <title inertia>{{ config('app.name', 'ApnaExim') }}</title>
     <script nonce="{{ app('csp-nonce') }}">
         (function () {

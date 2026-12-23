@@ -60,7 +60,7 @@ final class SecurityHeaders
             str_starts_with($host, 'app.') ||
             str_starts_with($host, 'admin.') ||
             str_starts_with($host, 'api.') ||
-            $request->is('admin', 'admin/*', 'api/*', 'dashboard', 'settings/*', 'onboarding', 'verify/*', 'login', 'register', 'forgot-password', 'mfa/*')
+            $request->is('admin', 'admin/*', 'api/*', 'dashboard', 'settings/*', 'onboarding', 'verify/*', 'login', 'register', 'forgot-password', 'reset-password*', 'invitations/*', 'mfa/*')
         ) {
             $response->headers->set('X-Robots-Tag', 'noindex, nofollow');
         }

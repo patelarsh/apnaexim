@@ -513,7 +513,7 @@ export function AppShell({ title, breadcrumbs = [], children }: AppShellProps) {
               <button
                 type="button"
                 onClick={() => setQuickCreateOpen((v) => !v)}
-                className="inline-flex h-9 items-center gap-1.5 rounded-[6px] bg-[var(--color-accent)] text-[var(--color-accent-fg)] px-3 text-[13px] font-medium hover:bg-[var(--color-accent-hover)]"
+                className="inline-flex h-11 md:h-9 items-center gap-1.5 rounded-[6px] bg-[var(--color-accent)] text-[var(--color-accent-fg)] px-3 text-[13px] font-medium hover:bg-[var(--color-accent-hover)]"
               >
                 <Plus className="h-4 w-4" aria-hidden="true" />
                 <span className="hidden sm:inline">Create New</span>
@@ -575,7 +575,7 @@ export function AppShell({ title, breadcrumbs = [], children }: AppShellProps) {
               aria-label="Sign out"
               title="Sign out"
               onClick={() => router.post('/logout')}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text)] hover:bg-[var(--color-surface-subtle)]"
+              className="inline-flex h-11 w-11 md:h-9 md:w-9 items-center justify-center rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text)] hover:bg-[var(--color-surface-subtle)]"
             >
               <LogOut className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -601,7 +601,7 @@ export function AppShell({ title, breadcrumbs = [], children }: AppShellProps) {
             </h1>
             {props.auth.user ? (
               <span className="text-[12px] text-[var(--color-text-muted-canvas)]">
-                {props.tenant?.name ? `${props.tenant.name} � ` : ''}
+                {props.tenant?.name ? `${props.tenant.name} · ` : ''}
                 {props.auth.user.name}
               </span>
             ) : null}
@@ -722,7 +722,7 @@ export function AppShell({ title, breadcrumbs = [], children }: AppShellProps) {
                       className="flex items-center justify-between px-4 py-2 text-[13px] hover:bg-[var(--color-surface-subtle)]"
                     >
                       <span>{hit.title}</span>
-                      <span className="text-[11px] text-[var(--color-text-muted)]">{hit.category} � {hit.subtitle}</span>
+                      <span className="text-[11px] text-[var(--color-text-muted)]">{hit.category} · {hit.subtitle}</span>
                     </Link>
                   ))}
                 </div>

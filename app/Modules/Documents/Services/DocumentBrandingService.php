@@ -281,8 +281,12 @@ final class DocumentBrandingService
             'svg' => 'image/svg+xml',
             'png' => 'image/png',
             'webp' => 'image/webp',
-            default => 'image/jpeg',
+            'jpg', 'jpeg' => 'image/jpeg',
+            default => null,
         };
+        if ($mime === null) {
+            return null;
+        }
 
         return "data:{$mime};base64,".base64_encode($bytes);
     }

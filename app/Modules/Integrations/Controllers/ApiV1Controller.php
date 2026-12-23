@@ -31,7 +31,6 @@ final readonly class ApiV1Controller
             'paths' => [
                 '/api/v1/partners' => ['get' => ['summary' => 'List approved business partners']],
                 '/api/v1/orders' => ['get' => ['summary' => 'List export orders']],
-                '/api/v1/shipments' => ['get' => ['summary' => 'List shipments']],
             ],
         ]);
     }
