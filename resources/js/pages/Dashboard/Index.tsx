@@ -1,14 +1,20 @@
 import { Head, Link } from '@inertiajs/react';
 import {
   ArrowRight,
+  ArrowUpDown,
+  Calculator,
+  CheckCircle2,
   Clock,
   CreditCard,
+  Download,
   FileText,
   Info,
+  Landmark,
   Package,
   Plus,
   Search,
   ShieldAlert,
+  ShieldCheck,
   Ship,
   Users,
 } from 'lucide-react';
@@ -33,6 +39,8 @@ interface RecentInvoice {
 }
 
 type InvoiceFilter = 'all' | 'final' | 'pending' | 'draft';
+type SortField = 'invoice_number' | 'amount' | 'status';
+type RangeOption = '7D' | '30D' | '90D' | 'ALL';
 
 function invoiceTone(status: string): 'neutral' | 'success' | 'warning' | 'error' {
   if (['finalized', 'paid', 'issued'].includes(status)) return 'success';
@@ -75,8 +83,12 @@ export default function DashboardIndex({
 }) {
   const [invoiceQuery, setInvoiceQuery] = useState('');
   const [invoiceFilter, setInvoiceFilter] = useState<InvoiceFilter>('all');
+  const [sortField, setSortField] = useState<SortField>('invoice_number');
+  const [sortDir, setSortDir] = useState<'asc' | 'desc'>('desc');
+  const [range, setRange] = useState<RangeOption>('30D');
   const [hoveredDonut, setHoveredDonut] = useState<string | null>(null);
   const [hoveredBar, setHoveredBar] = useState<number | null>(null);
+  const [hoveredPoint, setHoveredPoint] = useState<number | null>(null);
 
   const pipelineStages = useMemo(
     () => [
@@ -203,7 +215,7 @@ export default function DashboardIndex({
 
   const filteredInvoices = useMemo(() => {
     const q = invoiceQuery.trim().toLowerCase();
-    return recent_invoices.filter((inv) => {
+    const rows = recent_invoices.filter((inv) => {
       if (!matchesFilter(inv.status, invoiceFilter)) return false;
       if (!q) return true;
       return (
@@ -212,7 +224,58 @@ export default function DashboardIndex({
         inv.status.toLowerCase().includes(q)
       );
     });
-  }, [recent_invoices, invoiceFilter, invoiceQuery]);
+    return [...rows].sort((a, b) => {
+      let cmp = 0;
+      if (sortField === 'amount') {
+        cmp = parseAmount(a.total_amount) - parseAmount(b.total_amount);
+      } else if (sortField === 'status') {
+        cmp = a.status.localeCompare(b.status);
+      } else {
+        cmp = a.invoice_number.localeCompare(b.invoice_number);
+      }
+      return sortDir === 'asc' ? cmp : -cmp;
+    });
+  }, [recent_invoices, invoiceFilter, invoiceQuery, sortField, sortDir]);
+
+  const filteredValue = useMemo(
+    () => filteredInvoices.reduce((sum, inv) => sum + parseAmount(inv.total_amount), 0),
+    [filteredInvoices],
+  );
+
+  const toggleSort = (field: SortField) => {
+    if (sortField === field) {
+      setSortDir((d) => (d === 'asc' ? 'desc' : 'asc'));
+    } else {
+      setSortField(field);
+      setSortDir(field === 'amount' ? 'desc' : 'asc');
+    }
+  };
+
+  const exportInvoicesCsv = () => {
+    const header = ['Invoice #', 'Currency', 'Amount', 'Status'];
+    const lines = filteredInvoices.map((inv) =>
+      [inv.invoice_number, inv.currency_code, inv.total_amount, inv.status]
+        .map((val) => `"${String(val).replace(/"/g, '""')}"`)
+        .join(','),
+    );
+    const csv = [header.join(','), ...lines].join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `apnaexim-invoices-${range.toLowerCase()}.csv`;
+    link.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const enterpriseModules = [
+    { label: 'Export Costing', desc: 'Margin & FOB/CIF engine', href: '/costing', icon: Calculator },
+    { label: 'Container & CBM', desc: 'Load planning & fill %', href: '/calculators/container', icon: Package },
+    { label: 'PDF Branding', desc: '41 white-label templates', href: '/settings/document-branding', icon: CheckCircle2 },
+    { label: 'Banking, FX & LC', desc: 'Letters of credit & FX', href: '/finance/banking', icon: Landmark },
+    { label: 'EXIM Compliance', desc: 'LUT, GST & incentives', href: '/compliance', icon: ShieldCheck },
+    { label: 'Audit Logs', desc: 'Full activity trail', href: '/settings/audit-logs', icon: Clock },
+  ];
 
   const kpiCards = [
     {
@@ -276,8 +339,8 @@ export default function DashboardIndex({
     <AppShell title="Home" breadcrumbs={[{ label: 'Home' }]}>
       <Head title="Home — ApnaExim" />
 
-      {/* Quick Action Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      {/* Enterprise Executive Toolbar */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-3 shadow-[var(--shadow-card)]">
         <div className="flex flex-wrap items-center gap-2">
           {quickActions.map((act) => {
             const Icon = act.icon;
@@ -288,7 +351,7 @@ export default function DashboardIndex({
                 className={
                   act.primary
                     ? 'inline-flex items-center gap-1.5 min-h-[38px] px-3.5 rounded-lg bg-[#FF6A00] text-[#011D44] text-[13px] font-semibold hover:bg-[#E55E00] transition-colors shadow-xs'
-                    : 'inline-flex items-center gap-1.5 min-h-[38px] px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text)] text-[12.5px] font-medium hover:border-[#FF6A00] transition-colors'
+                    : 'inline-flex items-center gap-1.5 min-h-[38px] px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)] text-[var(--color-text)] text-[12.5px] font-medium hover:border-[#FF6A00] transition-colors'
                 }
               >
                 <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -297,13 +360,36 @@ export default function DashboardIndex({
             );
           })}
         </div>
-        <Link
-          href="/commercial"
-          className="inline-flex items-center gap-1 text-[12.5px] font-medium text-[var(--color-accent)] hover:underline"
-        >
-          <span>Open connected workspace</span>
-          <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-        </Link>
+
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <div role="group" aria-label="Reporting window" className="inline-flex items-center rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)] p-0.5">
+            {(['7D', '30D', '90D', 'ALL'] as const).map((opt) => (
+              <button
+                key={opt}
+                type="button"
+                aria-pressed={range === opt}
+                onClick={() => setRange(opt)}
+                className={`h-8 rounded-md px-2.5 text-[11.5px] font-mono font-semibold transition-colors ${
+                  range === opt
+                    ? 'bg-[#011D44] text-white'
+                    : 'text-[var(--color-text-muted)] hover:text-[var(--color-text)]'
+                }`}
+              >
+                {opt}
+              </button>
+            ))}
+          </div>
+
+          <button
+            type="button"
+            onClick={exportInvoicesCsv}
+            disabled={filteredInvoices.length === 0}
+            className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)] text-[var(--color-text)] text-[12.5px] font-medium hover:border-[#FF6A00] disabled:opacity-50 transition-colors"
+          >
+            <Download className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Export CSV</span>
+          </button>
+        </div>
       </div>
 
       {/* Row 1: 4 Equal Clean KPI Cards (Inspired by reference) */}
@@ -559,7 +645,16 @@ export default function DashboardIndex({
             </span>
           </div>
 
-          <div className="flex-1 flex flex-col justify-end min-h-[155px]">
+          <div className="flex-1 flex flex-col justify-end min-h-[155px] relative">
+            {hoveredPoint !== null && areaPoints[hoveredPoint] ? (
+              <div className="mb-1 inline-flex items-center self-start gap-2 rounded-md border border-[var(--color-border)] bg-[var(--color-bg)] px-2.5 py-1 text-[11.5px] font-mono text-[var(--color-text)]">
+                <span className="h-2 w-2 rounded-full bg-[#FF6A00]" aria-hidden="true" />
+                <span>{areaPoints[hoveredPoint]!.label}:</span>
+                <span className="font-semibold">
+                  {primaryCurrency} {areaPoints[hoveredPoint]!.value.toLocaleString(undefined, { maximumFractionDigits: 2 })}
+                </span>
+              </div>
+            ) : null}
             {areaSeries.length >= 2 ? (
               <svg viewBox={`0 0 ${chartW} ${chartH}`} className="w-full h-[155px]" role="img" aria-label="Invoice value trend chart">
                 <defs>
@@ -584,8 +679,19 @@ export default function DashboardIndex({
                 })}
                 <path d={areaPath} fill="url(#apnaeximAreaGrad)" />
                 <path d={linePath} fill="none" stroke="#FF6A00" strokeWidth="2.5" strokeLinejoin="round" />
-                {areaPoints.map((pt) => (
-                  <circle key={pt.label} cx={pt.x} cy={pt.y} r="4" fill="#FFFFFF" stroke="#FF6A00" strokeWidth="2">
+                {areaPoints.map((pt, i) => (
+                  <circle
+                    key={pt.label}
+                    cx={pt.x}
+                    cy={pt.y}
+                    r={hoveredPoint === i ? '6' : '4'}
+                    fill={hoveredPoint === i ? '#FF6A00' : '#FFFFFF'}
+                    stroke="#FF6A00"
+                    strokeWidth="2"
+                    className="cursor-pointer transition-all"
+                    onMouseEnter={() => setHoveredPoint(i)}
+                    onMouseLeave={() => setHoveredPoint(null)}
+                  >
                     <title>{`${pt.label}: ${primaryCurrency} ${pt.value}`}</title>
                   </circle>
                 ))}
@@ -630,16 +736,21 @@ export default function DashboardIndex({
               })}
             </div>
 
-            <div className="relative w-full sm:w-56">
-              <Search className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[var(--color-text-muted)]" aria-hidden="true" />
-              <input
-                type="search"
-                value={invoiceQuery}
-                onChange={(e) => setInvoiceQuery(e.target.value)}
-                placeholder="Search invoice #..."
-                aria-label="Search recent invoices"
-                className="h-9 w-full rounded-lg border border-[var(--color-border-control)] bg-[var(--color-bg)] pl-8 pr-3 text-[12.5px] text-[var(--color-text)] placeholder:text-[var(--color-text-muted)] focus:outline-none focus:border-[var(--color-accent)]"
-              />
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="hidden sm:inline-flex items-center rounded-md bg-[var(--color-surface-subtle)] px-2 py-1 text-[11.5px] font-mono text-[var(--color-text-muted)]">
+                {primaryCurrency} {filteredValue.toLocaleString(undefined, { maximumFractionDigits: 2 })} · {filteredInvoices.length}
+              </span>
+              <div className="relative w-full sm:w-52">
+                <Search className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[var(--color-text-muted)]" aria-hidden="true" />
+                <input
+                  type="search"
+                  value={invoiceQuery}
+                  onChange={(e) => setInvoiceQuery(e.target.value)}
+                  placeholder="Search invoice #..."
+                  aria-label="Search recent invoices"
+                  className="h-9 w-full rounded-lg border border-[var(--color-border-control)] bg-[var(--color-bg)] pl-8 pr-3 text-[12.5px] text-[var(--color-text)] placeholder:text-[var(--color-text-muted)] focus:outline-none focus:border-[var(--color-accent)]"
+                />
+              </div>
             </div>
           </div>
 
@@ -647,9 +758,24 @@ export default function DashboardIndex({
             <table className="w-full text-left border-collapse text-[13px]">
               <thead className="border-b border-[var(--color-border)] bg-[var(--color-bg)] text-[11.5px] uppercase tracking-[0.04em] text-[var(--color-text-muted)]">
                 <tr>
-                  <th className="py-2.5 px-4 font-medium">Invoice #</th>
-                  <th className="py-2.5 px-4 font-medium text-right">Amount</th>
-                  <th className="py-2.5 px-4 font-medium">Status</th>
+                  <th className="py-2.5 px-4 font-medium">
+                    <button type="button" onClick={() => toggleSort('invoice_number')} className="inline-flex items-center gap-1 uppercase hover:text-[var(--color-text)]">
+                      <span>Invoice #</span>
+                      <ArrowUpDown className="h-3 w-3" aria-hidden="true" />
+                    </button>
+                  </th>
+                  <th className="py-2.5 px-4 font-medium text-right">
+                    <button type="button" onClick={() => toggleSort('amount')} className="inline-flex items-center gap-1 uppercase hover:text-[var(--color-text)]">
+                      <span>Amount</span>
+                      <ArrowUpDown className="h-3 w-3" aria-hidden="true" />
+                    </button>
+                  </th>
+                  <th className="py-2.5 px-4 font-medium">
+                    <button type="button" onClick={() => toggleSort('status')} className="inline-flex items-center gap-1 uppercase hover:text-[var(--color-text)]">
+                      <span>Status</span>
+                      <ArrowUpDown className="h-3 w-3" aria-hidden="true" />
+                    </button>
+                  </th>
                   <th className="py-2.5 px-4 font-medium text-right">Actions</th>
                 </tr>
               </thead>
@@ -767,6 +893,39 @@ export default function DashboardIndex({
           </section>
         </aside>
       </div>
+
+      {/* Row 5: Enterprise Quick Modules Matrix */}
+      <section aria-label="Enterprise trade modules" className="space-y-3">
+        <div className="flex items-center justify-between">
+          <h2 className="text-[12px] font-semibold uppercase tracking-[0.06em] text-[var(--color-text-muted)]">
+            Enterprise Modules
+          </h2>
+          <Link href="/commercial" className="inline-flex items-center gap-1 text-[12px] font-medium text-[var(--color-accent)] hover:underline">
+            <span>Open connected workspace</span>
+            <ArrowRight className="h-3 w-3" aria-hidden="true" />
+          </Link>
+        </div>
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+          {enterpriseModules.map((mod) => {
+            const Icon = mod.icon;
+            return (
+              <Link
+                key={mod.label}
+                href={mod.href}
+                className="group rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-3.5 shadow-[var(--shadow-card)] hover:border-[#FF6A00] hover:-translate-y-0.5 transition-all flex flex-col gap-2"
+              >
+                <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--color-surface-subtle)] text-[var(--color-text)] group-hover:bg-[#FF6A00] group-hover:text-[#011D44] transition-colors">
+                  <Icon className="h-4 w-4" aria-hidden="true" />
+                </span>
+                <div>
+                  <p className="text-[13px] font-semibold text-[var(--color-text)]">{mod.label}</p>
+                  <p className="text-[11.5px] text-[var(--color-text-muted)]">{mod.desc}</p>
+                </div>
+              </Link>
+            );
+          })}
+        </div>
+      </section>
     </AppShell>
   );
 }
