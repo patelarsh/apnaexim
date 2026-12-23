@@ -594,14 +594,14 @@ export function AppShell({ title, breadcrumbs = [], children }: AppShellProps) {
           </div>
         ) : null}
 
-        <main id="main-content" className="flex-1 p-4 md:p-6 max-w-[1440px] w-full mx-auto space-y-5">
+        <main id="main-content" className="flex-1 p-4 pb-24 lg:p-6 lg:pb-6 max-w-[1440px] w-full mx-auto space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[var(--color-border)]">
             <h1 className="text-[20px] leading-[28px] font-semibold tracking-tight text-[var(--color-text)]">
               {title}
             </h1>
             {props.auth.user ? (
               <span className="text-[12px] text-[var(--color-text-muted-canvas)]">
-                {props.tenant?.name ? `${props.tenant.name} · ` : ''}
+                {props.tenant?.name ? `${props.tenant.name} ï¿½ ` : ''}
                 {props.auth.user.name}
               </span>
             ) : null}
@@ -609,6 +609,53 @@ export function AppShell({ title, breadcrumbs = [], children }: AppShellProps) {
           {children}
         </main>
       </div>
+
+      {/* Mobile Native-App Bottom Tab Navigation */}
+      <nav
+        aria-label="Mobile quick navigation"
+        className="lg:hidden fixed bottom-0 inset-x-0 z-30 grid grid-cols-5 border-t border-[var(--color-border)] bg-[var(--color-surface)]/95 backdrop-blur pb-[env(safe-area-inset-bottom)]"
+      >
+        {[
+          { label: 'Home', href: '/dashboard', icon: LayoutDashboard },
+          { label: 'Sales', href: '/commercial', icon: FileText },
+          { label: 'Docs', href: '/documents', icon: Package },
+          { label: 'Ships', href: '/shipments', icon: Ship },
+        ].map((tab) => {
+          const Icon = tab.icon;
+          const active = url === tab.href || url.startsWith(`${tab.href}/`);
+          return (
+            <Link
+              key={tab.href}
+              href={tab.href}
+              aria-current={active ? 'page' : undefined}
+              className={cn(
+                'relative flex min-h-[56px] flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors',
+                active
+                  ? 'text-[var(--color-accent)]'
+                  : 'text-[var(--color-text-muted)] hover:text-[var(--color-text)]',
+              )}
+            >
+              {active ? (
+                <span
+                  aria-hidden="true"
+                  className="absolute top-0 h-[2.5px] w-8 rounded-b-full bg-[var(--color-accent)]"
+                />
+              ) : null}
+              <Icon className="h-5 w-5" aria-hidden="true" />
+              <span>{tab.label}</span>
+            </Link>
+          );
+        })}
+        <button
+          type="button"
+          onClick={() => setMobileOpen(true)}
+          aria-label="Open full navigation menu"
+          className="flex min-h-[56px] flex-col items-center justify-center gap-0.5 text-[11px] font-medium text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
+        >
+          <Menu className="h-5 w-5" aria-hidden="true" />
+          <span>More</span>
+        </button>
+      </nav>
 
       {/* Universal Global Search Dialog (Ctrl+K) */}
       {searchOpen ? (
@@ -675,7 +722,7 @@ export function AppShell({ title, breadcrumbs = [], children }: AppShellProps) {
                       className="flex items-center justify-between px-4 py-2 text-[13px] hover:bg-[var(--color-surface-subtle)]"
                     >
                       <span>{hit.title}</span>
-                      <span className="text-[11px] text-[var(--color-text-muted)]">{hit.category} · {hit.subtitle}</span>
+                      <span className="text-[11px] text-[var(--color-text-muted)]">{hit.category} ï¿½ {hit.subtitle}</span>
                     </Link>
                   ))}
                 </div>
