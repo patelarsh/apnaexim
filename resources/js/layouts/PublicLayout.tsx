@@ -32,11 +32,11 @@ export function PublicLayout({ children }: { children: ReactNode }) {
 
       <header className="sticky top-0 z-30 border-b border-[var(--color-border)] bg-[var(--color-surface)]/95 backdrop-blur">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-6">
-            <Link href="/" className="flex items-center gap-2 focus:outline-none">
+          <div className="flex items-center gap-6 min-w-0">
+            <Link href="/" className="flex items-center gap-2 shrink-0 focus:outline-none">
               <LogoMark variant="full" className="h-8 w-auto" />
             </Link>
-            <nav aria-label="Primary" className="hidden md:flex items-center gap-5 text-[13px] font-medium">
+            <nav aria-label="Primary" className="hidden lg:flex items-center gap-5 text-[13px] font-medium whitespace-nowrap">
               {NAV_LINKS.map((item) => {
                 const active = url === item.href || (url.startsWith(`${item.href}/`) && url !== item.href);
                 return (
@@ -57,12 +57,12 @@ export function PublicLayout({ children }: { children: ReactNode }) {
             </nav>
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2.5 shrink-0">
             <ThemeToggle />
             {isAuthed ? (
               <Link
                 href="/dashboard"
-                className="inline-flex items-center justify-center h-9 px-4 rounded-[6px] text-[13px] font-medium bg-[var(--color-accent)] text-[var(--color-accent-fg)] hover:bg-[var(--color-accent-hover)]"
+                className="inline-flex items-center justify-center h-9 px-4 rounded-[6px] text-[13px] font-medium whitespace-nowrap shrink-0 bg-[var(--color-accent)] text-[var(--color-accent-fg)] hover:bg-[var(--color-accent-hover)]"
               >
                 {t('nav.openWorkspace')}
               </Link>
@@ -70,13 +70,13 @@ export function PublicLayout({ children }: { children: ReactNode }) {
               <>
                 <Link
                   href="/login"
-                  className="hidden sm:inline-flex items-center justify-center h-9 px-3.5 rounded-[6px] text-[13px] font-medium border border-[var(--color-border)] hover:bg-[var(--color-bg)]"
+                  className="hidden sm:inline-flex items-center justify-center h-9 px-3.5 rounded-[6px] text-[13px] font-medium whitespace-nowrap shrink-0 border border-[var(--color-border)] hover:bg-[var(--color-bg)]"
                 >
                   {t('nav.signIn')}
                 </Link>
                 <Link
                   href="/register"
-                  className="inline-flex items-center justify-center h-9 px-4 rounded-[6px] text-[13px] font-medium bg-[var(--color-accent)] text-[var(--color-accent-fg)] hover:bg-[var(--color-accent-hover)]"
+                  className="hidden sm:inline-flex items-center justify-center h-9 px-4 rounded-[6px] text-[13px] font-medium whitespace-nowrap shrink-0 bg-[var(--color-accent)] text-[var(--color-accent-fg)] hover:bg-[var(--color-accent-hover)]"
                 >
                   {t('nav.startTrial')}
                 </Link>
@@ -85,7 +85,7 @@ export function PublicLayout({ children }: { children: ReactNode }) {
             <button
               type="button"
               aria-label={t('header.toggleMenu')}
-              className="md:hidden p-2 rounded-[6px] border border-[var(--color-border)]"
+              className="lg:hidden inline-flex h-11 w-11 items-center justify-center rounded-[6px] border border-[var(--color-border)] shrink-0"
               onClick={() => setMobileOpen((v) => !v)}
             >
               {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
@@ -94,16 +94,21 @@ export function PublicLayout({ children }: { children: ReactNode }) {
         </div>
 
         {mobileOpen && (
-          <nav aria-label="Mobile" className="md:hidden border-t border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-3 space-y-2 text-[14px]">
+          <nav aria-label="Mobile" className="lg:hidden border-t border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-3 space-y-2 text-[14px]">
             {NAV_LINKS.map((item) => (
-              <Link key={item.href} href={item.href} className="block py-1.5 text-[var(--color-text)]" onClick={() => setMobileOpen(false)}>
+              <Link key={item.href} href={item.href} className="block py-2 text-[var(--color-text)]" onClick={() => setMobileOpen(false)}>
                 {t(item.key)}
               </Link>
             ))}
             {!isAuthed && (
-              <Link href="/login" className="block py-1.5 font-medium text-[var(--color-accent)]" onClick={() => setMobileOpen(false)}>
-                {t('nav.signIn')}
-              </Link>
+              <div className="pt-2 border-t border-[var(--color-border)] flex flex-col gap-2">
+                <Link href="/login" className="block py-2 text-center font-medium rounded-[6px] border border-[var(--color-border)] text-[var(--color-text)]" onClick={() => setMobileOpen(false)}>
+                  {t('nav.signIn')}
+                </Link>
+                <Link href="/register" className="block py-2 text-center font-medium rounded-[6px] bg-[var(--color-accent)] text-[var(--color-accent-fg)]" onClick={() => setMobileOpen(false)}>
+                  {t('nav.startTrial')}
+                </Link>
+              </div>
             )}
           </nav>
         )}
