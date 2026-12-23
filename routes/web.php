@@ -143,6 +143,7 @@ Route::middleware(['auth'])->group(function (): void {
         Route::post('/inquiries', [CommercialController::class, 'storeInquiry'])->name('inquiries.store');
         Route::post('/quotations', [CommercialController::class, 'storeQuotation'])->name('quotations.store');
         Route::post('/adjustment-notes', [CommercialController::class, 'storeAdjustmentNote'])->name('adjustment-notes.store');
+        Route::redirect('/workspace', '/commercial');
         Route::get('/workspace/{type}/{id}', [ConnectedWorkspaceController::class, 'show'])->name('workspace');
         Route::get('/{type}/{id}', [CommercialController::class, 'show'])->name('show');
         Route::post('/{type}/{id}/convert', [CommercialController::class, 'convert'])->name('convert');

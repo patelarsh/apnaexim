@@ -166,7 +166,7 @@ export default function DashboardIndex({
           <h2 className="text-[12px] font-semibold uppercase tracking-[0.06em] text-[var(--color-text-muted)]">
             Export Trade Pipeline
           </h2>
-          <Link href="/commercial/workspace" className="inline-flex items-center gap-1 text-[12px] font-medium text-[var(--color-accent)] hover:underline">
+          <Link href="/commercial" className="inline-flex items-center gap-1 text-[12px] font-medium text-[var(--color-accent)] hover:underline">
             <span>Open connected workspace</span>
             <ArrowRight className="h-3 w-3" />
           </Link>
