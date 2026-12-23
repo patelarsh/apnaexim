@@ -37,14 +37,14 @@ export default function PublicPricing({
             <button
               type="button"
               onClick={() => setCycle('monthly')}
-              className={`px-3 py-1.5 rounded-[4px] ${cycle === 'monthly' ? 'bg-[var(--color-accent)] text-white' : ''}`}
+              className={`px-3 py-1.5 rounded-[4px] ${cycle === 'monthly' ? 'bg-[var(--color-accent)] text-[var(--color-accent-fg)]' : ''}`}
             >
               Monthly
             </button>
             <button
               type="button"
               onClick={() => setCycle('annual')}
-              className={`px-3 py-1.5 rounded-[4px] ${cycle === 'annual' ? 'bg-[var(--color-accent)] text-white' : ''}`}
+              className={`px-3 py-1.5 rounded-[4px] ${cycle === 'annual' ? 'bg-[var(--color-accent)] text-[var(--color-accent-fg)]' : ''}`}
             >
               Annual
             </button>
@@ -67,7 +67,7 @@ export default function PublicPricing({
                 </div>
                 <Link
                   href="/register"
-                  className="inline-flex items-center justify-center h-9 px-4 rounded-[6px] text-[13px] font-medium bg-[var(--color-accent)] text-white hover:bg-[var(--color-accent-hover)]"
+                  className="inline-flex items-center justify-center h-9 px-4 rounded-[6px] text-[13px] font-medium bg-[var(--color-accent)] text-[var(--color-accent-fg)] hover:bg-[var(--color-accent-hover)]"
                 >
                   Start {plan.trial_days || 14}-day trial
                 </Link>

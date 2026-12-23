@@ -299,7 +299,7 @@ export default function DocumentsIndex({ documents, shares, templates }: Props) 
                   onClick={() => setCategoryFilter(cat)}
                   className={`px-2.5 py-1 rounded-[5px] text-[11px] font-medium capitalize border ${
                     categoryFilter === cat
-                      ? 'bg-[var(--color-accent)] text-white border-[var(--color-accent)]'
+                      ? 'bg-[var(--color-accent)] text-[var(--color-accent-fg)] border-[var(--color-accent)]'
                       : 'bg-[var(--color-bg)] border-[var(--color-border)] text-[var(--color-text-muted)] hover:text-[var(--color-text)]'
                   }`}
                 >

@@ -32,7 +32,7 @@ export default function PublicSolutions() {
           ))}
         </div>
 
-        <Link href="/register" className="inline-flex items-center justify-center h-10 px-5 rounded-[6px] text-[14px] font-medium bg-[var(--color-accent)] text-white">
+        <Link href="/register" className="inline-flex items-center justify-center h-10 px-5 rounded-[6px] text-[14px] font-medium bg-[var(--color-accent)] text-[var(--color-accent-fg)]">
           Start a free trial workspace
         </Link>
       </section>

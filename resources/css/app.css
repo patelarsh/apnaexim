@@ -10,25 +10,27 @@
 @import "@fontsource/ibm-plex-serif/600.css";
 
 /*
- * ApnaExim Design System — Precision Trade Ledger
- * Primary Navy: #102B46 | Primary Teal Accent: #087F70 (WCAG AA 4.78:1 with white text)
+ * ApnaExim Design System — Brand Navy & Signal Orange
+ * Brand Orange: #FF6A00 | Deep Navy: #011D44 | Pure White: #FFFFFF
+ * Contrast: #011D44 on #FF6A00 = 6.13:1 (WCAG AA), #011D44 on #FFFFFF = 16.6:1 (WCAG AAA)
  * Typography: IBM Plex Sans (UI & Tables), IBM Plex Mono (Codes & Amounts), IBM Plex Serif (Editorial/Corporate)
  */
 :root {
-  --color-primary: #102B46;
-  --color-primary-hover: #0B1F34;
-  --color-accent: #087F70;             /* Deep trade teal (4.78:1 on white) */
-  --color-accent-hover: #066559;
-  --color-accent-fg: #FFFFFF;
-  --color-brand-orange: #C24100;
-  --color-bg: #FAFAFA;                 /* Linear/Stripe crisp neutral canvas */
+  --color-primary: #011D44;
+  --color-primary-hover: #062859;
+  --color-accent: #FF6A00;
+  --color-accent-hover: #E55E00;
+  --color-accent-fg: #011D44;
+  --color-accent-text: #B84900;        /* Accessible orange for text on white/light (5.2:1) */
+  --color-brand-orange: #FF6A00;
+  --color-bg: #F8FAFC;
   --color-surface: #FFFFFF;
-  --color-surface-subtle: #F3F4F6;
-  --color-text: #111827;
-  --color-text-muted: #4B5563;
-  --color-text-muted-canvas: #6B7280;
-  --color-border: #E5E7EB;             /* Hairline architectural border */
-  --color-border-control: #D1D5DB;
+  --color-surface-subtle: #F1F5F9;
+  --color-text: #011D44;
+  --color-text-muted: #475569;
+  --color-text-muted-canvas: #64748B;
+  --color-border: #E2E8F0;
+  --color-border-control: #CBD5E1;
   --color-success: #15803D;
   --color-success-bg: #ECFDF5;
   --color-warning: #B45309;
@@ -37,11 +39,11 @@
   --color-error-bg: #FEF2F2;
   --color-danger: #B91C1C;
   --color-danger-bg: #FEF2F2;
-  --color-sidebar-bg: #F9FAFB;
-  --color-sidebar-text: #374151;
-  --color-sidebar-muted: #6B7280;
-  --color-sidebar-active: #FFFFFF;
-  --color-sidebar-active-text: #111827;
+  --color-sidebar-bg: #011D44;
+  --color-sidebar-text: #E2E8F0;
+  --color-sidebar-muted: #94A3B8;
+  --color-sidebar-active: rgba(255, 106, 0, 0.16);
+  --color-sidebar-active-text: #FFFFFF;
   --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --font-serif: "IBM Plex Serif", Georgia, serif;
@@ -51,24 +53,25 @@
   --font-weight-bold: 700;
   --tracking-tight: -0.015em;
   --tracking-label: 0.05em;
-  --shadow-card: 0 1px 2px rgba(16, 43, 70, 0.04), 0 1px 3px rgba(16, 43, 70, 0.03);
+  --shadow-card: 0 1px 2px rgba(1, 29, 68, 0.05), 0 1px 3px rgba(1, 29, 68, 0.04);
 }
 
 [data-theme="dark"] {
-  --color-primary: #1A3A5C;
-  --color-primary-hover: #244C77;
-  --color-accent: #14B8A6;
-  --color-accent-hover: #2DD4BF;
-  --color-accent-fg: #071917;
-  --color-brand-orange: #FB923C;
-  --color-bg: #0B111A;
-  --color-surface: #111926;
-  --color-surface-subtle: #182334;
-  --color-text: #F1F5F9;
+  --color-primary: #062859;
+  --color-primary-hover: #0B3573;
+  --color-accent: #FF6A00;
+  --color-accent-hover: #FF8229;
+  --color-accent-fg: #011D44;
+  --color-accent-text: #FF8A33;        /* Accessible orange for text on #011D44 (6.8:1) */
+  --color-brand-orange: #FF6A00;
+  --color-bg: #01132C;
+  --color-surface: #011D44;
+  --color-surface-subtle: #062859;
+  --color-text: #FFFFFF;
   --color-text-muted: #CBD5E1;
   --color-text-muted-canvas: #94A3B8;
-  --color-border: #233044;
-  --color-border-control: #64748B;
+  --color-border: #123363;
+  --color-border-control: #3B5B8A;
   --color-success: #4ADE80;
   --color-success-bg: #052E16;
   --color-warning: #FBBF24;
@@ -77,11 +80,11 @@
   --color-error-bg: #450A0A;
   --color-danger: #F87171;
   --color-danger-bg: #450A0A;
-  --color-sidebar-bg: #071321;
-  --color-sidebar-text: #E5ECF3;
-  --color-sidebar-muted: #8FA4BC;
-  --color-sidebar-active: #122841;
-  --color-sidebar-active-text: #F1F5F9;
+  --color-sidebar-bg: #01132C;
+  --color-sidebar-text: #E2E8F0;
+  --color-sidebar-muted: #94A3B8;
+  --color-sidebar-active: rgba(255, 106, 0, 0.2);
+  --color-sidebar-active-text: #FFFFFF;
 }
 
 @layer base {
@@ -135,6 +138,11 @@
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+/* Keep orange button fills pure #FF6A00 while ensuring orange text meets WCAG AA contrast */
+.text-\[var\(--color-accent\)\] {
+  color: var(--color-accent-text);
 }
 
 .skip-link {

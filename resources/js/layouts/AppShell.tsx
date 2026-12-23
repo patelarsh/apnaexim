@@ -1,4 +1,4 @@
-ï»¿import { Link, router, usePage } from '@inertiajs/react';
+import { Link, router, usePage } from '@inertiajs/react';
 import {
   BarChart3,
   Bell,
@@ -240,7 +240,7 @@ export function AppShell({ title, breadcrumbs = [], children }: AppShellProps) {
     <div className="min-h-screen flex bg-[var(--color-bg)] text-[var(--color-text)]">
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:px-3 focus:py-2 focus:rounded-[6px] focus:bg-[var(--color-accent)] focus:text-white focus:text-[13px] focus:font-medium"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:px-3 focus:py-2 focus:rounded-[6px] focus:bg-[var(--color-accent)] focus:text-[var(--color-accent-fg)] focus:text-[13px] focus:font-medium"
       >
         Skip to content
       </a>
@@ -601,7 +601,7 @@ export function AppShell({ title, breadcrumbs = [], children }: AppShellProps) {
             </h1>
             {props.auth.user ? (
               <span className="text-[12px] text-[var(--color-text-muted-canvas)]">
-                {props.tenant?.name ? `${props.tenant.name} Â· ` : ''}
+                {props.tenant?.name ? `${props.tenant.name} · ` : ''}
                 {props.auth.user.name}
               </span>
             ) : null}
@@ -675,7 +675,7 @@ export function AppShell({ title, breadcrumbs = [], children }: AppShellProps) {
                       className="flex items-center justify-between px-4 py-2 text-[13px] hover:bg-[var(--color-surface-subtle)]"
                     >
                       <span>{hit.title}</span>
-                      <span className="text-[11px] text-[var(--color-text-muted)]">{hit.category} Â· {hit.subtitle}</span>
+                      <span className="text-[11px] text-[var(--color-text-muted)]">{hit.category} · {hit.subtitle}</span>
                     </Link>
                   ))}
                 </div>

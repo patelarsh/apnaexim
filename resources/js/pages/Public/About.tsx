@@ -16,7 +16,7 @@ export default function PublicAbout() {
             ApnaExim is engineered by Spaceon with a focus on strict multi-tenant PostgreSQL isolation, deterministic BigDecimal financial arithmetic, immutable audit trails, and honest integration boundaries. Corporate registration numbers, office addresses, and official support contact channels are configured prior to commercial launch.
           </p>
         </div>
-        <Link href="/contact" className="inline-flex items-center justify-center h-9 px-4 rounded-[6px] text-[13px] font-medium bg-[var(--color-accent)] text-white">
+        <Link href="/contact" className="inline-flex items-center justify-center h-9 px-4 rounded-[6px] text-[13px] font-medium bg-[var(--color-accent)] text-[var(--color-accent-fg)]">
           Contact Spaceon / ApnaExim
         </Link>
       </section>

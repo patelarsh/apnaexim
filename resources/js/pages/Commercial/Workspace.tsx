@@ -42,7 +42,7 @@ export default function CommercialWorkspace({ documentNumber, partner, stages, n
           </div>
           <Link
             href={nextAction.href}
-            className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-[6px] bg-[var(--color-accent)] text-white text-[13px] font-medium hover:opacity-95"
+            className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-[6px] bg-[var(--color-accent)] text-[var(--color-accent-fg)] text-[13px] font-medium hover:opacity-95"
           >
             Next: {nextAction.label} <ArrowRight className="h-4 w-4" />
           </Link>
