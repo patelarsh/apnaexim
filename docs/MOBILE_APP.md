@@ -7,7 +7,8 @@ Wraps the responsive ApnaExim web UI (`#FF6A00` / `#011D44` / `#FFFFFF`, mobile 
 - **Config:** `capacitor.config.ts`
 - **Native Project:** `android/`
 - **Offline Fallback Shell:** `public/mobile-shell/index.html`
-- **Native Plugins:** `@capacitor/status-bar`, `@capacitor/splash-screen`
+- **Native Plugins:** `@capacitor/status-bar`, `@capacitor/splash-screen`, `@capacitor/share`, `@capacitor/filesystem`, `@capacitor/camera`
+- **Web-Safe Native Bridge:** `resources/js/lib/native.ts` (`isNativeApp`, `shareDocumentLink`, `saveAndSharePdf`, `captureEvidencePhoto`)
 
 ## Quick Commands
 
