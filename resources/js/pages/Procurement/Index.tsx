@@ -1,10 +1,18 @@
 import { Head, router, useForm } from '@inertiajs/react';
-import { useState } from 'react';
-import { Button } from '@/components/ui/Button';
-import { Field, Input, Select } from '@/components/ui/Field';
-import { StatusTag } from '@/components/ui/StatusTag';
+import { useMemo, useState } from 'react';
+import {
+  Button,
+  DataTable,
+  Field,
+  Input,
+  PageHeader,
+  Select,
+  StatusTag,
+  Tabs,
+  type DataColumn,
+  type TabOption,
+} from '@/components/ui';
 import { AppShell } from '@/layouts/AppShell';
-import { cn } from '@/lib/utils';
 
 interface PoRow {
   id: string;
@@ -59,6 +67,14 @@ interface WorksheetRow {
   status: string;
 }
 
+interface RequisitionRow {
+  id: string;
+  requisition_number: string;
+  procurement_type: string;
+  required_by_date: string | null;
+  status: string;
+}
+
 interface SupplierOpt {
   id: string;
   company_name: string;
@@ -75,7 +91,7 @@ interface ProductOpt {
 
 interface Props {
   tab: string;
-  requisitions: Array<{ id: string; requisition_number: string; procurement_type: string; required_by_date: string | null; status: string }>;
+  requisitions: RequisitionRow[];
   purchaseOrders: PoRow[];
   openPoItems: OpenPoItem[];
   grns: GrnRow[];
@@ -85,13 +101,7 @@ interface Props {
   products: ProductOpt[];
 }
 
-const TABS = [
-  ['purchase_orders', 'Purchase Orders'],
-  ['requisitions', 'Requisitions'],
-  ['grn', 'Goods Receipts'],
-  ['imports', 'Import Orders'],
-  ['landed_cost', 'Landed Cost Engine'],
-] as const;
+type ProcurementTab = 'purchase_orders' | 'requisitions' | 'grn' | 'imports' | 'landed_cost';
 
 function tone(status: string): 'neutral' | 'success' | 'warning' | 'error' {
   if (['approved', 'received', 'cleared', 'posted'].includes(status)) return 'success';
@@ -111,7 +121,11 @@ export default function ProcurementIndex({
   suppliers,
   products,
 }: Props) {
-  const [activeTab, setActiveTab] = useState(tab || 'purchase_orders');
+  const initialTab: ProcurementTab =
+    tab === 'requisitions' || tab === 'grn' || tab === 'imports' || tab === 'landed_cost'
+      ? tab
+      : 'purchase_orders';
+  const [activeTab, setActiveTab] = useState<ProcurementTab>(initialTab);
 
   const poForm = useForm({
     supplier_id: suppliers[0]?.id || '',
@@ -150,468 +164,632 @@ export default function ProcurementIndex({
     ],
   });
 
+  const tabOptions = useMemo<TabOption<ProcurementTab>[]>(
+    () => [
+      { id: 'purchase_orders', label: 'Purchase Orders', count: purchaseOrders.length },
+      { id: 'requisitions', label: 'Requisitions', count: requisitions.length },
+      { id: 'grn', label: 'Goods Receipts', count: grns.length },
+      { id: 'imports', label: 'Import Orders', count: importOrders.length },
+      { id: 'landed_cost', label: 'Landed Cost Engine', count: worksheets.length },
+    ],
+    [purchaseOrders.length, requisitions.length, grns.length, importOrders.length, worksheets.length],
+  );
+
+  const poColumns = useMemo<DataColumn<PoRow>[]>(
+    () => [
+      {
+        key: 'po_number',
+        header: 'PO #',
+        sortValue: (po) => po.po_number,
+        cell: (po) => <span className="font-mono font-semibold text-[var(--color-text)]">{po.po_number}</span>,
+      },
+      {
+        key: 'supplier_name',
+        header: 'Supplier',
+        sortValue: (po) => po.supplier_name ?? '',
+        cell: (po) => <span>{po.supplier_name || '—'}</span>,
+      },
+      {
+        key: 'procurement_type',
+        header: 'Type',
+        sortValue: (po) => po.procurement_type,
+        hideOnMobile: true,
+        cell: (po) => <span className="capitalize text-[var(--color-text-muted)]">{po.procurement_type}</span>,
+      },
+      {
+        key: 'total_amount',
+        header: 'Total',
+        align: 'right',
+        sortValue: (po) => Number(po.total_amount),
+        cell: (po) => (
+          <span className="tabular-nums font-semibold">
+            {po.currency_code} {po.total_amount}
+          </span>
+        ),
+      },
+      {
+        key: 'status',
+        header: 'Status',
+        sortValue: (po) => po.status,
+        cell: (po) => <StatusTag tone={tone(po.status)} label={po.status.replace(/_/g, ' ')} />,
+      },
+      {
+        key: 'action',
+        header: 'Action',
+        align: 'right',
+        cell: (po) =>
+          po.status === 'pending_approval' ? (
+            <button
+              type="button"
+              onClick={() => router.post(`/procurement/purchase-orders/${po.id}/approve`)}
+              className="text-[12px] font-medium text-[var(--color-accent-text)] hover:underline whitespace-nowrap"
+            >
+              Approve PO
+            </button>
+          ) : (
+            <span className="text-[var(--color-text-muted)]">—</span>
+          ),
+      },
+    ],
+    [],
+  );
+
+  const reqColumns = useMemo<DataColumn<RequisitionRow>[]>(
+    () => [
+      {
+        key: 'requisition_number',
+        header: 'Requisition #',
+        sortValue: (r) => r.requisition_number,
+        cell: (r) => <span className="font-mono font-semibold">{r.requisition_number}</span>,
+      },
+      {
+        key: 'procurement_type',
+        header: 'Type',
+        sortValue: (r) => r.procurement_type,
+        cell: (r) => <span className="capitalize">{r.procurement_type}</span>,
+      },
+      {
+        key: 'required_by_date',
+        header: 'Required By',
+        sortValue: (r) => r.required_by_date ?? '',
+        cell: (r) => <span className="tabular-nums text-[var(--color-text-muted)]">{r.required_by_date || '—'}</span>,
+      },
+      {
+        key: 'status',
+        header: 'Status',
+        sortValue: (r) => r.status,
+        cell: (r) => <StatusTag tone={tone(r.status)} label={r.status} />,
+      },
+    ],
+    [],
+  );
+
+  const grnColumns = useMemo<DataColumn<GrnRow>[]>(
+    () => [
+      {
+        key: 'grn_number',
+        header: 'GRN #',
+        sortValue: (g) => g.grn_number,
+        cell: (g) => <span className="font-mono font-semibold">{g.grn_number}</span>,
+      },
+      {
+        key: 'po_number',
+        header: 'PO #',
+        sortValue: (g) => g.po_number ?? '',
+        cell: (g) => <span className="font-mono text-[var(--color-text-muted)]">{g.po_number || '—'}</span>,
+      },
+      {
+        key: 'receipt_date',
+        header: 'Receipt Date',
+        sortValue: (g) => g.receipt_date,
+        cell: (g) => <span className="tabular-nums text-[var(--color-text-muted)]">{g.receipt_date}</span>,
+      },
+      {
+        key: 'supplier_challan_ref',
+        header: 'Challan Ref',
+        hideOnMobile: true,
+        cell: (g) => <span>{g.supplier_challan_ref || '—'}</span>,
+      },
+      {
+        key: 'status',
+        header: 'Status',
+        sortValue: (g) => g.status,
+        cell: (g) => <StatusTag tone={tone(g.status)} label={g.status} />,
+      },
+    ],
+    [],
+  );
+
+  const impColumns = useMemo<DataColumn<ImportRow>[]>(
+    () => [
+      {
+        key: 'import_number',
+        header: 'Import #',
+        sortValue: (imp) => imp.import_number,
+        cell: (imp) => <span className="font-mono font-semibold">{imp.import_number}</span>,
+      },
+      {
+        key: 'po_number',
+        header: 'PO #',
+        sortValue: (imp) => imp.po_number ?? '',
+        hideOnMobile: true,
+        cell: (imp) => <span className="font-mono text-[var(--color-text-muted)]">{imp.po_number || '—'}</span>,
+      },
+      {
+        key: 'supplier_name',
+        header: 'Supplier',
+        sortValue: (imp) => imp.supplier_name ?? '',
+        cell: (imp) => <span>{imp.supplier_name || '—'}</span>,
+      },
+      {
+        key: 'bill_of_entry_number',
+        header: 'Bill of Entry',
+        sortValue: (imp) => imp.bill_of_entry_number ?? '',
+        cell: (imp) => <span className="font-mono text-[12px]">{imp.bill_of_entry_number || 'Pending'}</span>,
+      },
+      {
+        key: 'status',
+        header: 'Status',
+        sortValue: (imp) => imp.status,
+        cell: (imp) => <StatusTag tone={tone(imp.status)} label={imp.status} />,
+      },
+    ],
+    [],
+  );
+
+  const lcColumns = useMemo<DataColumn<WorksheetRow>[]>(
+    () => [
+      {
+        key: 'worksheet_number',
+        header: 'Worksheet #',
+        sortValue: (w) => w.worksheet_number,
+        cell: (w) => <span className="font-mono font-semibold">{w.worksheet_number}</span>,
+      },
+      {
+        key: 'basis',
+        header: 'Basis / Method',
+        sortValue: (w) => `${w.cost_basis} ${w.allocation_method}`,
+        cell: (w) => (
+          <span className="capitalize text-[var(--color-text-muted)]">
+            {w.cost_basis} / {w.allocation_method}
+          </span>
+        ),
+      },
+      {
+        key: 'total_product_cost',
+        header: 'Product Cost',
+        align: 'right',
+        hideOnMobile: true,
+        sortValue: (w) => Number(w.total_product_cost),
+        cell: (w) => <span className="tabular-nums">{w.total_product_cost}</span>,
+      },
+      {
+        key: 'total_freight_insurance',
+        header: 'Freight & Ins',
+        align: 'right',
+        hideOnMobile: true,
+        sortValue: (w) => Number(w.total_freight_insurance),
+        cell: (w) => <span className="tabular-nums">{w.total_freight_insurance}</span>,
+      },
+      {
+        key: 'total_duties_non_recoverable',
+        header: 'Duties',
+        align: 'right',
+        hideOnMobile: true,
+        sortValue: (w) => Number(w.total_duties_non_recoverable),
+        cell: (w) => <span className="tabular-nums">{w.total_duties_non_recoverable}</span>,
+      },
+      {
+        key: 'total_landed_cost',
+        header: 'Total Landed',
+        align: 'right',
+        sortValue: (w) => Number(w.total_landed_cost),
+        cell: (w) => (
+          <span className="tabular-nums font-semibold">
+            {w.base_currency} {w.total_landed_cost}
+          </span>
+        ),
+      },
+    ],
+    [],
+  );
+
   return (
     <AppShell title="Procurement, Imports & Landed Cost" breadcrumbs={[{ label: 'Procurement' }]}>
-      <Head title="Procurement & Imports - ApnaExim" />
+      <Head title="Procurement & Imports — ApnaExim" />
 
-      <div className="flex flex-wrap gap-1.5 border-b border-[var(--color-border)] pb-3" role="tablist">
-        {TABS.map(([key, label]) => (
-          <button
-            key={key}
-            type="button"
-            role="tab"
-            aria-selected={activeTab === key}
-            onClick={() => setActiveTab(key)}
-            className={cn(
-              'px-3 h-9 rounded-[6px] text-[13px] font-medium border transition-colors',
-              activeTab === key
-                ? 'bg-[var(--color-primary)] text-white border-[var(--color-primary)]'
-                : 'bg-[var(--color-surface)] text-[var(--color-text)] border-[var(--color-border)]',
-            )}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
+      <div className="space-y-4">
+        <PageHeader
+          eyebrow="Sourcing"
+          title="Procurement & Imports"
+          description="Manage purchase orders, goods receipts, import orders, and landed cost allocations."
+        />
 
-      {activeTab === 'purchase_orders' ? (
-        <div className="grid grid-cols-1 xl:grid-cols-3 gap-6 items-start">
-          <div className="xl:col-span-2 rounded-[8px] border border-[var(--color-border)] bg-[var(--color-surface)] overflow-x-auto">
-            <table className="w-full text-left border-collapse text-[13px]">
-              <thead>
-                <tr className="border-b border-[var(--color-border)] bg-[var(--color-surface-subtle)] text-[11px] uppercase tracking-wide text-[var(--color-text-muted)]">
-                  <th className="py-2.5 px-3 font-medium">PO #</th>
-                  <th className="py-2.5 px-3 font-medium">Supplier</th>
-                  <th className="py-2.5 px-3 font-medium">Type</th>
-                  <th className="py-2.5 px-3 font-medium text-right">Total</th>
-                  <th className="py-2.5 px-3 font-medium">Status</th>
-                  <th className="py-2.5 px-3 font-medium">Action</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[var(--color-border)]">
-                {purchaseOrders.length === 0 ? (
-                  <tr>
-                    <td colSpan={6} className="py-8 px-4 text-center text-[var(--color-text-muted)]">
-                      No purchase orders created yet.
-                    </td>
-                  </tr>
-                ) : (
-                  purchaseOrders.map((po) => (
-                    <tr key={po.id}>
-                      <td className="py-2.5 px-3 font-medium">{po.po_number}</td>
-                      <td className="py-2.5 px-3">{po.supplier_name || '—'}</td>
-                      <td className="py-2.5 px-3 capitalize">{po.procurement_type}</td>
-                      <td className="py-2.5 px-3 text-right tabular-nums">
+        <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-2 shadow-[var(--shadow-card)]">
+          <Tabs
+            options={tabOptions}
+            value={activeTab}
+            onChange={setActiveTab}
+            ariaLabel="Procurement workflow sections"
+            className="w-full"
+          />
+        </div>
+
+        {activeTab === 'purchase_orders' ? (
+          <div className="grid grid-cols-1 xl:grid-cols-3 gap-5 items-start">
+            <div className="xl:col-span-2">
+              <DataTable
+                rows={purchaseOrders}
+                columns={poColumns}
+                getRowKey={(po) => po.id}
+                emptyState="No purchase orders created yet."
+                mobileCard={(po) => (
+                  <div className="space-y-2">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <p className="font-mono text-[14px] font-semibold">{po.po_number}</p>
+                        <p className="text-[12px] text-[var(--color-text-muted)] truncate">
+                          {po.supplier_name || '—'} · <span className="capitalize">{po.procurement_type}</span>
+                        </p>
+                      </div>
+                      <StatusTag tone={tone(po.status)} label={po.status.replace(/_/g, ' ')} />
+                    </div>
+                    <div className="flex items-center justify-between text-[12px]">
+                      <span className="tabular-nums font-semibold">
                         {po.currency_code} {po.total_amount}
-                      </td>
-                      <td className="py-2.5 px-3">
-                        <StatusTag tone={tone(po.status)} label={po.status.replace(/_/g, ' ')} />
-                      </td>
-                      <td className="py-2.5 px-3">
-                        {po.status === 'pending_approval' ? (
-                          <button
-                            type="button"
-                            onClick={() => router.post(`/procurement/purchase-orders/${po.id}/approve`)}
-                            className="text-[12px] font-medium text-[var(--color-accent)] hover:underline"
-                          >
-                            Approve PO
-                          </button>
-                        ) : (
-                          '—'
-                        )}
-                      </td>
-                    </tr>
-                  ))
+                      </span>
+                      {po.status === 'pending_approval' && (
+                        <button
+                          type="button"
+                          onClick={() => router.post(`/procurement/purchase-orders/${po.id}/approve`)}
+                          className="font-semibold text-[var(--color-accent-text)]"
+                        >
+                          Approve PO
+                        </button>
+                      )}
+                    </div>
+                  </div>
                 )}
-              </tbody>
-            </table>
-          </div>
+              />
+            </div>
 
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              poForm.post('/procurement/purchase-orders');
-            }}
-            className="rounded-[8px] border border-[var(--color-border)] bg-[var(--color-surface)] p-4 space-y-3"
-          >
-            <h2 className="text-[15px] font-semibold">Create purchase order</h2>
-            <Field id="po_supplier" label="Supplier" required>
-              <Select
-                id="po_supplier"
-                value={poForm.data.supplier_id}
-                onChange={(e) => poForm.setData('supplier_id', e.target.value)}
-              >
-                <option value="">Select supplier</option>
-                {suppliers.map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {s.company_name}
-                  </option>
-                ))}
-              </Select>
-            </Field>
-            <div className="grid grid-cols-2 gap-2.5">
-              <Field id="po_type" label="Type">
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                poForm.post('/procurement/purchase-orders');
+              }}
+              className="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 shadow-[var(--shadow-card)] space-y-3"
+            >
+              <h2 className="text-[15px] font-semibold">Create purchase order</h2>
+              <Field id="po_supplier" label="Supplier" required>
                 <Select
-                  id="po_type"
-                  value={poForm.data.procurement_type}
-                  onChange={(e) => poForm.setData('procurement_type', e.target.value)}
+                  id="po_supplier"
+                  value={poForm.data.supplier_id}
+                  onChange={(e) => poForm.setData('supplier_id', e.target.value)}
                 >
-                  <option value="domestic">Domestic</option>
-                  <option value="international">International (Import)</option>
+                  <option value="">Select supplier</option>
+                  {suppliers.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.company_name}
+                    </option>
+                  ))}
                 </Select>
               </Field>
-              <Field id="po_currency" label="Currency">
+              <div className="grid grid-cols-2 gap-2.5">
+                <Field id="po_type" label="Type">
+                  <Select
+                    id="po_type"
+                    value={poForm.data.procurement_type}
+                    onChange={(e) => poForm.setData('procurement_type', e.target.value)}
+                  >
+                    <option value="domestic">Domestic</option>
+                    <option value="international">International (Import)</option>
+                  </Select>
+                </Field>
+                <Field id="po_currency" label="Currency">
+                  <Input
+                    id="po_currency"
+                    maxLength={3}
+                    value={poForm.data.currency_code}
+                    onChange={(e) => poForm.setData('currency_code', e.target.value.toUpperCase())}
+                  />
+                </Field>
+              </div>
+              <Field id="po_desc" label="Item description" required>
                 <Input
-                  id="po_currency"
-                  maxLength={3}
-                  value={poForm.data.currency_code}
-                  onChange={(e) => poForm.setData('currency_code', e.target.value.toUpperCase())}
-                />
-              </Field>
-            </div>
-            <Field id="po_desc" label="Item description" required>
-              <Input
-                id="po_desc"
-                value={poForm.data.items[0]?.description ?? ''}
-                onChange={(e) => {
-                  const first = poForm.data.items[0];
-                  if (first) poForm.setData('items', [{ ...first, description: e.target.value }]);
-                }}
-              />
-            </Field>
-            <div className="grid grid-cols-2 gap-2.5">
-              <Field id="po_qty" label="Quantity (KG)">
-                <Input
-                  id="po_qty"
-                  type="number"
-                  step="0.01"
-                  value={poForm.data.items[0]?.quantity ?? ''}
+                  id="po_desc"
+                  value={poForm.data.items[0]?.description ?? ''}
                   onChange={(e) => {
                     const first = poForm.data.items[0];
-                    if (first) poForm.setData('items', [{ ...first, quantity: e.target.value }]);
+                    if (first) poForm.setData('items', [{ ...first, description: e.target.value }]);
                   }}
                 />
               </Field>
-              <Field id="po_price" label="Unit price">
+              <div className="grid grid-cols-2 gap-2.5">
+                <Field id="po_qty" label="Quantity (KG)">
+                  <Input
+                    id="po_qty"
+                    type="number"
+                    step="0.01"
+                    value={poForm.data.items[0]?.quantity ?? ''}
+                    onChange={(e) => {
+                      const first = poForm.data.items[0];
+                      if (first) poForm.setData('items', [{ ...first, quantity: e.target.value }]);
+                    }}
+                  />
+                </Field>
+                <Field id="po_price" label="Unit price">
+                  <Input
+                    id="po_price"
+                    type="number"
+                    step="0.01"
+                    value={poForm.data.items[0]?.unit_price ?? ''}
+                    onChange={(e) => {
+                      const first = poForm.data.items[0];
+                      if (first) poForm.setData('items', [{ ...first, unit_price: e.target.value }]);
+                    }}
+                  />
+                </Field>
+              </div>
+              <Button type="submit" disabled={poForm.processing} className="w-full">
+                Create PO
+              </Button>
+            </form>
+          </div>
+        ) : null}
+
+        {activeTab === 'requisitions' ? (
+          <DataTable
+            rows={requisitions}
+            columns={reqColumns}
+            getRowKey={(r) => r.id}
+            emptyState="No purchase requisitions yet."
+            mobileCard={(r) => (
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <p className="font-mono text-[14px] font-semibold">{r.requisition_number}</p>
+                  <p className="text-[12px] text-[var(--color-text-muted)] capitalize">
+                    {r.procurement_type} · Due {r.required_by_date || '—'}
+                  </p>
+                </div>
+                <StatusTag tone={tone(r.status)} label={r.status} />
+              </div>
+            )}
+          />
+        ) : null}
+
+        {activeTab === 'grn' ? (
+          <div className="grid grid-cols-1 xl:grid-cols-3 gap-5 items-start">
+            <div className="xl:col-span-2">
+              <DataTable
+                rows={grns}
+                columns={grnColumns}
+                getRowKey={(g) => g.id}
+                emptyState="No goods receipts posted yet."
+                mobileCard={(g) => (
+                  <div className="space-y-1.5">
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <p className="font-mono text-[14px] font-semibold">{g.grn_number}</p>
+                        <p className="text-[12px] text-[var(--color-text-muted)] font-mono">
+                          PO {g.po_number || '—'} · {g.receipt_date}
+                        </p>
+                      </div>
+                      <StatusTag tone={tone(g.status)} label={g.status} />
+                    </div>
+                    {g.supplier_challan_ref ? (
+                      <p className="text-[12px] text-[var(--color-text-muted)]">Challan: {g.supplier_challan_ref}</p>
+                    ) : null}
+                  </div>
+                )}
+              />
+            </div>
+
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                grnForm.post('/procurement/grns');
+              }}
+              className="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 shadow-[var(--shadow-card)] space-y-3"
+            >
+              <h2 className="text-[15px] font-semibold">Post goods receipt (GRN)</h2>
+              <Field id="grn_po" label="Purchase Order">
+                <Select
+                  id="grn_po"
+                  value={grnForm.data.purchase_order_id}
+                  onChange={(e) => grnForm.setData('purchase_order_id', e.target.value)}
+                >
+                  {purchaseOrders.map((po) => (
+                    <option key={po.id} value={po.id}>
+                      {po.po_number} ({po.status})
+                    </option>
+                  ))}
+                </Select>
+              </Field>
+              <Field id="grn_item" label="Open PO line">
+                <Select
+                  id="grn_item"
+                  value={grnForm.data.items[0]?.purchase_order_item_id ?? ''}
+                  onChange={(e) => {
+                    const first = grnForm.data.items[0];
+                    if (first) grnForm.setData('items', [{ ...first, purchase_order_item_id: e.target.value }]);
+                  }}
+                >
+                  <option value="">Select PO item</option>
+                  {openPoItems.map((i) => (
+                    <option key={i.id} value={i.id}>
+                      {i.description} (rem: {Number(i.quantity) - Number(i.received_quantity)})
+                    </option>
+                  ))}
+                </Select>
+              </Field>
+              <Field id="grn_qty" label="Quantity received">
                 <Input
-                  id="po_price"
+                  id="grn_qty"
                   type="number"
                   step="0.01"
-                  value={poForm.data.items[0]?.unit_price ?? ''}
+                  value={grnForm.data.items[0]?.quantity_received ?? ''}
                   onChange={(e) => {
-                    const first = poForm.data.items[0];
-                    if (first) poForm.setData('items', [{ ...first, unit_price: e.target.value }]);
+                    const first = grnForm.data.items[0];
+                    if (first) grnForm.setData('items', [{ ...first, quantity_received: e.target.value }]);
                   }}
                 />
               </Field>
-            </div>
-            <Button type="submit" disabled={poForm.processing} className="w-full">
-              Create PO
-            </Button>
-          </form>
-        </div>
-      ) : null}
-
-      {activeTab === 'requisitions' ? (
-        <div className="rounded-[8px] border border-[var(--color-border)] bg-[var(--color-surface)] overflow-x-auto">
-          <table className="w-full text-left border-collapse text-[13px]">
-            <thead>
-              <tr className="border-b border-[var(--color-border)] bg-[var(--color-surface-subtle)] text-[11px] uppercase tracking-wide text-[var(--color-text-muted)]">
-                <th className="py-2.5 px-3 font-medium">Requisition #</th>
-                <th className="py-2.5 px-3 font-medium">Type</th>
-                <th className="py-2.5 px-3 font-medium">Required By</th>
-                <th className="py-2.5 px-3 font-medium">Status</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[var(--color-border)]">
-              {requisitions.length === 0 ? (
-                <tr>
-                  <td colSpan={4} className="py-8 px-4 text-center text-[var(--color-text-muted)]">
-                    No purchase requisitions yet.
-                  </td>
-                </tr>
-              ) : (
-                requisitions.map((r) => (
-                  <tr key={r.id}>
-                    <td className="py-2.5 px-3 font-medium">{r.requisition_number}</td>
-                    <td className="py-2.5 px-3 capitalize">{r.procurement_type}</td>
-                    <td className="py-2.5 px-3 tabular-nums">{r.required_by_date || '—'}</td>
-                    <td className="py-2.5 px-3">
-                      <StatusTag tone={tone(r.status)} label={r.status} />
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
-      ) : null}
-
-      {activeTab === 'grn' ? (
-        <div className="grid grid-cols-1 xl:grid-cols-3 gap-6 items-start">
-          <div className="xl:col-span-2 rounded-[8px] border border-[var(--color-border)] bg-[var(--color-surface)] overflow-x-auto">
-            <table className="w-full text-left border-collapse text-[13px]">
-              <thead>
-                <tr className="border-b border-[var(--color-border)] bg-[var(--color-surface-subtle)] text-[11px] uppercase tracking-wide text-[var(--color-text-muted)]">
-                  <th className="py-2.5 px-3 font-medium">GRN #</th>
-                  <th className="py-2.5 px-3 font-medium">PO #</th>
-                  <th className="py-2.5 px-3 font-medium">Receipt Date</th>
-                  <th className="py-2.5 px-3 font-medium">Challan Ref</th>
-                  <th className="py-2.5 px-3 font-medium">Status</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[var(--color-border)]">
-                {grns.length === 0 ? (
-                  <tr>
-                    <td colSpan={5} className="py-8 px-4 text-center text-[var(--color-text-muted)]">
-                      No goods receipts posted yet.
-                    </td>
-                  </tr>
-                ) : (
-                  grns.map((g) => (
-                    <tr key={g.id}>
-                      <td className="py-2.5 px-3 font-medium">{g.grn_number}</td>
-                      <td className="py-2.5 px-3">{g.po_number || '—'}</td>
-                      <td className="py-2.5 px-3 tabular-nums">{g.receipt_date}</td>
-                      <td className="py-2.5 px-3">{g.supplier_challan_ref || '—'}</td>
-                      <td className="py-2.5 px-3">
-                        <StatusTag tone={tone(g.status)} label={g.status} />
-                      </td>
-                    </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
+              <Button type="submit" disabled={grnForm.processing || openPoItems.length === 0} className="w-full">
+                Post GRN
+              </Button>
+            </form>
           </div>
+        ) : null}
 
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              grnForm.post('/procurement/grns');
-            }}
-            className="rounded-[8px] border border-[var(--color-border)] bg-[var(--color-surface)] p-4 space-y-3"
-          >
-            <h2 className="text-[15px] font-semibold">Post goods receipt (GRN)</h2>
-            <Field id="grn_po" label="Purchase Order">
-              <Select
-                id="grn_po"
-                value={grnForm.data.purchase_order_id}
-                onChange={(e) => grnForm.setData('purchase_order_id', e.target.value)}
-              >
-                {purchaseOrders.map((po) => (
-                  <option key={po.id} value={po.id}>
-                    {po.po_number} ({po.status})
-                  </option>
-                ))}
-              </Select>
-            </Field>
-            <Field id="grn_item" label="Open PO line">
-              <Select
-                id="grn_item"
-                value={grnForm.data.items[0]?.purchase_order_item_id ?? ''}
-                onChange={(e) => {
-                  const first = grnForm.data.items[0];
-                  if (first) grnForm.setData('items', [{ ...first, purchase_order_item_id: e.target.value }]);
-                }}
-              >
-                <option value="">Select PO item</option>
-                {openPoItems.map((i) => (
-                  <option key={i.id} value={i.id}>
-                    {i.description} (rem: {Number(i.quantity) - Number(i.received_quantity)})
-                  </option>
-                ))}
-              </Select>
-            </Field>
-            <Field id="grn_qty" label="Quantity received">
-              <Input
-                id="grn_qty"
-                type="number"
-                step="0.01"
-                value={grnForm.data.items[0]?.quantity_received ?? ''}
-                onChange={(e) => {
-                  const first = grnForm.data.items[0];
-                  if (first) grnForm.setData('items', [{ ...first, quantity_received: e.target.value }]);
-                }}
-              />
-            </Field>
-            <Button type="submit" disabled={grnForm.processing || openPoItems.length === 0} className="w-full">
-              Post GRN
-            </Button>
-          </form>
-        </div>
-      ) : null}
-
-      {activeTab === 'imports' ? (
-        <div className="grid grid-cols-1 xl:grid-cols-3 gap-6 items-start">
-          <div className="xl:col-span-2 rounded-[8px] border border-[var(--color-border)] bg-[var(--color-surface)] overflow-x-auto">
-            <table className="w-full text-left border-collapse text-[13px]">
-              <thead>
-                <tr className="border-b border-[var(--color-border)] bg-[var(--color-surface-subtle)] text-[11px] uppercase tracking-wide text-[var(--color-text-muted)]">
-                  <th className="py-2.5 px-3 font-medium">Import #</th>
-                  <th className="py-2.5 px-3 font-medium">PO #</th>
-                  <th className="py-2.5 px-3 font-medium">Supplier</th>
-                  <th className="py-2.5 px-3 font-medium">Bill of Entry</th>
-                  <th className="py-2.5 px-3 font-medium">Status</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[var(--color-border)]">
-                {importOrders.length === 0 ? (
-                  <tr>
-                    <td colSpan={5} className="py-8 px-4 text-center text-[var(--color-text-muted)]">
-                      No import orders recorded yet.
-                    </td>
-                  </tr>
-                ) : (
-                  importOrders.map((imp) => (
-                    <tr key={imp.id}>
-                      <td className="py-2.5 px-3 font-medium">{imp.import_number}</td>
-                      <td className="py-2.5 px-3">{imp.po_number || '—'}</td>
-                      <td className="py-2.5 px-3">{imp.supplier_name || '—'}</td>
-                      <td className="py-2.5 px-3">{imp.bill_of_entry_number || 'Pending'}</td>
-                      <td className="py-2.5 px-3">
-                        <StatusTag tone={tone(imp.status)} label={imp.status} />
-                      </td>
-                    </tr>
-                  ))
+        {activeTab === 'imports' ? (
+          <div className="grid grid-cols-1 xl:grid-cols-3 gap-5 items-start">
+            <div className="xl:col-span-2">
+              <DataTable
+                rows={importOrders}
+                columns={impColumns}
+                getRowKey={(imp) => imp.id}
+                emptyState="No import orders recorded yet."
+                mobileCard={(imp) => (
+                  <div className="space-y-1.5">
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <p className="font-mono text-[14px] font-semibold">{imp.import_number}</p>
+                        <p className="text-[12px] text-[var(--color-text-muted)] truncate">{imp.supplier_name || '—'}</p>
+                      </div>
+                      <StatusTag tone={tone(imp.status)} label={imp.status} />
+                    </div>
+                    <p className="text-[12px] text-[var(--color-text-muted)] font-mono">
+                      BoE: {imp.bill_of_entry_number || 'Pending'}
+                    </p>
+                  </div>
                 )}
-              </tbody>
-            </table>
-          </div>
-
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              impForm.post('/procurement/import-orders');
-            }}
-            className="rounded-[8px] border border-[var(--color-border)] bg-[var(--color-surface)] p-4 space-y-3"
-          >
-            <h2 className="text-[15px] font-semibold">Create import order</h2>
-            <Field id="imp_po" label="Purchase Order">
-              <Select
-                id="imp_po"
-                value={impForm.data.purchase_order_id}
-                onChange={(e) => impForm.setData('purchase_order_id', e.target.value)}
-              >
-                {purchaseOrders.map((po) => (
-                  <option key={po.id} value={po.id}>
-                    {po.po_number}
-                  </option>
-                ))}
-              </Select>
-            </Field>
-            <div className="grid grid-cols-2 gap-2.5">
-              <Field id="imp_pol" label="POL">
-                <Input id="imp_pol" value={impForm.data.pol_code} onChange={(e) => impForm.setData('pol_code', e.target.value)} />
-              </Field>
-              <Field id="imp_pod" label="POD">
-                <Input id="imp_pod" value={impForm.data.pod_code} onChange={(e) => impForm.setData('pod_code', e.target.value)} />
-              </Field>
-            </div>
-            <Field id="imp_boe" label="Bill of Entry #">
-              <Input
-                id="imp_boe"
-                value={impForm.data.bill_of_entry_number}
-                onChange={(e) => impForm.setData('bill_of_entry_number', e.target.value)}
               />
-            </Field>
-            <Button type="submit" disabled={impForm.processing || purchaseOrders.length === 0} className="w-full">
-              Create Import Order
-            </Button>
-          </form>
-        </div>
-      ) : null}
+            </div>
 
-      {activeTab === 'landed_cost' ? (
-        <div className="grid grid-cols-1 xl:grid-cols-3 gap-6 items-start">
-          <div className="xl:col-span-2 rounded-[8px] border border-[var(--color-border)] bg-[var(--color-surface)] overflow-x-auto">
-            <table className="w-full text-left border-collapse text-[13px]">
-              <thead>
-                <tr className="border-b border-[var(--color-border)] bg-[var(--color-surface-subtle)] text-[11px] uppercase tracking-wide text-[var(--color-text-muted)]">
-                  <th className="py-2.5 px-3 font-medium">Worksheet #</th>
-                  <th className="py-2.5 px-3 font-medium">Basis / Method</th>
-                  <th className="py-2.5 px-3 font-medium text-right">Product Cost</th>
-                  <th className="py-2.5 px-3 font-medium text-right">Freight &amp; Ins</th>
-                  <th className="py-2.5 px-3 font-medium text-right">Duties (Non-Rec)</th>
-                  <th className="py-2.5 px-3 font-medium text-right">Total Landed</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[var(--color-border)]">
-                {worksheets.length === 0 ? (
-                  <tr>
-                    <td colSpan={6} className="py-8 px-4 text-center text-[var(--color-text-muted)]">
-                      No landed cost worksheets calculated yet.
-                    </td>
-                  </tr>
-                ) : (
-                  worksheets.map((w) => (
-                    <tr key={w.id}>
-                      <td className="py-2.5 px-3 font-medium">{w.worksheet_number}</td>
-                      <td className="py-2.5 px-3 capitalize">
-                        {w.cost_basis} / {w.allocation_method}
-                      </td>
-                      <td className="py-2.5 px-3 text-right tabular-nums">{w.total_product_cost}</td>
-                      <td className="py-2.5 px-3 text-right tabular-nums">{w.total_freight_insurance}</td>
-                      <td className="py-2.5 px-3 text-right tabular-nums">{w.total_duties_non_recoverable}</td>
-                      <td className="py-2.5 px-3 text-right tabular-nums font-semibold">
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                impForm.post('/procurement/import-orders');
+              }}
+              className="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 shadow-[var(--shadow-card)] space-y-3"
+            >
+              <h2 className="text-[15px] font-semibold">Create import order</h2>
+              <Field id="imp_po" label="Purchase Order">
+                <Select
+                  id="imp_po"
+                  value={impForm.data.purchase_order_id}
+                  onChange={(e) => impForm.setData('purchase_order_id', e.target.value)}
+                >
+                  {purchaseOrders.map((po) => (
+                    <option key={po.id} value={po.id}>
+                      {po.po_number}
+                    </option>
+                  ))}
+                </Select>
+              </Field>
+              <div className="grid grid-cols-2 gap-2.5">
+                <Field id="imp_pol" label="POL">
+                  <Input id="imp_pol" value={impForm.data.pol_code} onChange={(e) => impForm.setData('pol_code', e.target.value)} />
+                </Field>
+                <Field id="imp_pod" label="POD">
+                  <Input id="imp_pod" value={impForm.data.pod_code} onChange={(e) => impForm.setData('pod_code', e.target.value)} />
+                </Field>
+              </div>
+              <Field id="imp_boe" label="Bill of Entry #">
+                <Input
+                  id="imp_boe"
+                  value={impForm.data.bill_of_entry_number}
+                  onChange={(e) => impForm.setData('bill_of_entry_number', e.target.value)}
+                />
+              </Field>
+              <Button type="submit" disabled={impForm.processing || purchaseOrders.length === 0} className="w-full">
+                Create Import Order
+              </Button>
+            </form>
+          </div>
+        ) : null}
+
+        {activeTab === 'landed_cost' ? (
+          <div className="grid grid-cols-1 xl:grid-cols-3 gap-5 items-start">
+            <div className="xl:col-span-2">
+              <DataTable
+                rows={worksheets}
+                columns={lcColumns}
+                getRowKey={(w) => w.id}
+                emptyState="No landed cost worksheets calculated yet."
+                mobileCard={(w) => (
+                  <div className="space-y-1.5">
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <p className="font-mono text-[14px] font-semibold">{w.worksheet_number}</p>
+                        <p className="text-[12px] text-[var(--color-text-muted)] capitalize">
+                          {w.cost_basis} / {w.allocation_method}
+                        </p>
+                      </div>
+                      <span className="tabular-nums text-[13px] font-semibold">
                         {w.base_currency} {w.total_landed_cost}
-                      </td>
-                    </tr>
-                  ))
+                      </span>
+                    </div>
+                    <p className="text-[11.5px] text-[var(--color-text-muted)] tabular-nums">
+                      Product {w.total_product_cost} · Freight {w.total_freight_insurance} · Duties {w.total_duties_non_recoverable}
+                    </p>
+                  </div>
                 )}
-              </tbody>
-            </table>
-          </div>
-
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              lcForm.post('/procurement/landed-cost');
-            }}
-            className="rounded-[8px] border border-[var(--color-border)] bg-[var(--color-surface)] p-4 space-y-3"
-          >
-            <h2 className="text-[15px] font-semibold">Calculate landed cost</h2>
-            <div className="grid grid-cols-2 gap-2.5">
-              <Field id="lc_basis" label="Basis">
-                <Select
-                  id="lc_basis"
-                  value={lcForm.data.cost_basis}
-                  onChange={(e) => lcForm.setData('cost_basis', e.target.value)}
-                >
-                  <option value="estimated">Estimated</option>
-                  <option value="actual">Actual</option>
-                </Select>
-              </Field>
-              <Field id="lc_method" label="Allocation">
-                <Select
-                  id="lc_method"
-                  value={lcForm.data.allocation_method}
-                  onChange={(e) => lcForm.setData('allocation_method', e.target.value)}
-                >
-                  <option value="value">By Value</option>
-                  <option value="weight">By Weight</option>
-                  <option value="volume">By Volume</option>
-                  <option value="quantity">By Quantity</option>
-                </Select>
-              </Field>
-            </div>
-            <Field id="lc_val" label="Product value (base currency)">
-              <Input
-                id="lc_val"
-                type="number"
-                step="0.01"
-                value={lcForm.data.items[0]?.product_value_base ?? ''}
-                onChange={(e) => {
-                  const first = lcForm.data.items[0];
-                  if (first) lcForm.setData('items', [{ ...first, product_value_base: e.target.value }]);
-                }}
               />
-            </Field>
-            <Button type="submit" disabled={lcForm.processing} className="w-full">
-              Calculate Landed Cost
-            </Button>
-          </form>
-        </div>
-      ) : null}
+            </div>
+
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                lcForm.post('/procurement/landed-cost');
+              }}
+              className="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 shadow-[var(--shadow-card)] space-y-3"
+            >
+              <h2 className="text-[15px] font-semibold">Calculate landed cost</h2>
+              <div className="grid grid-cols-2 gap-2.5">
+                <Field id="lc_basis" label="Basis">
+                  <Select
+                    id="lc_basis"
+                    value={lcForm.data.cost_basis}
+                    onChange={(e) => lcForm.setData('cost_basis', e.target.value)}
+                  >
+                    <option value="estimated">Estimated</option>
+                    <option value="actual">Actual</option>
+                  </Select>
+                </Field>
+                <Field id="lc_method" label="Allocation">
+                  <Select
+                    id="lc_method"
+                    value={lcForm.data.allocation_method}
+                    onChange={(e) => lcForm.setData('allocation_method', e.target.value)}
+                  >
+                    <option value="value">By Value</option>
+                    <option value="weight">By Weight</option>
+                    <option value="volume">By Volume</option>
+                    <option value="quantity">By Quantity</option>
+                  </Select>
+                </Field>
+              </div>
+              <Field id="lc_val" label="Product value (base currency)">
+                <Input
+                  id="lc_val"
+                  type="number"
+                  step="0.01"
+                  value={lcForm.data.items[0]?.product_value_base ?? ''}
+                  onChange={(e) => {
+                    const first = lcForm.data.items[0];
+                    if (first) lcForm.setData('items', [{ ...first, product_value_base: e.target.value }]);
+                  }}
+                />
+              </Field>
+              <Button type="submit" disabled={lcForm.processing} className="w-full">
+                Calculate Landed Cost
+              </Button>
+            </form>
+          </div>
+        ) : null}
+      </div>
     </AppShell>
   );
 }
