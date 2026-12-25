@@ -140,7 +140,17 @@ export function AppShell({ title, breadcrumbs = [], children }: AppShellProps) {
     records: [],
   });
   const [searching, setSearching] = useState(false);
+  const [navigating, setNavigating] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    const offStart = router.on('start', () => setNavigating(true));
+    const offFinish = router.on('finish', () => setNavigating(false));
+    return () => {
+      offStart();
+      offFinish();
+    };
+  }, []);
 
   const currentMode: WorkspaceMode = props.auth.user?.workspace_mode ?? 'essential';
   const modeRank = MODE_RANK[currentMode] ?? 1;
@@ -254,6 +264,16 @@ export function AppShell({ title, breadcrumbs = [], children }: AppShellProps) {
       >
         Skip to content
       </a>
+
+      {/* Decorative top route-transition progress bar (no invalid ARIA role) */}
+      {navigating ? (
+        <div
+          aria-hidden="true"
+          className="fixed inset-x-0 top-0 z-[70] h-[2px] overflow-hidden bg-transparent pointer-events-none"
+        >
+          <div className="ae-route-progress h-full w-1/2 bg-[var(--color-accent)] shadow-[0_0_8px_rgba(255,106,0,0.45)]" />
+        </div>
+      ) : null}
 
       {/* Desktop Sidebar */}
       <aside
@@ -619,7 +639,9 @@ export function AppShell({ title, breadcrumbs = [], children }: AppShellProps) {
               </span>
             ) : null}
           </div>
-          {children}
+          <div key={url} className="ae-enter space-y-4">
+            {children}
+          </div>
         </main>
       </div>
 

@@ -7,6 +7,7 @@ export { LogoMark } from './LogoMark';
 export { MetricCard, type MetricCardProps, type MetricTone } from './MetricCard';
 export { Modal, type ModalProps } from './Modal';
 export { PageHeader, type PageHeaderProps } from './PageHeader';
+export { PageSkeleton } from './PageSkeleton';
 export { EmptyState, ErrorState, SkeletonRow } from './States';
 export { StatusTag } from './StatusTag';
 export { Tabs, type TabOption, type TabsProps } from './Tabs';

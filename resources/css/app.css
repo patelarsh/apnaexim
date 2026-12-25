@@ -178,6 +178,73 @@
   left: 0;
 }
 
+/* Subtle GPU-accelerated motion primitives (all disabled by prefers-reduced-motion below) */
+@keyframes ae-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes ae-modal-in {
+  from {
+    opacity: 0;
+    transform: scale(0.985) translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes ae-route-bar {
+  0% {
+    transform: translateX(-100%);
+  }
+  50% {
+    transform: translateX(15%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes ae-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.ae-enter {
+  animation: ae-fade-up 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.ae-modal-enter {
+  animation: ae-modal-in 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.ae-route-progress {
+  animation: ae-route-bar 1.15s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.ae-skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--color-surface-subtle) 25%,
+    var(--color-border) 50%,
+    var(--color-surface-subtle) 75%
+  );
+  background-size: 200% 100%;
+  animation: ae-shimmer 1.5s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
