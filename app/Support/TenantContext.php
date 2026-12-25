@@ -107,6 +107,8 @@ final class TenantContext
             return;
         }
 
+        // Session-scoped (false) because ResolveTenantContext executes outside a single DB transaction;
+        // always paired with clear() in ResolveTenantContext's finally block to avoid connection leakage.
         DB::statement("SELECT set_config('app.current_tenant_id', ?, false)", [$tenantId]);
     }
 }

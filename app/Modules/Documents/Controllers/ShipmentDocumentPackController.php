@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Documents\Controllers;
 
 use App\Modules\AccessControl\Services\PermissionChecker;
+use App\Modules\Documents\Jobs\GenerateDocumentPdfJob;
 use App\Modules\Documents\Services\DocumentEngineService;
 use App\Support\AuditLogger;
 use App\Support\TenantContext;
@@ -38,7 +39,6 @@ final class ShipmentDocumentPackController
     public function __construct(
         private readonly TenantContext $context,
         private readonly PermissionChecker $permissions,
-        private readonly DocumentEngineService $documents,
         private readonly AuditLogger $audit,
     ) {}
 
@@ -135,24 +135,26 @@ final class ShipmentDocumentPackController
         }
 
         $count = 0;
-        foreach ($validated['template_codes'] as $code) {
+        $queuedTemplates = [];
+        foreach (array_values(array_unique($validated['template_codes'])) as $code) {
             if (! in_array($code, self::PACK_TEMPLATES, true)) {
                 continue;
             }
-            $this->documents->generateAndStore($tenantId, $sourceType, $sourceId, (string) $code, $userId);
+            GenerateDocumentPdfJob::dispatch($tenantId, $sourceType, $sourceId, (string) $code, $userId);
+            $queuedTemplates[] = (string) $code;
             $count++;
         }
 
         $this->audit->record(
-            'document.shipment_pack.generated',
+            'document.shipment_pack.queued',
             $sourceType,
             $sourceId,
-            after: ['count' => $count, 'templates' => $validated['template_codes']],
+            after: ['count' => $count, 'templates' => $queuedTemplates],
             tenantId: $tenantId,
             actorUserId: $userId,
         );
 
         return redirect()->route('documents.shipment-pack')
-            ->with('success', "Generated {$count} shipping document(s) into private storage.");
+            ->with('success', "Queued {$count} shipping document(s) for background PDF generation.");
     }
 }
