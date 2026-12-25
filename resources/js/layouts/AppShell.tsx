@@ -32,6 +32,7 @@ import {
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { LogoMark } from '@/components/ui/LogoMark';
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
+import { ToastRegion, useToast } from '@/components/ui/Toast';
 import { APP_SHORTCUTS, isTypingTarget } from '@/lib/keyboard';
 import { cn } from '@/lib/utils';
 import type { SharedProps } from '@/types';
@@ -144,6 +145,15 @@ export function AppShell({ title, breadcrumbs = [], children }: AppShellProps) {
   const currentMode: WorkspaceMode = props.auth.user?.workspace_mode ?? 'essential';
   const modeRank = MODE_RANK[currentMode] ?? 1;
   const visiblePrimary = PRIMARY_NAV.filter((item) => !item.minMode || modeRank >= MODE_RANK[item.minMode]);
+  const { toasts, push: pushToast, dismiss: dismissToast } = useToast();
+
+  useEffect(() => {
+    if (props.flash?.success) pushToast(props.flash.success, 'success');
+  }, [props.flash?.success, pushToast]);
+
+  useEffect(() => {
+    if (props.flash?.error) pushToast(props.flash.error, 'error');
+  }, [props.flash?.error, pushToast]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -375,6 +385,7 @@ export function AppShell({ title, breadcrumbs = [], children }: AppShellProps) {
           )}
         </nav>
 
+
         <div className="p-2 border-t border-[var(--color-border)] space-y-2">
           {!collapsed && props.auth.user && (
             <div className="px-2 py-1">
@@ -464,6 +475,7 @@ export function AppShell({ title, breadcrumbs = [], children }: AppShellProps) {
                 );
               })}
             </nav>
+
           </aside>
         </div>
       ) : null}
@@ -502,6 +514,7 @@ export function AppShell({ title, breadcrumbs = [], children }: AppShellProps) {
                   ))}
                 </ol>
               </nav>
+
             ) : (
               <span className="text-[13px] font-medium text-[var(--color-text)] truncate">{title}</span>
             )}
@@ -656,6 +669,9 @@ export function AppShell({ title, breadcrumbs = [], children }: AppShellProps) {
           <span>More</span>
         </button>
       </nav>
+
+      <ToastRegion toasts={toasts} onDismiss={dismissToast} />
+
 
       {/* Universal Global Search Dialog (Ctrl+K) */}
       {searchOpen ? (
