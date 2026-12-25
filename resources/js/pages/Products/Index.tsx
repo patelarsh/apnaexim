@@ -1,9 +1,17 @@
 import { Head, Link, useForm } from '@inertiajs/react';
 import { ChevronDown, Plus, Search } from 'lucide-react';
-import { type FormEvent, useState } from 'react';
-import { Button } from '@/components/ui/Button';
-import { Drawer } from '@/components/ui/Drawer';
-import { Field, Input, Select } from '@/components/ui/Field';
+import { type FormEvent, useMemo, useState } from 'react';
+import {
+  Button,
+  DataTable,
+  Drawer,
+  EmptyState,
+  Field,
+  Input,
+  PageHeader,
+  Select,
+  type DataColumn,
+} from '@/components/ui';
 import { AppShell } from '@/layouts/AppShell';
 import { handleEnterNextField } from '@/lib/keyboard';
 
@@ -52,14 +60,16 @@ export default function ProductsIndex({
     storage_instructions: '',
   });
 
-  const filtered = filterText.trim()
-    ? products.data.filter(
-        (p) =>
-          p.name.toLowerCase().includes(filterText.toLowerCase()) ||
-          p.sku.toLowerCase().includes(filterText.toLowerCase()) ||
-          (p.hs_code ?? '').toLowerCase().includes(filterText.toLowerCase()),
-      )
-    : products.data;
+  const filtered = useMemo(() => {
+    const q = filterText.trim().toLowerCase();
+    if (!q) return products.data;
+    return products.data.filter(
+      (p) =>
+        p.name.toLowerCase().includes(q) ||
+        p.sku.toLowerCase().includes(q) ||
+        (p.hs_code ?? '').toLowerCase().includes(q),
+    );
+  }, [products.data, filterText]);
 
   const submitProduct = (e: FormEvent) => {
     e.preventDefault();
@@ -71,81 +81,156 @@ export default function ProductsIndex({
     });
   };
 
+  const columns = useMemo<DataColumn<ProductRow>[]>(
+    () => [
+      {
+        key: 'sku',
+        header: 'SKU',
+        sortValue: (p) => p.sku,
+        cell: (p) => <span className="font-mono text-[12px] font-medium text-[var(--color-text)]">{p.sku}</span>,
+      },
+      {
+        key: 'name',
+        header: 'Product',
+        sortValue: (p) => p.name,
+        cell: (p) => (
+          <div>
+            <Link href={`/products/${p.id}`} className="font-semibold text-[var(--color-accent-text)] hover:underline">
+              {p.name}
+            </Link>
+            {p.grade ? <span className="ml-2 text-[12px] text-[var(--color-text-muted)]">({p.grade})</span> : null}
+          </div>
+        ),
+      },
+      {
+        key: 'hs_code',
+        header: 'HS Code',
+        sortValue: (p) => p.hs_code ?? '',
+        hideOnMobile: true,
+        cell: (p) => <span className="font-mono text-[12px] text-[var(--color-text-muted)]">{p.hs_code || '—'}</span>,
+      },
+      {
+        key: 'purchase_price',
+        header: 'Purchase',
+        align: 'right',
+        sortValue: (p) => Number(p.purchase_price),
+        hideOnMobile: true,
+        cell: (p) => (
+          <span className="font-mono tabular-nums text-[var(--color-text-muted)]">
+            {p.currency_code} {p.purchase_price}/{p.uom_code}
+          </span>
+        ),
+      },
+      {
+        key: 'selling_price',
+        header: 'Selling',
+        align: 'right',
+        sortValue: (p) => Number(p.selling_price),
+        cell: (p) => (
+          <span className="font-mono tabular-nums font-semibold text-[var(--color-text)]">
+            {p.currency_code} {p.selling_price}/{p.uom_code}
+          </span>
+        ),
+      },
+      {
+        key: 'actions',
+        header: 'Actions',
+        align: 'right',
+        cell: (p) => (
+          <div className="inline-flex items-center justify-end gap-3 whitespace-nowrap text-[12px]">
+            <Link href="/documents/create?type=commercial_invoice" className="font-medium text-[var(--color-accent-text)] hover:underline">
+              + Invoice
+            </Link>
+            <Link href={`/products/${p.id}`} className="text-[var(--color-text-muted)] hover:text-[var(--color-text)] hover:underline">
+              Open
+            </Link>
+          </div>
+        ),
+      },
+    ],
+    [],
+  );
+
   return (
     <AppShell title="Products & SKUs" breadcrumbs={[{ label: 'Products' }]}>
       <Head title="Products & SKUs — ApnaExim" />
 
-      {/* Top Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] p-3 shadow-[var(--shadow-card)]">
-        <div className="relative w-full sm:w-72">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--color-text-muted)]" />
-          <Input
-            value={filterText}
-            onChange={(e) => setFilterText(e.target.value)}
-            placeholder="Filter SKU, product name, HS code..."
-            aria-label="Filter products"
-            className="pl-8"
-          />
-        </div>
-        <Button type="button" size="sm" onClick={() => setDrawerOpen(true)}>
-          <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>Add Product</span>
-        </Button>
-      </div>
+      <div className="space-y-4">
+        <PageHeader
+          eyebrow="Catalog"
+          title="Products & SKUs"
+          description={`${filtered.length} product${filtered.length === 1 ? '' : 's'} with HS codes, pricing, and export units.`}
+          actions={
+            <Button type="button" size="sm" onClick={() => setDrawerOpen(true)}>
+              <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Add Product</span>
+            </Button>
+          }
+        />
 
-      {/* Full-Width Products Table */}
-      <div className="overflow-x-auto rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] shadow-[var(--shadow-card)]">
-        <table className="w-full text-left border-collapse text-[13px]">
-          <thead className="border-b border-[var(--color-border)] bg-[var(--color-bg)] text-[11.5px] uppercase tracking-[0.04em] text-[var(--color-text-muted)]">
-            <tr>
-              <th className="py-2.5 px-4 font-medium">SKU</th>
-              <th className="py-2.5 px-4 font-medium">Product</th>
-              <th className="py-2.5 px-4 font-medium">HS Code</th>
-              <th className="py-2.5 px-4 font-medium text-right">Purchase</th>
-              <th className="py-2.5 px-4 font-medium text-right">Selling</th>
-              <th className="py-2.5 px-4 font-medium text-right">Actions</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-[var(--color-border)]">
-            {filtered.length === 0 ? (
-              <tr>
-                <td colSpan={6} className="py-10 px-4 text-center text-[var(--color-text-muted)]">
-                  <p className="mb-2">No products found.</p>
-                  <Button type="button" size="sm" onClick={() => setDrawerOpen(true)}>
-                    <Plus className="h-3.5 w-3.5" /> Add your first product
-                  </Button>
-                </td>
-              </tr>
-            ) : (
-              filtered.map((p) => (
-                <tr key={p.id} className="hover:bg-[var(--color-surface-subtle)] transition-colors">
-                  <td className="py-2.5 px-4 font-mono font-medium text-[12px]">{p.sku}</td>
-                  <td className="py-2.5 px-4 font-medium">
-                    <Link href={`/products/${p.id}`} className="text-[var(--color-accent)] hover:underline">
-                      {p.name}
-                    </Link>
-                    {p.grade ? <span className="ml-2 text-[12px] text-[var(--color-text-muted)]">({p.grade})</span> : null}
-                  </td>
-                  <td className="py-2.5 px-4 font-mono text-[var(--color-text-muted)]">{p.hs_code || '—'}</td>
-                  <td className="py-2.5 px-4 text-right font-mono tabular-nums">
-                    {p.currency_code} {p.purchase_price}/{p.uom_code}
-                  </td>
-                  <td className="py-2.5 px-4 text-right font-mono tabular-nums font-medium">
-                    {p.currency_code} {p.selling_price}/{p.uom_code}
-                  </td>
-                  <td className="py-2.5 px-4 text-right whitespace-nowrap space-x-3 text-[12px]">
-                    <Link href="/documents/create?type=commercial_invoice" className="font-medium text-[var(--color-accent)] hover:underline">
-                      + Invoice
-                    </Link>
-                    <Link href={`/products/${p.id}`} className="text-[var(--color-text-muted)] hover:text-[var(--color-text)] hover:underline">
-                      Open
-                    </Link>
-                  </td>
-                </tr>
-              ))
-            )}
-          </tbody>
-        </table>
+        {/* Compact Search Toolbar */}
+        <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-3 shadow-[var(--shadow-card)]">
+          <div className="relative w-full sm:max-w-sm">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--color-text-muted)]" aria-hidden="true" />
+            <Input
+              value={filterText}
+              onChange={(e) => setFilterText(e.target.value)}
+              placeholder="Filter SKU, product name, HS code..."
+              aria-label="Filter products"
+              className="pl-8"
+            />
+          </div>
+        </div>
+
+        <DataTable
+          rows={filtered}
+          columns={columns}
+          getRowKey={(p) => p.id}
+          emptyState={
+            <EmptyState
+              title="No products found"
+              description="Add products and HS codes to speed up quotations, invoices, and packing lists."
+              action={
+                <Button type="button" size="sm" onClick={() => setDrawerOpen(true)}>
+                  <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Add your first product</span>
+                </Button>
+              }
+            />
+          }
+          mobileCard={(p) => (
+            <div className="space-y-2">
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <Link href={`/products/${p.id}`} className="block truncate text-[14px] font-semibold text-[var(--color-accent-text)]">
+                    {p.name}
+                  </Link>
+                  <p className="mt-0.5 font-mono text-[12px] text-[var(--color-text-muted)]">
+                    {p.sku}
+                    {p.hs_code ? ` · HS ${p.hs_code}` : ''}
+                  </p>
+                </div>
+                {p.grade ? (
+                  <span className="shrink-0 rounded bg-[var(--color-surface-subtle)] px-2 py-0.5 text-[11px] font-medium text-[var(--color-text)]">
+                    {p.grade}
+                  </span>
+                ) : null}
+              </div>
+              <div className="flex items-center justify-between pt-0.5 text-[12px]">
+                <div className="font-mono tabular-nums">
+                  <span className="text-[var(--color-text-muted)]">Buy {p.purchase_price}</span>
+                  <span className="mx-1.5 text-[var(--color-text-muted)]">·</span>
+                  <span className="font-semibold text-[var(--color-text)]">
+                    Sell {p.currency_code} {p.selling_price}/{p.uom_code}
+                  </span>
+                </div>
+                <Link href={`/products/${p.id}`} className="font-semibold text-[var(--color-accent-text)] shrink-0">
+                  Open →
+                </Link>
+              </div>
+            </div>
+          )}
+        />
       </div>
 
       {/* Slide-Over Add Product Drawer */}
@@ -202,14 +287,14 @@ export default function ProductsIndex({
             <button
               type="button"
               onClick={() => setShowSpecs((v) => !v)}
-              className="inline-flex items-center gap-1.5 text-[12.5px] font-medium text-[var(--color-accent)] hover:underline"
+              className="inline-flex items-center gap-1.5 text-[12.5px] font-medium text-[var(--color-accent-text)] hover:underline"
             >
               <ChevronDown className={`h-3.5 w-3.5 transition-transform ${showSpecs ? 'rotate-180' : ''}`} />
               <span>{showSpecs ? 'Hide HS code & quality grade' : 'Add HS code & quality grade (optional)'}</span>
             </button>
 
             {showSpecs ? (
-              <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-3 rounded-md border border-[var(--color-border)] bg-[var(--color-bg)] p-3">
+              <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)] p-3">
                 <Field id="pr_hs" label="HS / ITC-HS code">
                   <Input id="pr_hs" value={form.data.hs_code} onChange={(e) => form.setData('hs_code', e.target.value)} placeholder="090931" />
                 </Field>
