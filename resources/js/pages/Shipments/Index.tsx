@@ -1,10 +1,18 @@
 import { Head, Link, router, useForm } from '@inertiajs/react';
 import { ChevronDown, FileText, Plus, Search } from 'lucide-react';
-import { useState } from 'react';
-import { Button } from '@/components/ui/Button';
-import { Drawer } from '@/components/ui/Drawer';
-import { Field, Input, Select } from '@/components/ui/Field';
-import { StatusTag } from '@/components/ui/StatusTag';
+import { useMemo, useState } from 'react';
+import {
+  Button,
+  DataTable,
+  Drawer,
+  EmptyState,
+  Field,
+  Input,
+  PageHeader,
+  Select,
+  StatusTag,
+  type DataColumn,
+} from '@/components/ui';
 import { AppShell } from '@/layouts/AppShell';
 
 interface ShipmentRow {
@@ -99,21 +107,127 @@ export default function ShipmentsIndex({ shipments, exportOrders, filters }: Pro
     });
   };
 
+  const columns = useMemo<DataColumn<ShipmentRow>[]>(
+    () => [
+      {
+        key: 'shipment_number',
+        header: 'Shipment #',
+        sortValue: (s) => s.shipment_number,
+        cell: (s) => (
+          <Link href={`/shipments/${s.id}`} className="font-mono font-semibold text-[var(--color-accent-text)] hover:underline">
+            {s.shipment_number}
+          </Link>
+        ),
+      },
+      {
+        key: 'export_order_number',
+        header: 'Export Order',
+        sortValue: (s) => s.export_order_number ?? '',
+        hideOnMobile: true,
+        cell: (s) => (
+          <span className="font-mono text-[12px] text-[var(--color-text-muted)]">
+            {s.export_order_number || '—'}
+          </span>
+        ),
+      },
+      {
+        key: 'transport_mode',
+        header: 'Mode',
+        sortValue: (s) => s.transport_mode,
+        cell: (s) => (
+          <span className="inline-flex rounded-md bg-[var(--color-surface-subtle)] px-2 py-0.5 text-[11px] font-semibold uppercase tracking-[0.04em] text-[var(--color-text)]">
+            {s.transport_mode}
+          </span>
+        ),
+      },
+      {
+        key: 'route',
+        header: 'Route (POL → POD)',
+        sortValue: (s) => `${s.pol_code} ${s.pod_code}`,
+        cell: (s) => (
+          <span className="font-medium text-[var(--color-text)]">
+            {s.pol_code} <span className="text-[var(--color-text-muted)]">→</span> {s.pod_code}
+          </span>
+        ),
+      },
+      {
+        key: 'schedule',
+        header: 'ETD / ETA',
+        sortValue: (s) => s.etd ?? s.eta ?? '',
+        hideOnMobile: true,
+        cell: (s) => (
+          <span className="tabular-nums text-[12px] text-[var(--color-text-muted)]">
+            {s.etd || '—'} / {s.eta || '—'}
+          </span>
+        ),
+      },
+      {
+        key: 'status',
+        header: 'Status',
+        sortValue: (s) => s.status,
+        cell: (s) => <StatusTag tone={statusTone(s.status)} label={s.status.replace('_', ' ')} />,
+      },
+      {
+        key: 'actions',
+        header: 'Actions',
+        align: 'right',
+        cell: (s) => (
+          <div className="inline-flex items-center justify-end gap-3 whitespace-nowrap text-[12px]">
+            <Link href={`/shipments/${s.id}`} className="font-medium text-[var(--color-accent-text)] hover:underline">
+              Manage
+            </Link>
+            <Link href="/documents/shipment-pack" className="text-[var(--color-text-muted)] hover:text-[var(--color-text)] hover:underline">
+              Docs Pack
+            </Link>
+          </div>
+        ),
+      },
+    ],
+    [],
+  );
+
   return (
     <AppShell title="Shipments & Logistics" breadcrumbs={[{ label: 'Shipments' }]}>
       <Head title="Shipments & Logistics — ApnaExim" />
 
-      {/* Top Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] p-3 shadow-[var(--shadow-card)]">
-        <form onSubmit={applyFilters} className="flex flex-wrap items-center gap-2">
-          <Input
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search shipment #, POL, POD, BL/AWB..."
-            aria-label="Search shipments"
-            className="w-60"
-          />
-          <Select value={modeFilter} onChange={(e) => setModeFilter(e.target.value)} aria-label="Filter by mode" className="w-36">
+      <div className="space-y-4">
+        <PageHeader
+          eyebrow="Logistics"
+          title="Shipments & Containers"
+          description={`${shipments.length} shipment${shipments.length === 1 ? '' : 's'} tracked across sea, air, road, and rail.`}
+          actions={
+            <>
+              <Link
+                href="/documents/shipment-pack"
+                className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-[var(--color-border-control)] bg-[var(--color-surface)] px-3 text-[12.5px] font-medium text-[var(--color-text)] hover:bg-[var(--color-surface-subtle)]"
+              >
+                <FileText className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Docs Pack</span>
+              </Link>
+              <Button type="button" size="sm" onClick={() => setDrawerOpen(true)}>
+                <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>New Shipment</span>
+              </Button>
+            </>
+          }
+        />
+
+        {/* Compact Filter Bar */}
+        <form
+          onSubmit={applyFilters}
+          className="grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_auto_auto_auto] gap-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-3 shadow-[var(--shadow-card)]"
+        >
+          <div className="relative">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--color-text-muted)]" aria-hidden="true" />
+            <Input
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search shipment #, POL, POD, BL/AWB..."
+              aria-label="Search shipments"
+              className="pl-8"
+            />
+          </div>
+          <Select value={modeFilter} onChange={(e) => setModeFilter(e.target.value)} aria-label="Filter by mode" className="sm:w-36">
             <option value="">All modes</option>
             <option value="sea">Sea</option>
             <option value="air">Air</option>
@@ -121,7 +235,7 @@ export default function ShipmentsIndex({ shipments, exportOrders, filters }: Pro
             <option value="rail">Rail</option>
             <option value="multimodal">Multimodal</option>
           </Select>
-          <Select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} aria-label="Filter by status" className="w-36">
+          <Select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} aria-label="Filter by status" className="sm:w-36">
             <option value="">All statuses</option>
             <option value="pending">Pending</option>
             <option value="confirmed">Confirmed</option>
@@ -130,85 +244,66 @@ export default function ShipmentsIndex({ shipments, exportOrders, filters }: Pro
             <option value="delivered">Delivered</option>
             <option value="closed">Closed</option>
           </Select>
-          <Button type="submit" size="sm" variant="secondary">
+          <Button type="submit" size="sm" variant="secondary" className="min-h-[38px]">
             <Search className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Filter</span>
           </Button>
         </form>
 
-        <div className="flex items-center gap-2">
-          <Link
-            href="/documents/shipment-pack"
-            className="inline-flex min-h-[34px] items-center gap-1.5 rounded-md border border-[var(--color-border-control)] bg-[var(--color-surface)] px-3 text-[12.5px] font-medium hover:bg-[var(--color-surface-subtle)]"
-          >
-            <FileText className="h-3.5 w-3.5" />
-            <span>Docs Pack</span>
-          </Link>
-          <Button type="button" size="sm" onClick={() => setDrawerOpen(true)}>
-            <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>New Shipment</span>
-          </Button>
-        </div>
-      </div>
-
-      {/* Full-Width Shipments Table */}
-      <div className="rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] shadow-[var(--shadow-card)] overflow-x-auto">
-        <table className="w-full text-left border-collapse text-[13px]">
-          <thead>
-            <tr className="border-b border-[var(--color-border)] bg-[var(--color-bg)] text-[11.5px] uppercase tracking-[0.04em] text-[var(--color-text-muted)]">
-              <th className="py-2.5 px-4 font-medium">Shipment #</th>
-              <th className="py-2.5 px-4 font-medium">Export Order</th>
-              <th className="py-2.5 px-4 font-medium">Mode</th>
-              <th className="py-2.5 px-4 font-medium">Route (POL → POD)</th>
-              <th className="py-2.5 px-4 font-medium">ETD / ETA</th>
-              <th className="py-2.5 px-4 font-medium">Status</th>
-              <th className="py-2.5 px-4 font-medium text-right">Actions</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-[var(--color-border)]">
-            {shipments.length === 0 ? (
-              <tr>
-                <td colSpan={7} className="py-10 px-4 text-center text-[var(--color-text-muted)]">
-                  <p className="mb-2">No shipments recorded yet. Create one to manage containers, milestones, and customs docs.</p>
-                  <Button type="button" size="sm" onClick={() => setDrawerOpen(true)}>
-                    <Plus className="h-3.5 w-3.5" /> Create your first shipment
-                  </Button>
-                </td>
-              </tr>
-            ) : (
-              shipments.map((s) => (
-                <tr key={s.id} className="hover:bg-[var(--color-surface-subtle)] transition-colors">
-                  <td className="py-2.5 px-4 font-mono font-semibold">
-                    <Link href={`/shipments/${s.id}`} className="text-[var(--color-accent)] hover:underline">
-                      {s.shipment_number}
-                    </Link>
-                  </td>
-                  <td className="py-2.5 px-4 text-[var(--color-text-muted)] font-mono text-[12px]">
-                    {s.export_order_number || '—'}
-                  </td>
-                  <td className="py-2.5 px-4 uppercase text-[11.5px] font-medium">{s.transport_mode}</td>
-                  <td className="py-2.5 px-4">
-                    {s.pol_code} → {s.pod_code}
-                  </td>
-                  <td className="py-2.5 px-4 tabular-nums text-[12px] text-[var(--color-text-muted)]">
-                    {s.etd || '—'} / {s.eta || '—'}
-                  </td>
-                  <td className="py-2.5 px-4">
-                    <StatusTag tone={statusTone(s.status)} label={s.status} />
-                  </td>
-                  <td className="py-2.5 px-4 text-right whitespace-nowrap space-x-3 text-[12px]">
-                    <Link href={`/shipments/${s.id}`} className="font-medium text-[var(--color-accent)] hover:underline">
-                      Manage
-                    </Link>
-                    <Link href="/documents/shipment-pack" className="text-[var(--color-text-muted)] hover:text-[var(--color-text)] hover:underline">
-                      Docs Pack
-                    </Link>
-                  </td>
-                </tr>
-              ))
-            )}
-          </tbody>
-        </table>
+        {/* Responsive DataTable with Native Mobile Cards */}
+        <DataTable
+          rows={shipments}
+          columns={columns}
+          getRowKey={(s) => s.id}
+          emptyState={
+            <EmptyState
+              title="No shipments recorded yet"
+              description="Create a shipment to manage containers, milestones, and customs documents."
+              action={
+                <Button type="button" size="sm" onClick={() => setDrawerOpen(true)}>
+                  <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Create your first shipment</span>
+                </Button>
+              }
+            />
+          }
+          mobileCard={(s) => (
+            <div className="space-y-2.5">
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <Link href={`/shipments/${s.id}`} className="font-mono text-[14px] font-semibold text-[var(--color-accent-text)] hover:underline">
+                    {s.shipment_number}
+                  </Link>
+                  <p className="mt-0.5 text-[12px] text-[var(--color-text-muted)] font-mono truncate">
+                    {s.export_order_number ? `Order ${s.export_order_number}` : 'Standalone shipment'}
+                  </p>
+                </div>
+                <StatusTag tone={statusTone(s.status)} label={s.status.replace('_', ' ')} />
+              </div>
+              <div className="flex flex-wrap items-center gap-2 text-[12.5px]">
+                <span className="inline-flex rounded bg-[var(--color-surface-subtle)] px-2 py-0.5 text-[10.5px] font-semibold uppercase tracking-[0.04em]">
+                  {s.transport_mode}
+                </span>
+                <span className="font-medium text-[var(--color-text)]">
+                  {s.pol_code} → {s.pod_code}
+                </span>
+              </div>
+              <div className="flex items-center justify-between pt-1 text-[12px] text-[var(--color-text-muted)]">
+                <span className="tabular-nums">
+                  ETD {s.etd || '—'} · ETA {s.eta || '—'}
+                </span>
+                <div className="flex items-center gap-3 shrink-0">
+                  <Link href={`/shipments/${s.id}`} className="font-semibold text-[var(--color-accent-text)]">
+                    Manage
+                  </Link>
+                  <Link href="/documents/shipment-pack" className="text-[var(--color-text-muted)]">
+                    Pack
+                  </Link>
+                </div>
+              </div>
+            </div>
+          )}
+        />
       </div>
 
       {/* Slide-Over Create Shipment Drawer */}
@@ -259,14 +354,14 @@ export default function ShipmentsIndex({ shipments, exportOrders, filters }: Pro
             <button
               type="button"
               onClick={() => setShowSchedule((v) => !v)}
-              className="inline-flex items-center gap-1.5 text-[12.5px] font-medium text-[var(--color-accent)] hover:underline"
+              className="inline-flex items-center gap-1.5 text-[12.5px] font-medium text-[var(--color-accent-text)] hover:underline"
             >
               <ChevronDown className={`h-3.5 w-3.5 transition-transform ${showSchedule ? 'rotate-180' : ''}`} />
               <span>{showSchedule ? 'Hide vessel, dates & booking refs' : 'Add vessel, ETD/ETA & booking refs (optional)'}</span>
             </button>
 
             {showSchedule ? (
-              <div className="mt-3 space-y-3 rounded-md border border-[var(--color-border)] bg-[var(--color-bg)] p-3">
+              <div className="mt-3 space-y-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)] p-3">
                 <div className="grid grid-cols-2 gap-2.5">
                   <Field label="Vessel / Carrier" id="vessel_name">
                     <Input id="vessel_name" value={form.data.vessel_name} onChange={(e) => form.setData('vessel_name', e.target.value)} placeholder="MSC Anna" />

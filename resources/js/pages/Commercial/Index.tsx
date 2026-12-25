@@ -1,11 +1,20 @@
 import { Head, Link, router, useForm } from '@inertiajs/react';
 import { Plus, Trash2 } from 'lucide-react';
-import { useState } from 'react';
-import { Button } from '@/components/ui/Button';
-import { Field, Input, Select } from '@/components/ui/Field';
-import { StatusTag } from '@/components/ui/StatusTag';
+import { useMemo, useState } from 'react';
+import {
+  Button,
+  DataTable,
+  EmptyState,
+  Field,
+  Input,
+  PageHeader,
+  Select,
+  StatusTag,
+  Tabs,
+  type DataColumn,
+  type TabOption,
+} from '@/components/ui';
 import { AppShell } from '@/layouts/AppShell';
-import { cn } from '@/lib/utils';
 
 interface CommercialRow {
   id: string;
@@ -184,67 +193,168 @@ export default function CommercialIndex({ tab, counts, rows, partners, products 
     );
   };
 
+  const tabOptions = useMemo<TabOption[]>(
+    () =>
+      TABS.map((t) => ({
+        id: t.key,
+        label: t.label,
+        count: counts[t.key] ?? 0,
+      })),
+    [counts],
+  );
+
+  const activeTabLabel = TABS.find((t) => t.key === tab)?.label ?? 'Commercial';
+
+  const columns = useMemo<DataColumn<CommercialRow>[]>(() => {
+    const base: DataColumn<CommercialRow>[] = [
+      {
+        key: 'number',
+        header: 'Number',
+        sortValue: (r) => r.number,
+        cell: (r) =>
+          tab === 'adjustment_notes' ? (
+            <span className="font-mono font-semibold text-[var(--color-text)]">{r.number}</span>
+          ) : (
+            <Link href={`/commercial/${tab}/${r.id}`} className="font-mono font-semibold text-[var(--color-accent-text)] hover:underline">
+              {r.number}
+            </Link>
+          ),
+      },
+      {
+        key: 'partner',
+        header: 'Partner',
+        sortValue: (r) => r.partner,
+        cell: (r) => <span className="font-medium text-[var(--color-text)]">{r.partner}</span>,
+      },
+      {
+        key: 'doc_date',
+        header: 'Date',
+        sortValue: (r) => r.doc_date,
+        hideOnMobile: true,
+        cell: (r) => <span className="tabular-nums text-[var(--color-text-muted)]">{r.doc_date}</span>,
+      },
+    ];
+
+    if (tab === 'packing_lists') {
+      base.push(
+        {
+          key: 'packages',
+          header: 'Packages',
+          align: 'right',
+          sortValue: (r) => r.total_packages ?? 0,
+          cell: (r) => <span className="tabular-nums">{r.total_packages ?? 0}</span>,
+        },
+        {
+          key: 'gross_weight',
+          header: 'Gross Wt (kg)',
+          align: 'right',
+          sortValue: (r) => Number(r.total_gross_weight_kg ?? 0),
+          cell: (r) => <span className="tabular-nums font-medium">{r.total_gross_weight_kg ?? '0.0000'}</span>,
+        },
+      );
+    } else {
+      base.push(
+        {
+          key: 'incoterm',
+          header: 'Incoterm',
+          sortValue: (r) => r.incoterm ?? r.note_type ?? '',
+          hideOnMobile: true,
+          cell: (r) => (
+            <span className="font-mono text-[12px] uppercase text-[var(--color-text-muted)]">
+              {r.incoterm ?? (r.note_type ? r.note_type.replace('_', ' ') : '—')}
+            </span>
+          ),
+        },
+        {
+          key: 'amount',
+          header: 'Amount',
+          align: 'right',
+          sortValue: (r) => Number(r.total_amount ?? 0),
+          cell: (r) => (
+            <span className="tabular-nums font-semibold text-[var(--color-text)]">
+              {r.total_amount ? `${r.currency_code ?? ''} ${r.total_amount}` : '—'}
+            </span>
+          ),
+        },
+      );
+    }
+
+    base.push(
+      {
+        key: 'status',
+        header: 'Status',
+        sortValue: (r) => r.status,
+        cell: (r) => <StatusTag tone={statusTone(r.status)} label={r.status.replace('_', ' ')} />,
+      },
+      {
+        key: 'action',
+        header: 'Action',
+        align: 'right',
+        cell: (r) =>
+          tab !== 'adjustment_notes' ? (
+            <Link
+              href={`/commercial/${tab}/${r.id}`}
+              className="text-[12px] font-medium text-[var(--color-accent-text)] hover:underline whitespace-nowrap"
+            >
+              Open
+            </Link>
+          ) : null,
+      },
+    );
+
+    return base;
+  }, [tab]);
+
+  const primaryAction = ['inquiries', 'quotations', 'adjustment_notes'].includes(tab) ? (
+    <Button size="sm" onClick={() => setShowCreate((v) => !v)}>
+      <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+      <span>{tab === 'inquiries' ? 'New inquiry' : tab === 'adjustment_notes' ? 'Issue note' : 'New quotation'}</span>
+    </Button>
+  ) : (
+    <Link
+      href={`/documents/create?type=${
+        tab === 'proforma_invoices'
+          ? 'proforma_invoice'
+          : tab === 'packing_lists'
+            ? 'packing_list'
+            : 'commercial_invoice'
+      }`}
+      className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg bg-[var(--color-accent)] px-3 text-[12.5px] font-medium text-[var(--color-accent-fg)] hover:bg-[var(--color-accent-hover)]"
+    >
+      <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+      <span>
+        {tab === 'proforma_invoices'
+          ? 'Create Proforma'
+          : tab === 'packing_lists'
+            ? 'Create Packing List'
+            : 'Create Invoice'}
+      </span>
+    </Link>
+  );
+
   return (
     <AppShell title="Commercial sales" breadcrumbs={[{ label: 'Commercial' }]}>
-      <Head title="Commercial Sales" />
+      <Head title="Commercial Sales — ApnaExim" />
 
       <div className="space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] p-2 shadow-[var(--shadow-card)]">
-          <div className="flex flex-wrap gap-1 w-full sm:w-auto">
-            {TABS.map((t) => (
-              <button
-                key={t.key}
-                type="button"
-                onClick={() => {
-                  setShowCreate(false);
-                  router.get('/commercial', { tab: t.key }, { preserveScroll: true });
-                }}
-                className={cn(
-                  'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-[12.5px] font-medium transition-colors whitespace-nowrap',
-                  tab === t.key
-                    ? 'bg-[var(--color-accent)] text-[var(--color-accent-fg)] shadow-2xs'
-                    : 'text-[var(--color-text-muted)] hover:bg-[var(--color-surface-subtle)] hover:text-[var(--color-text)]',
-                )}
-              >
-                <span>{t.label}</span>
-                <span
-                  className={cn(
-                    'text-[11px] font-mono tabular-nums px-1.5 py-0.2 rounded',
-                    tab === t.key ? 'bg-black/15 text-current' : 'bg-[var(--color-bg)] text-[var(--color-text-muted)]',
-                  )}
-                >
-                  {counts[t.key] ?? 0}
-                </span>
-              </button>
-            ))}
-          </div>
+        <PageHeader
+          eyebrow="Commercial"
+          title={activeTabLabel}
+          description={`${counts[tab] ?? rows.length} record${(counts[tab] ?? rows.length) === 1 ? '' : 's'} across the export order-to-invoice pipeline.`}
+          actions={primaryAction}
+        />
 
-          {['inquiries', 'quotations', 'adjustment_notes'].includes(tab) ? (
-            <Button size="sm" onClick={() => setShowCreate((v) => !v)}>
-              <Plus className="h-3.5 w-3.5" />
-              <span>{tab === 'inquiries' ? 'New inquiry' : tab === 'adjustment_notes' ? 'Issue note' : 'New quotation'}</span>
-            </Button>
-          ) : (
-            <Link
-              href={`/documents/create?type=${
-                tab === 'proforma_invoices'
-                  ? 'proforma_invoice'
-                  : tab === 'packing_lists'
-                    ? 'packing_list'
-                    : 'commercial_invoice'
-              }`}
-              className="inline-flex items-center gap-1.5 h-8 px-3 rounded-md bg-[var(--color-accent)] text-[var(--color-accent-fg)] text-[12.5px] font-medium hover:bg-[var(--color-accent-hover)]"
-            >
-              <Plus className="h-3.5 w-3.5" />
-              <span>
-                {tab === 'proforma_invoices'
-                  ? 'Create Proforma'
-                  : tab === 'packing_lists'
-                    ? 'Create Packing List'
-                    : 'Create Invoice'}
-              </span>
-            </Link>
-          )}
+        <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-2 shadow-[var(--shadow-card)]">
+          <Tabs
+            options={tabOptions}
+            value={tab}
+            ariaLabel="Commercial pipeline stages"
+            onChange={(nextTab) => {
+              setShowCreate(false);
+              router.get('/commercial', { tab: nextTab }, { preserveScroll: true });
+            }}
+            className="w-full"
+          />
         </div>
 
         {showCreate && tab === 'inquiries' && (
@@ -253,7 +363,7 @@ export default function CommercialIndex({ tab, counts, rows, partners, products 
               e.preventDefault();
               inqForm.post('/commercial/inquiries', { onSuccess: () => setShowCreate(false) });
             }}
-            className="p-4 border border-[var(--color-border)] bg-[var(--color-surface)] rounded-[8px] space-y-3"
+            className="p-4 border border-[var(--color-border)] bg-[var(--color-surface)] rounded-xl shadow-[var(--shadow-card)] space-y-3"
           >
             <h2 className="text-[14px] font-semibold">Log buyer inquiry</h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
@@ -347,7 +457,7 @@ export default function CommercialIndex({ tab, counts, rows, partners, products 
               e.preventDefault();
               noteForm.post('/commercial/adjustment-notes', { onSuccess: () => setShowCreate(false) });
             }}
-            className="p-4 border border-[var(--color-border)] bg-[var(--color-surface)] rounded-[8px] space-y-3"
+            className="p-4 border border-[var(--color-border)] bg-[var(--color-surface)] rounded-xl shadow-[var(--shadow-card)] space-y-3"
           >
             <h2 className="text-[14px] font-semibold">Issue debit or credit note</h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
@@ -429,7 +539,7 @@ export default function CommercialIndex({ tab, counts, rows, partners, products 
               e.preventDefault();
               qtForm.post('/commercial/quotations', { onSuccess: () => setShowCreate(false) });
             }}
-            className="p-4 border border-[var(--color-border)] bg-[var(--color-surface)] rounded-[8px] space-y-4"
+            className="p-4 border border-[var(--color-border)] bg-[var(--color-surface)] rounded-xl shadow-[var(--shadow-card)] space-y-4"
           >
             <h2 className="text-[14px] font-semibold">Create export quotation</h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
@@ -516,7 +626,7 @@ export default function CommercialIndex({ tab, counts, rows, partners, products 
                 </Button>
               </div>
               {qtForm.data.items.map((item, idx) => (
-                <div key={idx} className="grid grid-cols-1 md:grid-cols-12 gap-2 p-2.5 border border-[var(--color-border)] rounded-[6px] bg-[var(--color-bg)]">
+                <div key={idx} className="grid grid-cols-1 md:grid-cols-12 gap-2 p-2.5 border border-[var(--color-border)] rounded-lg bg-[var(--color-bg)]">
                   <div className="md:col-span-3">
                     <label className="block text-[11px] text-[var(--color-text-muted-canvas)] mb-1">Catalog product</label>
                     <Select
@@ -593,81 +703,63 @@ export default function CommercialIndex({ tab, counts, rows, partners, products 
           </form>
         )}
 
-        <div className="overflow-x-auto border border-[var(--color-border)] bg-[var(--color-surface)] rounded-[8px]">
-          <table className="w-full text-left border-collapse text-[13px]">
-            <thead className="border-b border-[var(--color-border)] bg-[var(--color-bg)]">
-              <tr>
-                <th className="py-2.5 px-4 font-medium text-[var(--color-text-muted-canvas)]">Number</th>
-                <th className="py-2.5 px-4 font-medium text-[var(--color-text-muted-canvas)]">Partner</th>
-                <th className="py-2.5 px-4 font-medium text-[var(--color-text-muted-canvas)]">Date</th>
-                {tab === 'packing_lists' ? (
-                  <>
-                    <th className="py-2.5 px-4 font-medium text-[var(--color-text-muted-canvas)]">Packages</th>
-                    <th className="py-2.5 px-4 font-medium text-[var(--color-text-muted-canvas)]">Gross Wt (kg)</th>
-                  </>
-                ) : (
-                  <>
-                    <th className="py-2.5 px-4 font-medium text-[var(--color-text-muted-canvas)]">Incoterm</th>
-                    <th className="py-2.5 px-4 font-medium text-[var(--color-text-muted-canvas)]">Amount</th>
-                  </>
-                )}
-                <th className="py-2.5 px-4 font-medium text-[var(--color-text-muted-canvas)]">Status</th>
-                <th className="py-2.5 px-4 font-medium text-[var(--color-text-muted-canvas)] text-right">Action</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[var(--color-border)]">
-              {rows.length === 0 ? (
-                <tr>
-                  <td colSpan={7} className="py-10 px-4 text-center text-[var(--color-text-muted)]">
-                    No records in this stage yet.
-                  </td>
-                </tr>
-              ) : (
-                rows.map((r) => (
-                  <tr key={r.id} className="hover:bg-[var(--color-bg)]/60">
-                    <td className="py-2.5 px-4 font-mono font-medium">
-                      {tab === 'adjustment_notes' ? (
-                        r.number
-                      ) : (
-                        <Link href={`/commercial/${tab}/${r.id}`} className="text-[var(--color-accent)] hover:underline">
-                          {r.number}
-                        </Link>
-                      )}
-                    </td>
-                    <td className="py-2.5 px-4">{r.partner}</td>
-                    <td className="py-2.5 px-4 tabular-nums">{r.doc_date}</td>
-                    {tab === 'packing_lists' ? (
-                      <>
-                        <td className="py-2.5 px-4 tabular-nums">{r.total_packages ?? 0}</td>
-                        <td className="py-2.5 px-4 tabular-nums">{r.total_gross_weight_kg ?? '0.0000'}</td>
-                      </>
-                    ) : (
-                      <>
-                        <td className="py-2.5 px-4 font-mono">{r.incoterm ?? (r.note_type ? r.note_type.replace('_', ' ') : '-')}</td>
-                        <td className="py-2.5 px-4 tabular-nums font-medium">
-                          {r.total_amount ? `${r.currency_code ?? ''} ${r.total_amount}` : '-'}
-                        </td>
-                      </>
-                    )}
-                    <td className="py-2.5 px-4">
-                      <StatusTag tone={statusTone(r.status)} label={r.status.replace('_', ' ')} />
-                    </td>
-                    <td className="py-2.5 px-4 text-right">
-                      {tab !== 'adjustment_notes' && (
-                        <Link
-                          href={`/commercial/${tab}/${r.id}`}
-                          className="text-[12px] font-medium text-[var(--color-accent)] hover:underline"
-                        >
-                          Open
-                        </Link>
-                      )}
-                    </td>
-                  </tr>
-                ))
+        <DataTable
+          rows={rows}
+          columns={columns}
+          getRowKey={(r) => r.id}
+          emptyState={
+            <EmptyState
+              title={`No ${activeTabLabel.toLowerCase()} yet`}
+              description="Create a record in this stage to move your export workflow forward."
+              action={primaryAction}
+            />
+          }
+          mobileCard={(r) => (
+            <div className="space-y-2">
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  {tab === 'adjustment_notes' ? (
+                    <span className="font-mono text-[14px] font-semibold text-[var(--color-text)]">{r.number}</span>
+                  ) : (
+                    <Link href={`/commercial/${tab}/${r.id}`} className="font-mono text-[14px] font-semibold text-[var(--color-accent-text)] hover:underline">
+                      {r.number}
+                    </Link>
+                  )}
+                  <p className="mt-0.5 text-[12.5px] font-medium text-[var(--color-text)] truncate">{r.partner}</p>
+                </div>
+                <StatusTag tone={statusTone(r.status)} label={r.status.replace('_', ' ')} />
+              </div>
+
+              <div className="flex items-center justify-between text-[12px] text-[var(--color-text-muted)]">
+                <span className="tabular-nums">
+                  {r.doc_date}
+                  {tab === 'packing_lists'
+                    ? ` · ${r.total_packages ?? 0} pkgs`
+                    : r.incoterm
+                      ? ` · ${r.incoterm}`
+                      : r.note_type
+                        ? ` · ${r.note_type.replace('_', ' ')}`
+                        : ''}
+                </span>
+                <span className="tabular-nums font-semibold text-[var(--color-text)]">
+                  {tab === 'packing_lists'
+                    ? `${r.total_gross_weight_kg ?? '0.0000'} kg`
+                    : r.total_amount
+                      ? `${r.currency_code ?? ''} ${r.total_amount}`
+                      : '—'}
+                </span>
+              </div>
+
+              {tab !== 'adjustment_notes' && (
+                <div className="flex justify-end pt-0.5">
+                  <Link href={`/commercial/${tab}/${r.id}`} className="text-[12px] font-semibold text-[var(--color-accent-text)]">
+                    Open record →
+                  </Link>
+                </div>
               )}
-            </tbody>
-          </table>
-        </div>
+            </div>
+          )}
+        />
       </div>
     </AppShell>
   );
